@@ -1,6 +1,6 @@
 # PROGRESS · VeriVoto
 
-Última actualización: 2026-11-26 · Rama: `dev` (HEAD `96617f3`; cambios del 25/11 sin commit)
+Última actualización: 2026-11-30 · Rama: `dev` (HEAD `deae5c0`, igual que `origin/dev`; cambios del 30/11 sin commit: IMP-73 y documentación de seguimiento)
 
 ## Hitos
 
@@ -14,11 +14,12 @@
 | P5 | 30/11 – 14/12 | Auditoría, escrutinio y resultados (RF-12–16), modelo de amenazas | Hecho (todo en `dev`, `4dd72fc`) |
 | P6 | 14/12 – 31/12 | Consola y transversales (RF-05b, RF-17–19, RF-21) | Hecho (todo en `dev`, `ffc4f7f`) |
 | P7 | 01/01 – 06/01/2027 | Pruebas y medición (H4) | Cerrado el 15/11/2026: 151 pruebas backend y 92 frontend, 0 fallos; H1a aceptada el 22/11 tras la revisión manual con el Narrador (M1); H1b aceptada (09/11); H1c rechazada (11/11); RNF-4 aceptado (13/11). Limitaciones en `docs/evaluation/resultados-p7/cierre.md` |
-| P8 | 01/12 – 27/01/2027 | Memoria del TFM | En curso: criterios y resultados de P7 incorporados; PDF recompilado con 100 páginas y presentación de defensa con 20 diapositivas; revisión editorial y visual completa aún pendiente |
+| P8 | 01/12 – 27/01/2027 | Memoria del TFM | En curso: resultados de P7 y de M1–M4 incorporados; los 19 casos de uso en tabla; PDF recompilado el 28/11 (101 páginas) y presentación con 20 diapositivas; primera pasada de C4 hecha (23/11); falta la pasada final tras la reunión con el tutor |
 | P9 | Tras la entrega | Post-MVP: RF-11, RF-22, RF-23 | Fuera de alcance |
 
 ## Hecho
 
+- 30/11 (sin commit): **IMP-73** aplicada con aprobación del autor: con un solo intento restante el votante ve «Te queda 1 intento» (`voter.code.wrongOne` en es/en; `voter-flow.page.ts` elige la clave). Prueba nueva en `voter-flow.page.spec.ts`; `npm run test:ci` **263/263** en una copia Linux de la IA (Node 22). Seguimiento al día: cabecera y pendientes de este fichero, tabla 8.2 y Q-10/Q-13 de `PLAN.md`, IMP-73 en `IMPROVEMENTS.md`. Preparación de la reunión del 30/11: `docs/tutor/preparacion-respuestas.md` (textos alternativos para las preguntas 3, 4, 6, 7, 9, 10 y 11). Los commits `7d05c3f` y `deae5c0` (28/11) incluyen las entradas del 27–28/11 marcadas «sin commit»; `dev` fusionada en `main` con el PR #11 (`0a139dc`, 28/11).
 - 28/11 (sin commit): **M2 repetida por el autor** tras las correcciones de M3: Firefox 213/213 (13,5 min) y WebKit 213/213 (11,6 min), sin incumplimientos de axe. Tabla 13.2 (RNF-2) y `PLAN.md` actualizados.
 - 27/11 (sin commit): preguntas para el tutor actualizadas con M3 (reunión el lunes 30/11 por la tarde); presentación: fila «RNF-8, 9 y 10 · ACEPTADOS» en «Hipótesis: resultados» y la limitación del evaluador autor (compilada aparte, sin desbordes nuevos); guion (diapositivas 11 y 13) y pregunta nueva del tribunal sobre M3. M2 ya estaba cerrada (RNF-2 aceptado el 18–19/11); fila de `PLAN.md` actualizada. Firefox y WebKit repetidos el 28/11 (213/213 cada uno).
 - 27/11 (sin commit): **correcciones de M3** aprobadas por el autor sobre `41140b0`: IMP-56, IMP-74, IMP-75, IMP-78, IMP-79, IMP-80 (código relleno con aviso), IMP-81 e IMP-82; IMP-83 descartada (D-62). Frontend comprobado en una copia Linux: `npm run test:ci` 262/262, `npm run build` sin avisos y Playwright/axe 221/221 (1280 y 360 px, es y en) con la API simulada; capturas a 360 × 640 y 1280 px. Acta (ballot-box) compilada y renderizada aparte con JDK 25: escudo y nombre, sigue en una página. `mvnw clean verify` del autor (27/11, 20:02): **BUILD SUCCESS** en los 6 módulos (gateway 16, election 58, voter-access 38 y ballot-box 33 pruebas; identity sin fallos); los «Connection refused» del log son IMP-55. Tema de Keycloak comprobado solo con una maqueta estática. Siguiente: el autor arranca los servicios, revisa en su navegador (login, acta, censos en móvil) y hace commit en una rama `fix/m3-heuristic-findings`.
@@ -360,62 +361,42 @@
 
 ## Pendiente
 
+- **Reunión con el tutor (30/11/2026, tarde):** preguntas 1–13 de `docs/tutor/preguntas-reunion.md`. Tras la reunión,
+  anotar las respuestas y aplicar el texto que corresponda de `docs/tutor/preparacion-respuestas.md`.
+- Q-13: prioridades MoSCoW de los RNF (tabla 7.1 con asteriscos), a la espera del tutor.
+- M1: confirmar con el tutor el Narrador en lugar de NVDA (pregunta 7).
+- M6/A9 (SSO @inlumine.ual.es): bloqueado y trabajo futuro (P9); el párrafo de limitaciones está comentado en
+  `conclusiones.tex` (pregunta 4). Opción oculta en la consola (`features.institutionalSso = false`).
+- H1c: si el tutor elige la opción B, ejecutar el protocolo complementario de `preparacion-respuestas.md`; si elige A,
+  no se mide nada más.
+- IMP-73: revisión del autor y commit (rama `fix/*` desde `dev`). Después, `npm run test:coverage` para actualizar las
+  cifras del frontend de la memoria y la presentación (ahora 262 pruebas y 87,9 %; con IMP-73 son 263).
+- Vídeo de la demostración para la defensa: **aplazado** por decisión del autor (30/11/2026).
+- C4 final: después de los cambios del tutor. Visto en el PDF del 28/11: el párrafo inicial del apéndice A dice «con
+  resultados pendientes cuando no existe medición» y que la memoria solo incluye el catálogo resumido, cuando ya hay
+  mediciones de todas las hipótesis y los casos de uso completos en tabla.
+  Además (30/11): `contenido1.tex:158` dice que de la accesibilidad «solo se completó la parte automática» (la revisión
+  manual se hizo el 22/11), y el resumen tras la tabla 13.2 cuenta dos Must aceptados y ocho con evidencia parcial
+  cuando la tabla da tres (RNF-1, RNF-3 y RNF-6) y siete. Sin corregir: pendientes de la aprobación del autor.
+- E2 y E3: etiqueta de la versión entregada y entrega (procedimiento en `preparacion-respuestas.md`, pregunta 11).
 
-- M1: hecho el 22/11; pendiente confirmar con el tutor la aceptación del Narrador.
-- M3: revisión heurística con una segunda persona (`docs/evaluation/revision-heuristica/`).
-- Q-13 y correo de seguimiento al tutor con los resultados del 18–19/11.
-- M6/A9 (SSO @inlumine.ual.es): bloqueado y trabajo futuro (P9). No es posible probarlo en esta fase por falta de acceso a las cuentas y a la configuración institucional; validar con el tutor. Opción oculta en la consola (features.institutionalSso = false, 20/11/2026).
-- M6b (IMP-66): «Identificador institucional» oculto en la interfaz de gestión y plantillas Excel regeneradas (20/11/2026, sin commit). El campo se conserva en el censo y en el backend; la exportación de privacidad lo sigue incluyendo. Falta la revisión del autor, abrir las plantillas y el commit.
-
-> P7 se cerró el 15/11/2026. Los puntos P7.x de esta lista que no se completaron quedan como limitaciones declaradas (`docs/evaluation/resultados-p7/cierre.md`), no como trabajo en curso. D2 y D5 fusionadas por el autor el 15/11/2026 (`c48dbab`; `mvnw verify`: 151 pruebas, 0 fallos); memoria, `informe.md`, `threat-model.md` e `IMPROVEMENTS.md` actualizados. C4: figuras 8.1 y 8.2 y tabla 13.1 revisadas visualmente el 15/11; memoria recompilada (92 páginas) el 16/11 y `keycloak-api-audience.mjs` ejecutado contra Keycloak local. Siguiente paso: el resto de C4 (A9 bloqueada).
-
-- P7.1: ampliar cobertura unitaria de censo/CSV, validación de claims institucionales, privacidad, recordatorios,
-  errores, pruebas del flujo visual del votante y reglas de dominio que aún no tienen pruebas.
-- P7.2: ampliar integración PostgreSQL a otros repositorios, autorización HTTP entre organizaciones,
-  concurrencia de tokens y reintentos/idempotencia de outbox.
-- P7.3: inspección del esquema y logs para secreto del voto; pruebas de todas las manipulaciones de cadena y límites
-  de datos temporales.
-- P7.4: Playwright con Keycloak y Mailpit reales, flujos de votación y gestión en 1280/360 px y ES/EN, axe
-  (la revisión manual de `docs/evaluation/accesibilidad-manual.md` no se realizó; H1a sin decisión); añadir job E2E a CI. El runner unitario está configurado;
-  el navegador real y E2E siguen sin ejecutarse.
-- P7.5: completar escenarios k6 de acceso y escrutinio; preparar en entorno local las credenciales sintéticas
-  fuera del repo; ejecutar tres mediciones de voto con percentiles, errores y recursos y comprobar la cadena/participación.
-- P7.6: materiales listos (`preparacion-sesion.md`, `censo-sesion.csv`, guion, hoja y protocolo alineados con D-49).
-  El autor debe montar el escenario `USAB`, hacer un ensayo y realizar las cinco sesiones con votantes; resultados en
-  la hoja como cantidades (x de 5).
-- P7.7: completado el 22/11; `informe.md` y `cierre.md` incluyen H1a aceptada, H1b aceptada (09/11) y H1c rechazada (11/11).
-- P8: enfoque aprobado por el autor. P8.1 corrige el alcance de RF-11 y añade la comparación de planificación;
-  los capítulos de diseño técnico, implementación, amenazas, evaluación y conclusiones son borradores basados en
-  las evidencias actuales. Se recompiló el PDF de 79 páginas y se inspeccionaron la introducción, el flujo de voto,
-  la tabla de hipótesis y capítulos añadidos. P8.4 aún requiere revisión visual completa y editorial; algunas
-  secciones originales de análisis y los diagramas conceptuales deben alinearse con la implementación.
-- Decisiones del autor: si en P9 se depura el modelo de datos de sustitución (`votes.status` `SUBSTITUTED`, RI-6/RI-8/RI-9);
-  si RF-11 sigue como «Could» o pasa a «Won't» en la tabla 4.3; si «sin ayuda» (RNF-4) excluye consultar documentación
-  (marcador `[PENDIENTE DEL AUTOR]` en RNF-4); si se anota RF-23/RF-22 como fuera del MVP en la tabla 1.1.
-- P7.6: sesión con votantes hecha (H1b aceptada, 09/11). Queda repetir RNF-4 con administradores sin formación previa (`rnf4-protocolo-administradores.md`); modalidad online preparada el 11/11 (D-57), sin ejecutar ni probar con el stack: falta el ensayo remoto.
+> P7 se cerró el 15/11/2026. Los puntos P7.x que no se completaron quedan como limitaciones declaradas
+> (`docs/evaluation/resultados-p7/cierre.md`), no como trabajo en curso. M1, M2, M3 y M4 están hechas (sección 8.4 de
+> `PLAN.md`); M5 cerrada con H1c rechazada; M6b con commit `e87aed8`.
 
 ## Bloqueos / preguntas abiertas
 
-- P8: pendientes la revisión visual completa del PDF, alineación integral de figuras y texto heredado. La evaluación empírica P7 sigue abierta.
-- P7.3+: queda pendiente ampliar las comprobaciones de aislamiento de persistencia, autorización HTTP, concurrencia
-  de token único y contratos HTTP/outbox.
+- Respuestas del tutor a las preguntas 1–13 (reunión del 30/11/2026).
+- M6/A9: sin acceso a cuentas `@inlumine.ual.es` ni a la configuración institucional del proveedor de identidad.
 
 ## Cómo continuar (siguiente paso exacto)
 
-Ver también `docs/ai/PLAN.md` (tareas, preguntas al autor y calendario). **Novedad del 13/11:** ver «Sesiones RNF-4 online, C2 y observaciones de participantes (13/11/2026)»: terminar las sesiones, registrar resultados de RNF-4 (C1), `cleanup`, repetir `.local\pruebas.ps1`, capturas de C2 y revisión del autor antes del commit. Novedad del 04/11: ejecutar `seed-usab.mjs` con el stack real, la primera ejecución de SonarQube y revisar el primer resultado del workflow `security` (F5). Novedad del 05/11: escenario `USAB` preparado; antes del sábado 07/11 completar el consentimiento y confirmar participantes; ejecutar las pruebas de la rama `feat/voter-access-limit-jwt-audience` (D2, D5) y no fusionarla antes del 09/11; exportar las incidencias de SonarQube y los artefactos de `security` (F5).
-
-0. Autor: resolver las decisiones pendientes (modelo de sustitución en P9, RF-11 Could/Won't, «sin ayuda» en RNF-4, RF-22/RF-23 en la tabla 1.1).
-1. Cargar la demo UAL con `scripts/demo/seed-ual.mjs` (primer intento fallido al capturar el código de autorización;
-   corregido, pendiente de repetir) y repetir `npm run test:e2e` contra el frontend de la rama (DEF-03 descartado).
-2. Entregar el segundo encargo (`docs/evaluation/encargo-pruebas-p7-fase2.md`) a la IA de pruebas: k6, E2E con stack real
-   y axe en todas las pantallas, logs, matriz de autorización completa, concurrencia y outbox.
-3. RNF-4 online (D-57): rellenar los huecos de `rnf4-participantes-online.md`, `node scripts/demo/seed-rnf4.mjs`,
-   `cloudflared tunnel --url http://localhost:4200 --http-host-header localhost:4200`, `.local\rnf4-remoto.ps1 -Url <URL>` y
-   ensayo completo con R2 desde otra red antes de la primera sesión.
-3. H1b aceptada (10/11), H1c rechazada (11/11) y H1a aceptada (22/11, Narrador). Siguiente: confirmación del tutor y repetir RNF-4 con
-   administradores sin formación previa y, si el autor lo aprueba, IMP-57 (perfilar la emisión) en P9.
-4. Revisar P8.1–P8.3, corregir la arquitectura objetivo/implementada, completar capturas seguras y ejecutar la
-   revisión editorial y visual final de P8.4.
+1. Autor: revisar el diff de IMP-73 (`frontend/public/i18n/*.json`, `voter-flow.page.ts` y su prueba) y hacer commit en
+   `fix/attempts-singular-text` desde `dev`.
+2. Autor: en la reunión, anotar las respuestas en la tabla de `docs/tutor/preguntas-reunion.md`.
+3. IA, con las respuestas: pasarlas a `PLAN.md` y `DECISIONS.md`, aplicar en la memoria los textos de
+   `preparacion-respuestas.md` que correspondan y recompilar.
+4. Pasada final de C4 y ensayo de la defensa con cronómetro (15 minutos).
 
 ## Sesiones RNF-4 online, C2 y observaciones de participantes (13/11/2026)
 

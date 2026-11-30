@@ -185,6 +185,7 @@ describe('VoterFlowPage (flujo del votante)', () => {
 
     it.each([
       [failure(400, { remainingAttempts: 2 }), 'voter.code.wrong'],
+      [failure(400, { remainingAttempts: 1 }), 'voter.code.wrongOne'],
       [failure(410), 'voter.code.expired'],
       [failure(429, {}, 15), 'voter.tooMany.wait'],
     ])('stays on the code step with a message when the code is not accepted (%#)', async (error, message) => {

@@ -15,9 +15,9 @@ Cuando una pregunta de la sección 1 tenga respuesta, se escribe la respuesta y,
 | Bloque | Estado |
 | --- | --- |
 | Desarrollo del MVP (P0–P6, RF-01 a RF-21) | Hecho. Única excepción: RF-05a parcial (falta un IdP externo de prueba) |
-| Pruebas y medición (P7) | Cerrado el 15/11/2026. Cifras actuales: 175 pruebas backend (22/11), 259 unitarias frontend y 100 E2E de accesibilidad (22/11); cobertura de líneas 45–90 % por servicio en backend (59,7 % en conjunto) y 87,8 % en frontend; RNF-4 aceptado (13/11, 5 de 5 sin formación previa, máximo 4 min); H1a aceptada (22/11, revisión manual con Narrador); H1b aceptada (09/11, 5 de 5 y 5 de 5); H1c rechazada en las series A (11/11), B y C (19/11) |
-| Memoria (P8) | En curso: C1 actualizado para H1a, H1b y H1c el 22/11; memoria recompilada (97 páginas) y presentación recompilada (20 diapositivas); falta revisión editorial y visual C4 |
-| Publicación | PR #4 fusionado en `main` el 15/11/2026 (`7ee3a57`), con `build` y `security` en verde. Anteproyecto firmado por el director (comunicado por el autor el 15/11/2026) |
+| Pruebas y medición (P7) | Cerrado el 15/11/2026. Cifras actuales: 175 pruebas backend (`mvnw clean verify` del 27/11), 263 unitarias frontend (30/11, con IMP-73; la cobertura de 87,9 % es del `test:coverage` del 26/11 con 262) y E2E de accesibilidad 221/221 en Chromium (27/11) y 213/213 en Firefox y WebKit (28/11); cobertura de líneas 45–90 % por servicio en backend (59,7 % en conjunto); RNF-4 aceptado (13/11, 5 de 5 sin formación previa, máximo 4 min); H1a aceptada (22/11, revisión manual con Narrador); H1b aceptada (09/11, 5 de 5 y 5 de 5); H1c rechazada en las series A (11/11), B y C (19/11) |
+| Memoria (P8) | En curso: resultados de M1, M2 y M3 incorporados (RNF-1, RNF-2 y RNF-8 a 10 aceptados en la tabla 13.2); los 19 casos de uso en tabla; memoria recompilada el 28/11 (101 páginas) y presentación (20 diapositivas); falta la pasada final de C4 tras la reunión con el tutor |
+| Publicación | PR #11 fusionado en `main` el 28/11/2026 (`0a139dc`); antes, PR #4 el 15/11/2026 (`7ee3a57`), con `build` y `security` en verde. Anteproyecto firmado por el director (comunicado por el autor el 15/11/2026) |
 
 ---
 
@@ -34,10 +34,10 @@ Cuando una pregunta de la sección 1 tenga respuesta, se escribe la respuesta y,
 | Q-07 | ¿Se prueba RF-05a con un IdP externo (p. ej. un segundo realm de Keycloak como «universidad») o se deja como limitación? | A9 | **Respondida (03/11):** sí, con las cuentas `@inlumine.ual.es` de 4 compañeros (Google Workspace). Plan en la sección 2b; falta Q-12 |
 | Q-08 | ¿Qué mejoras de `IMPROVEMENTS.md` se aprueban antes de la entrega? Propuesta en la sección 4 | D1–D5 | **Respondida (04/11, D-52):** se aprueban D1, D2 y D5 ya, D3 con el despliegue y D4 si queda tiempo |
 | Q-09 | ¿Cuándo se fusiona `dev` en `main` (al cerrar P7, o antes para tener una versión estable)? | E2 | **Respondida (03/11):** en fin de semana (sábado), después de implantar SonarQube y un análisis de seguridad gratuito similar a Fortify (sección 2c) |
-| Q-10 | ¿Qué fecha tiene la próxima revisión con el tutor y qué quiere ver? (marca el orden de C1–C4) | C | **En espera (03/11):** se le envió la memoria actualizada y aún no ha respondido. Las indicaciones de la reunión del 21/10/2026 ya están aplicadas (sección 7) |
+| Q-10 | ¿Qué fecha tiene la próxima revisión con el tutor y qué quiere ver? (marca el orden de C1–C4) | C | **Reunión fijada el lunes 30/11/2026 por la tarde.** Se le preguntará por las próximas revisiones (pregunta 13 de `docs/tutor/preguntas-reunion.md`). Las indicaciones de la reunión del 21/10/2026 ya están aplicadas (sección 7) |
 | Q-11 | Resultados de la sesión RNF-4: para cada administrador (A1–A5), ¿terminó crear, configurar y programar un proceso de opción única?, ¿cuánto tardó?, ¿necesitó ayuda (y de qué tipo)? Fecha de la sesión y si firmaron consentimiento | C1 | **Respondida (05/11):** sesión el 03/11/2026, 5 participantes (P01–P05, anónimos), consentimiento firmado, 5 de 5 sin ayuda de personas (D-55). Tiempos **estimados** tras la sesión, no medidos: 5, 5, 11, 3,4 y 3,4 min (uno corregido de 6 a 11 min), sin asignar a nadie. **Solo 2 de 5 sin formación previa.** RNF-4 **no demostrado**; evidencia indicativa (`docs/evaluation/usabilidad/resultados-rnf4-administradores.md`) |
 | Q-12 | SSO con cuentas de la UAL: ¿los 4 compañeros aceptan por escrito que se usen sus correos solo para la prueba, en local y borrándolos después? ¿Tienes una cuenta de Google personal para crear el proyecto de Google Cloud? | A9 | **Respondida (05/11, D-54):** cuenta de Google Cloud creada. Los 4 compañeros dieron su aceptación **verbal** (uso de sus correos solo en la prueba, en local y borrado después). **No hay constancia escrita** y el autor no la pedirá por ahora: se registra como limitación, no como consentimiento documentado |
-| Q-13 | Prioridades MoSCoW de los RNF (tabla 7.1): la memoria propone Must para RNF-1, 3, 6, 7, 11–16 y Should para RNF-2, 4, 5, 8–10 y 17 (RNF-18 sigue Could), marcadas con asterisco. ¿Las confirma el tutor? | Tabla 7.1 sin asteriscos | **Pendiente (17/11/2026):** propuesta aplicada en la memoria; se pregunta al tutor en el próximo correo o reunión |
+| Q-13 | Prioridades MoSCoW de los RNF (tabla 7.1): la memoria propone Must para RNF-1, 3, 6, 7, 11–16 y Should para RNF-2, 4, 5, 8–10 y 17 (RNF-18 sigue Could), marcadas con asterisco. ¿Las confirma el tutor? | Tabla 7.1 sin asteriscos | **Pendiente (17/11/2026):** propuesta aplicada en la memoria; se pregunta en la reunión del 30/11 (pregunta 3). Texto alternativo por si RNF-17 pasa a Must en `docs/tutor/preparacion-respuestas.md` |
 
 ---
 
@@ -154,7 +154,7 @@ Guía, versiones y línea base: `docs/architecture/quality-and-security.md` (D-5
 
 ## 3. Necesitan al autor
 
-- [ ] **B1 · Responder las preguntas Q-01 a Q-13** (`Autor`). Respondidas Q-01 a Q-09, Q-11 y Q-12; abiertas Q-10 (próxima reunión con el tutor) y Q-13 (prioridades de los RNF), comprobado el 20/11/2026.
+- [ ] **B1 · Responder las preguntas Q-01 a Q-13** (`Autor`). Respondidas Q-01 a Q-09, Q-11 y Q-12; abiertas Q-10 (próximas revisiones; reunión el 30/11) y Q-13 (prioridades de los RNF), comprobado el 30/11/2026.
 - [x] **B2 · Sesión H1b con cinco votantes** (`Autor`, prioritaria): **Hecho (09/11/2026): H1b aceptada**, véase `hoja-registro.md`. montar el escenario `USAB`
   (`docs/evaluation/usabilidad/preparacion-sesion.md`, `censo-sesion.csv`), hacer un ensayo y las cinco sesiones;
   anotar T0/T1/T2 y resultados como cantidades (x de 5) en la hoja de registro (preparadas el 05/11:
@@ -242,14 +242,14 @@ anteproyecto.
 
 | RNF | Prioridad propuesta | Evidencia actual | ¿Lo exige el anteproyecto? | Acción |
 | --- | --- | --- | --- | --- |
-| RNF-1 Accesibilidad | Must | axe: 212 comprobaciones sin críticos ni serios; revisión manual no hecha | Sí (auditoría WCAG): cumplido con la parte automática | Mejora: revisión manual con Narrador de Windows (autor, 1–2 h). Si se hace, H1a puede decidirse |
-| RNF-2 Adaptable y navegadores | Should | Barridos a 360 y 1280 px; solo Chrome | No | Mejora: E2E en Firefox y WebKit (IA prepara, autor ejecuta) |
+| RNF-1 Accesibilidad | Must | axe sin críticos ni serios (221/221 en Chromium, 27/11) y revisión manual con el Narrador hecha (M1, 22/11 y 24/11): H1a aceptada | Sí (auditoría WCAG): cumplido | Confirmar con el tutor el Narrador en lugar de NVDA (pregunta 7) |
+| RNF-2 Adaptable y navegadores | Should | Barridos a 360 y 1280 px en Chromium, Firefox y WebKit (M2, 18–19/11; repetida el 28/11: 213/213 en Firefox y WebKit): aceptado | No | — |
 | RNF-3 Uso del votante | Must | H1b aceptada | Sí | — |
 | RNF-4 Uso del administrador | Should | Aceptado (13/11) | No (se hizo igualmente) | — |
 | RNF-5 Idiomas | Should | Barridos en es y en; textos es/en | No | Citar como evidencia en el capítulo 13 |
 | RNF-6 Claridad de la verificación | Must | H1b: 5 de 5 | Sí | — |
 | RNF-7 Prevención de errores | Must | Pantalla de revisión; pruebas «no vota sin selección» y error de papeleta | Indirectamente (OE3) | Citar como evidencia en el capítulo 13 |
-| RNF-8, 9, 10 Mensajes, orientación, consistencia | Should | Indicador de pasos y estados probados; revisión heurística (2 evaluadores) no hecha | No | Mejora: revisión heurística de Nielsen |
+| RNF-8, 9, 10 Mensajes, orientación, consistencia | Should | Cronometraje de la realimentación (25/11) y revisión heurística de Nielsen con dos evaluadores (M3, 27/11): 11 problemas, ninguno de gravedad 3 o 4; aceptados | No | Confirmar con el tutor el segundo evaluador y la limitación del evaluador autor (pregunta 10) |
 | RNF-11 Secreto | Must | Esquema y registros revisados; pruebas de integración | Sí (OE3) | — |
 | RNF-12 Unicidad | Must | 20 envíos simultáneos dan 1 voto | Sí (OE3) | — |
 | RNF-13 Integridad y trazabilidad | Must | Cadena de huellas, trigger solo añadir, escrutinio bloqueado si se rompe | Sí (OE4) | — |
@@ -257,12 +257,12 @@ anteproyecto.
 | RNF-15 Aislamiento | Must | Pruebas HTTP con dos organizaciones en los cuatro servicios | Sí (OE1) | — |
 | RNF-16 Protección de datos | Must | `PrivacyServiceTest`, `PersonalDataServiceTest` (búsqueda, exportación, borrado o anonimización) | No | Citar como evidencia en el capítulo 13 |
 | RNF-17 Rendimiento | Should | H1c rechazada y documentada | Sí (prueba de carga): cumplido al documentarla | Mejora (P9): perfilar, optimizar y repetir |
-| RNF-18 PWA instalable | Could | Manifiesto y *service worker*; instalación no probada | No | Mejora: instalar en Android e iOS |
+| RNF-18 PWA instalable | Could | Manifiesto y *service worker*; instalada en Android e iOS (M4, 18/11) | No | — |
 
 ### 8.3 Orden de trabajo hasta la entrega (27/01/2027)
 
 1. [x] Tabla 7.1 con prioridades propuestas y nota; OE5 en la memoria (IA, 17/11).
-2. [ ] Preguntar Q-13 al tutor (autor): pregunta 3 de `docs/tutor/preguntas-reunion.md`, para la reunión.
+2. [ ] Preguntar Q-13 al tutor (autor): pregunta 3 de `docs/tutor/preguntas-reunion.md`, en la reunión del 30/11.
 3. [x] (18/11, tabla 13.2) Tabla «RNF → evidencia» en el capítulo 13 con lo de la columna «Evidencia actual» (IA, una sesión). Cierra la duda
    del tribunal sobre qué RNF tienen evidencia.
 4. [ ] Revisión C4 final y ensayos de la defensa (ambos).
@@ -328,7 +328,7 @@ WebKit: 211 de 212 y 0 incumplimientos en sus 207 resultados; la restante (V8-re
 | Id | Qué | Depende de | Estado |
 | --- | --- | --- | --- |
 | M6 / A9 | SSO con cuentas `@inlumine.ual.es` (RF-05a gestión; RF-05b con un IdP real) | Cuentas `@inlumine.ual.es` y configuración institucional (proveedor de identidad de la UAL) que no están disponibles; confirmación del tutor | Bloqueado (20/11/2026): no es posible probarlo en esta fase por falta de acceso a las cuentas y a la configuración institucional. Opción oculta en la consola (`features.institutionalSso = false`). Se deja como trabajo futuro (P9) para cuando se disponga de acceso. |
-| Q-10 | Próxima reunión con el tutor | Respuesta del tutor | Sin respuesta |
+| Q-10 | Próximas revisiones con el tutor | Reunión del 30/11/2026 (pregunta 13) | Reunión fijada; falta saber la frecuencia y el formato de las revisiones |
 | Q-13 | Prioridades MoSCoW de los RNF (tabla 7.1 con asteriscos) | Confirmación del tutor | Pendiente |
 | D3 | Cabeceras CSP, HSTS y `Referrer-Policy` | Un despliegue (D-53) | Fuera de alcance: el TFM solo se ejecuta en local |
 
@@ -387,3 +387,4 @@ WebKit: 211 de 212 y 0 incumplimientos en sus 207 resultados; la restante (V8-re
 | 23/11/2026 | IMP-67, IMP-68, M3, C4, M6/A9 | IMP-67 e IMP-68 en el paso del código (261 pruebas en copia Linux); guion de M3 por evaluador; primera pasada de C4; párrafo del SSO comentado en `conclusiones.tex`. Sin commit |
 | 22/11/2026 | Revisión del plan y preguntas al tutor | Contrastado con el repositorio y los chats: `dev` = `origin/dev` (`47f0134`), árbol limpio. `preguntas-reunion.md` actualizado (M1 hecha, cifras finales 175/259, M6b con commit, limitación de H1a en la pregunta 9). Abiertos: Q-10, Q-13, M3, IMP-67/68 (propuestas), texto de limitaciones del SSO, C4, E2, E3 |
 | 20/11/2026 | M6/A9, M6b | SSO bloqueado y trabajo futuro (sección 9; opción oculta en la consola, IMP-65). M6b aplicado sin commit: «Identificador institucional» fuera de la interfaz de gestión y plantillas Excel regeneradas (IMP-66) |
+| 30/11/2026 | Revisión del plan, IMP-73, preparación de la reunión | Contrastado con el repositorio (`dev` = `deae5c0`): estado general, Q-10, Q-13, B1 y tabla 8.2 (RNF-1, RNF-2, RNF-8 a 10 y RNF-18) al día. IMP-73 aplicada sin commit (`test:ci` 263/263). Textos alternativos para las preguntas 3, 4, 6, 7, 9, 10 y 11 en `docs/tutor/preparacion-respuestas.md`. Vídeo de la defensa aplazado por decisión del autor |

@@ -246,7 +246,9 @@ export class VoterFlowPage implements OnInit {
       this.codeStep()?.clear();
       if (error.status === 400) {
         const remaining = error.problem['remainingAttempts'];
-        this.codeError.set(this.translate.instant('voter.code.wrong', { remaining }));
+        // IMP-73: one attempt left takes the singular text («Te queda 1 intento»).
+        const key = remaining === 1 ? 'voter.code.wrongOne' : 'voter.code.wrong';
+        this.codeError.set(this.translate.instant(key, { remaining }));
       } else if (error.status === 410) {
         this.codeError.set(this.translate.instant('voter.code.expired'));
       } else {

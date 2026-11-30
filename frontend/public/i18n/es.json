@@ -904,6 +904,7 @@
       "resendReady": "Ya puedes pedir otro código.",
       "digit": "Código de acceso, cifra {{position}} de {{total}}",
       "wrong": "El código no es correcto. Te quedan {{remaining}} intentos.",
+      "wrongOne": "El código no es correcto. Te queda 1 intento.",
       "expired": "El código ha caducado o ya se ha usado. Pide uno nuevo.",
       "tooSoon": "Espera un poco antes de pedir otro código.",
       "mailFailed": "No hemos podido enviar el correo. Inténtalo de nuevo en unos minutos."
