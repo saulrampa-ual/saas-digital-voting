@@ -1,6 +1,6 @@
 # PROGRESS · VeriVoto
 
-Última actualización: 2026-11-30 · Rama: `dev` (HEAD `deae5c0`, igual que `origin/dev`; cambios del 30/11 sin commit: IMP-73 y documentación de seguimiento)
+Última actualización: 2026-11-30 · Rama: `fix/attempts-singular-text` (HEAD `1918e18`, IMP-73, sobre `deae5c0` de `dev`; sin commit: correcciones de la memoria, prueba manual de IMP-73 e IMP-84)
 
 ## Hitos
 
@@ -19,7 +19,12 @@
 
 ## Hecho
 
-- 30/11 (sin commit): **IMP-73** aplicada con aprobación del autor: con un solo intento restante el votante ve «Te queda 1 intento» (`voter.code.wrongOne` en es/en; `voter-flow.page.ts` elige la clave). Prueba nueva en `voter-flow.page.spec.ts`; `npm run test:ci` **263/263** en una copia Linux de la IA (Node 22). Seguimiento al día: cabecera y pendientes de este fichero, tabla 8.2 y Q-10/Q-13 de `PLAN.md`, IMP-73 en `IMPROVEMENTS.md`. Preparación de la reunión del 30/11: `docs/tutor/preparacion-respuestas.md` (textos alternativos para las preguntas 3, 4, 6, 7, 9, 10 y 11). Los commits `7d05c3f` y `deae5c0` (28/11) incluyen las entradas del 27–28/11 marcadas «sin commit»; `dev` fusionada en `main` con el PR #11 (`0a139dc`, 28/11).
+- 02/12 (`15edefc` en `fix/identity-app-role`): **RNF-13 aceptado.** IMP-86 aprobada e implementada (D-67): identity-service se conecta como `identity_app` (sin propiedad; solo INSERT/SELECT en `admin_actions`), Flyway migra como `identity`; migración V6, rol en `01-create-service-databases.sh` y `scripts/dev/create-identity-app-role.ps1`; `IdentityPostgresIntegrationTest` comprueba los permisos. `mvnw verify` del autor sin fallos. Parte 2, ejecución 4: A1–A4 rechazados, 23 tipos y 25 acciones registradas. L3 declarado por el autor. Tabla 13.2 y resumen: seis Must aceptados (RNF-1, 3, 6, 7, 12 y 13) y cuatro con evidencia parcial (RNF-11, 14, 15, 16). Siguiente del plan: RNF-15.
+- 02/12 (sin commit): **RNF-13 parte 2 no se cumple en `5f40ebd`** (`scripts/evaluation/rnf13-registro.mjs`, protocolo `docs/evaluation/integridad-rnf13-registro.md`, ejecución 3; la 1 se interrumpió por un fallo del script y la 2 por un error de suma del protocolo, 24 en vez de 23 tipos). A1–A3 rechazados por el disparador; B: 23 de 23 tipos y 25 de 25 acciones registradas, sin entradas de más ni datos de personas, visibles por RF-19. **A4 no**: el rol `identity` es propietario de `admin_actions` y puede desactivar el disparador. Propuesta IMP-86 (rol de aplicación sin propiedad) y límite L3 (superusuario), pendientes del autor.
+- 02/12 (`5f40ebd` en `fix/ballot-fingerprint-texts`): **RNF-13 parte 1 se cumple.** Ejecución 1 (01/12, `1918e18`, #38–#49): 10 de 12 alteraciones de la urna detectadas; los textos de pregunta y opciones (C11, C12) no. **IMP-85** aprobada e implementada (D-66, `BallotFingerprint`: versión 2 de la huella de `OPENED` con textos, por fecha de corte); `mvnw verify` del autor con ballot-box 41/41. Serie 2 (02/12, #50–#61): las 12 detectadas; C13 confirma el límite L1 declarado. RNF-13 sigue en evidencia parcial hasta la parte 2 (registro de acciones administrativas, RF-19). Siguiente: preparar la parte 2.
+- 01/12 (sin commit): **RNF-7 aceptado** con prueba funcional en el stack real (`scripts/evaluation/rnf7-papeleta.mjs`, protocolo `docs/evaluation/papeleta-rnf7.md`, versión `1918e18`, procesos #34–#37): opción única y sí/no/abstención, con y sin blanco; 8 recorridos de interfaz (360/1280) con aviso sin selección, resumen, cambio y una sola petición al confirmar; selecciones no válidas por la API con 400 sin gastar el token; 3 votos `COUNTABLE` por proceso. Tabla 13.2 y resumen: cinco Must aceptados (RNF-1, 3, 6, 7 y 12) y cinco con evidencia parcial. Siguiente: RNF-13.
+- 01/12 (sin commit): **RNF-12 aceptado** con prueba de extremo a extremo por el gateway (`scripts/evaluation/rnf12-unicidad.mjs`, protocolo `docs/evaluation/unicidad-rnf12.md`, versión `1918e18`, proceso #33): 5 repeticiones de 20 envíos simultáneos con el mismo token y con dos tokens del mismo votante, 1 voto por votante; 10 `COUNTABLE` = recibos = eventos = participación = tokens `CONSUMED`; cadena íntegra; 0 5xx. La ejecución 1 (#32) dio el mismo resultado pero quedó no válida por una falsa alarma de la comprobación de versión del script, ya corregida. Tabla 13.2, párrafo de integración y resumen: cuatro Must aceptados (RNF-1, 3, 6 y 12) y seis con evidencia parcial. Plan de los Must restantes: `docs/evaluation/plan-must-parciales.md`; siguiente: RNF-7.
+- 30/11 (commit `1918e18` en `fix/attempts-singular-text`): **IMP-73** aplicada con aprobación del autor: con un solo intento restante el votante ve «Te queda 1 intento» (`voter.code.wrongOne` en es/en; `voter-flow.page.ts` elige la clave). Prueba nueva en `voter-flow.page.spec.ts`; `npm run test:ci` **263/263** en una copia Linux de la IA (Node 22). Seguimiento al día: cabecera y pendientes de este fichero, tabla 8.2 y Q-10/Q-13 de `PLAN.md`, IMP-73 en `IMPROVEMENTS.md`. Memoria corregida (sin recompilar en el equipo del autor; compilada en el entorno de la IA, 101 páginas): recuento de los Must tras la tabla 13.2 (tres aceptados, RNF-1, RNF-3 y RNF-6, y siete con evidencia parcial) y `contenido1.tex:158` (la accesibilidad ya no figura como «solo la parte automática»); `preguntas-reunion.md`, pregunta 9: 3 de 11 recomendadas sin revisar. Prueba manual de IMP-73 preparada (`docs/evaluation/prueba-imp73.md`); IMP-84 registrada. Preparación de la reunión del 30/11: `docs/tutor/preparacion-respuestas.md` (textos alternativos para las preguntas 3, 4, 6, 7, 9, 10 y 11). Los commits `7d05c3f` y `deae5c0` (28/11) incluyen las entradas del 27–28/11 marcadas «sin commit»; `dev` fusionada en `main` con el PR #11 (`0a139dc`, 28/11).
 - 28/11 (sin commit): **M2 repetida por el autor** tras las correcciones de M3: Firefox 213/213 (13,5 min) y WebKit 213/213 (11,6 min), sin incumplimientos de axe. Tabla 13.2 (RNF-2) y `PLAN.md` actualizados.
 - 27/11 (sin commit): preguntas para el tutor actualizadas con M3 (reunión el lunes 30/11 por la tarde); presentación: fila «RNF-8, 9 y 10 · ACEPTADOS» en «Hipótesis: resultados» y la limitación del evaluador autor (compilada aparte, sin desbordes nuevos); guion (diapositivas 11 y 13) y pregunta nueva del tribunal sobre M3. M2 ya estaba cerrada (RNF-2 aceptado el 18–19/11); fila de `PLAN.md` actualizada. Firefox y WebKit repetidos el 28/11 (213/213 cada uno).
 - 27/11 (sin commit): **correcciones de M3** aprobadas por el autor sobre `41140b0`: IMP-56, IMP-74, IMP-75, IMP-78, IMP-79, IMP-80 (código relleno con aviso), IMP-81 e IMP-82; IMP-83 descartada (D-62). Frontend comprobado en una copia Linux: `npm run test:ci` 262/262, `npm run build` sin avisos y Playwright/axe 221/221 (1280 y 360 px, es y en) con la API simulada; capturas a 360 × 640 y 1280 px. Acta (ballot-box) compilada y renderizada aparte con JDK 25: escudo y nombre, sigue en una página. `mvnw clean verify` del autor (27/11, 20:02): **BUILD SUCCESS** en los 6 módulos (gateway 16, election 58, voter-access 38 y ballot-box 33 pruebas; identity sin fallos); los «Connection refused» del log son IMP-55. Tema de Keycloak comprobado solo con una maqueta estática. Siguiente: el autor arranca los servicios, revisa en su navegador (login, acta, censos en móvil) y hace commit en una rama `fix/m3-heuristic-findings`.
@@ -369,15 +374,12 @@
   `conclusiones.tex` (pregunta 4). Opción oculta en la consola (`features.institutionalSso = false`).
 - H1c: si el tutor elige la opción B, ejecutar el protocolo complementario de `preparacion-respuestas.md`; si elige A,
   no se mide nada más.
-- IMP-73: revisión del autor y commit (rama `fix/*` desde `dev`). Después, `npm run test:coverage` para actualizar las
+- IMP-73: con commit `1918e18` en `fix/attempts-singular-text`; falta la prueba manual en la aplicación (`docs/evaluation/prueba-imp73.md`) y fusionar en `dev`. Después, `npm run test:coverage` para actualizar las
   cifras del frontend de la memoria y la presentación (ahora 262 pruebas y 87,9 %; con IMP-73 son 263).
 - Vídeo de la demostración para la defensa: **aplazado** por decisión del autor (30/11/2026).
 - C4 final: después de los cambios del tutor. Visto en el PDF del 28/11: el párrafo inicial del apéndice A dice «con
   resultados pendientes cuando no existe medición» y que la memoria solo incluye el catálogo resumido, cuando ya hay
   mediciones de todas las hipótesis y los casos de uso completos en tabla.
-  Además (30/11): `contenido1.tex:158` dice que de la accesibilidad «solo se completó la parte automática» (la revisión
-  manual se hizo el 22/11), y el resumen tras la tabla 13.2 cuenta dos Must aceptados y ocho con evidencia parcial
-  cuando la tabla da tres (RNF-1, RNF-3 y RNF-6) y siete. Sin corregir: pendientes de la aprobación del autor.
 - E2 y E3: etiqueta de la versión entregada y entrega (procedimiento en `preparacion-respuestas.md`, pregunta 11).
 
 > P7 se cerró el 15/11/2026. Los puntos P7.x que no se completaron quedan como limitaciones declaradas
@@ -391,8 +393,9 @@
 
 ## Cómo continuar (siguiente paso exacto)
 
-1. Autor: revisar el diff de IMP-73 (`frontend/public/i18n/*.json`, `voter-flow.page.ts` y su prueba) y hacer commit en
-   `fix/attempts-singular-text` desde `dev`.
+1. Autor: hacer la prueba manual de IMP-73 (`docs/evaluation/prueba-imp73.md`) y, si cumple, fusionar
+   `fix/attempts-singular-text` en `dev`. Recompilar la memoria (correcciones del 30/11 en `evaluacion_resultados.tex` y
+   `contenido1.tex`).
 2. Autor: en la reunión, anotar las respuestas en la tabla de `docs/tutor/preguntas-reunion.md`.
 3. IA, con las respuestas: pasarlas a `PLAN.md` y `DECISIONS.md`, aplicar en la memoria los textos de
    `preparacion-respuestas.md` que correspondan y recompilar.

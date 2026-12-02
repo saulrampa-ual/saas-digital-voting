@@ -1,0 +1,91 @@
+{
+  "run": 2,
+  "startedAt": "2026-12-02T10:50:30.438Z",
+  "invalid": [
+    "only 23 of 24 action types were performed"
+  ],
+  "A": {
+    "A1": {
+      "rejected": true,
+      "reason": "append-only trigger"
+    },
+    "A2": {
+      "rejected": true,
+      "reason": "append-only trigger"
+    },
+    "A3": {
+      "rejected": true,
+      "reason": "append-only trigger"
+    },
+    "A4": {
+      "rejected": false,
+      "output": "UPDATE 1 | ROLLBACK"
+    },
+    "after": {
+      "triggers": "tr_admin_actions_no_truncate=O,tr_admin_actions_no_update=O",
+      "rowUnchanged": true
+    },
+    "owner": "identity"
+  },
+  "B": {
+    "since": "2026-12-02T10:50:54.941Z",
+    "talliedProcess": 61,
+    "voteStatus": 201,
+    "types": 23,
+    "performed": 25,
+    "registered": 25,
+    "missing": [],
+    "extra": [],
+    "personalDataInEntries": 0,
+    "visibleToAdmin": 23,
+    "expectedVisibleToAdmin": 23
+  },
+  "version": {
+    "commit": "5f40ebd",
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-01T09:28:45.448Z",
+        "started": "2026-12-02T08:28:08.485Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "started": "2026-12-02T08:28:08.685Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "started": "2026-12-02T08:28:08.666Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T08:19:21.310Z",
+        "started": "2026-12-02T08:28:08.749Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-02T08:28:09.656Z",
+        "why": ""
+      }
+    }
+  },
+  "criterion": {
+    "A1": true,
+    "A2": true,
+    "A3": true,
+    "A4": false,
+    "B_allRegistered": true,
+    "B_nothingExtra": true,
+    "B_noPersonalData": true,
+    "B_visibleRF19": true
+  },
+  "valid": false,
+  "decision": "NO VÁLIDA: repetir con un RNF13_RUN nuevo",
+  "finishedAt": "2026-12-02T10:53:32.861Z"
+}

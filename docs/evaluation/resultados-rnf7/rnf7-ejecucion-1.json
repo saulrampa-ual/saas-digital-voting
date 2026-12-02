@@ -1,0 +1,317 @@
+{
+  "run": 1,
+  "startedAt": "2026-12-01T10:38:49.436Z",
+  "invalid": [],
+  "ballots": {
+    "unica-blanco": {
+      "processId": 34,
+      "voteType": "SINGLE_CHOICE",
+      "blankVoteEnabled": true,
+      "api": {
+        "invalid": [
+          {
+            "case": "sin selección",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "selección vacía",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción y blanco",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "blank=false",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción inexistente",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción de otro proceso",
+            "status": 400,
+            "ok": true
+          }
+        ],
+        "validAfterwards": 201,
+        "ok": true
+      },
+      "ui": [
+        {
+          "viewport": "360",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        },
+        {
+          "viewport": "1280",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        }
+      ],
+      "countable": 3,
+      "other": 0,
+      "countsOk": true
+    },
+    "unica-sin-blanco": {
+      "processId": 35,
+      "voteType": "SINGLE_CHOICE",
+      "blankVoteEnabled": false,
+      "api": {
+        "invalid": [
+          {
+            "case": "sin selección",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "selección vacía",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción y blanco",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "blank=false",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción inexistente",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción de otro proceso",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "blanco no permitido",
+            "status": 400,
+            "ok": true
+          }
+        ],
+        "validAfterwards": 201,
+        "ok": true
+      },
+      "ui": [
+        {
+          "viewport": "360",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        },
+        {
+          "viewport": "1280",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        }
+      ],
+      "countable": 3,
+      "other": 0,
+      "countsOk": true
+    },
+    "sino-blanco": {
+      "processId": 36,
+      "voteType": "YES_NO_ABSTAIN",
+      "blankVoteEnabled": true,
+      "api": {
+        "invalid": [
+          {
+            "case": "sin selección",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "selección vacía",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción y blanco",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "blank=false",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción inexistente",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción de otro proceso",
+            "status": 400,
+            "ok": true
+          }
+        ],
+        "validAfterwards": 201,
+        "ok": true
+      },
+      "ui": [
+        {
+          "viewport": "360",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        },
+        {
+          "viewport": "1280",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        }
+      ],
+      "countable": 3,
+      "other": 0,
+      "countsOk": true
+    },
+    "sino-sin-blanco": {
+      "processId": 37,
+      "voteType": "YES_NO_ABSTAIN",
+      "blankVoteEnabled": false,
+      "api": {
+        "invalid": [
+          {
+            "case": "sin selección",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "selección vacía",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción y blanco",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "blank=false",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción inexistente",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "opción de otro proceso",
+            "status": 400,
+            "ok": true
+          },
+          {
+            "case": "blanco no permitido",
+            "status": 400,
+            "ok": true
+          }
+        ],
+        "validAfterwards": 201,
+        "ok": true
+      },
+      "ui": [
+        {
+          "viewport": "360",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        },
+        {
+          "viewport": "1280",
+          "a": true,
+          "b": true,
+          "c": true,
+          "d": true,
+          "posts": 1,
+          "ok": true
+        }
+      ],
+      "countable": 3,
+      "other": 0,
+      "countsOk": true
+    }
+  },
+  "version": {
+    "commit": "1918e18",
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-01T09:28:45.448Z",
+        "started": "2026-12-01T09:29:00.979Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "started": "2026-12-01T09:29:02.623Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "started": "2026-12-01T09:29:02.495Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-01T09:28:51.006Z",
+        "started": "2026-12-01T09:29:00.589Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-01T09:29:02.710Z",
+        "why": ""
+      }
+    }
+  },
+  "criterion": {
+    "ui": true,
+    "api": true,
+    "counts": true
+  },
+  "rejected": false,
+  "valid": true,
+  "decision": "ACEPTADO",
+  "finishedAt": "2026-12-01T10:41:45.233Z"
+}

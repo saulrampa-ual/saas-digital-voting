@@ -646,7 +646,7 @@ asocian a un caso de uso concreto.
 \textbf{Objetivos asociados:} OBJ-3\par
 \textbf{Requisitos asociados:} RF-09, RF-11.\par
 \textbf{Descripción:} Antes de registrar un voto, el sistema deberá mostrar siempre un resumen de la selección y pedir confirmación explícita, y avisar de cualquier selección no válida antes de avanzar de pantalla.\par
-\textbf{Comentarios:} Verificación: prueba funcional con todos los tipos de papeleta (RF-09), incluidas selecciones no válidas.\par
+\textbf{Comentarios:} Verificación: prueba funcional con todos los tipos de papeleta (RF-09), incluidas selecciones no válidas. Resultado de la prueba del 01/12/2026 con el entorno local completo: los dos tipos de papeleta, con y sin voto en blanco, cumplen en la interfaz (360 y 1280 píxeles) y rechazan por la API las selecciones no válidas sin gastar el token (RNF-7 aceptado). La prueba se hizo en español y en Chromium.\par
 
 \subsection{RNF-8: Mensajes de error y realimentación}
 
@@ -681,14 +681,14 @@ asocian a un caso de uso concreto.
 \textbf{Objetivos asociados:} OBJ-3\par
 \textbf{Requisitos asociados:} RF-09, RF-11\par
 \textbf{Descripción:} El sistema deberá garantizar que solo un voto sea contabilizado por votante, incluso cuando se produzcan envíos simultáneos.\par
-\textbf{Comentarios:} Verificación: prueba de envíos concurrentes del mismo votante para comprobar que únicamente un voto queda en estado Contabilizable.\par
+\textbf{Comentarios:} Verificación: prueba de envíos concurrentes del mismo votante para comprobar que únicamente un voto queda en estado Contabilizable. Resultado de la prueba de extremo a extremo del 01/12/2026: en cinco repeticiones de 20 envíos simultáneos, un único voto contabilizable por votante (RNF-12 aceptado). Un votante no puede tener dos tokens válidos a la vez, porque al entrar de nuevo se revoca el anterior; la prueba comprueba que el token revocado no vota.\par
 
 \subsection{RNF-13: Integridad y trazabilidad}
 
 \textbf{Objetivos asociados:} OBJ-4\par
 \textbf{Requisitos asociados:} RF-12, RF-19\par
 \textbf{Descripción:} El registro usa hash encadenado y cualquier alteración se detecta. Toda acción administrativa queda registrada y no es editable.\par
-\textbf{Comentarios:} Verificación: prueba de alteración del registro y auditoría.\par
+\textbf{Comentarios:} Verificación: prueba de alteración del registro y auditoría. Resultado (01 y 02/12/2026, entorno local completo): tras las correcciones IMP-85 y IMP-86, las 12 alteraciones probadas de la urna se detectan y bloquean el escrutinio, y las 23 clases de acción administrativa quedan registradas sin que el rol de la aplicación pueda editarlas (RNF-13 aceptado). Límites declarados: el cambio de la opción de un voto antes del escrutinio y la reescritura completa de la cadena antes de publicar la huella final no se detectan, y un superusuario de PostgreSQL puede editar el registro de acciones sin que se detecte.\par
 
 \subsection{RNF-14: Seguridad de acceso}
 

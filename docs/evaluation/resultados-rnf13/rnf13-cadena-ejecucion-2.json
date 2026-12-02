@@ -1,0 +1,302 @@
+{
+  "run": 2,
+  "startedAt": "2026-12-02T08:29:45.790Z",
+  "invalid": [],
+  "cases": {
+    "C0": {
+      "processId": 50,
+      "alteration": "control, sin alteración",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "after": {
+        "intact": true,
+        "problems": []
+      },
+      "chainBrokenIncident": false,
+      "status": "TALLIED",
+      "resultsStatus": 200,
+      "afterTally": {
+        "intact": true,
+        "problems": []
+      },
+      "resultMatches": true
+    },
+    "C1": {
+      "processId": 51,
+      "alteration": "payload_hash del evento 3",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "HASH_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C2": {
+      "processId": 52,
+      "alteration": "event_hash del evento 2",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "HASH_MISMATCH",
+          "BROKEN_LINK"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C3": {
+      "processId": 53,
+      "alteration": "borrar el evento 3",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "SEQUENCE_GAP",
+          "BROKEN_LINK",
+          "VOTE_COUNT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C4": {
+      "processId": 54,
+      "alteration": "borrar el último evento (4)",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "HEAD_MISMATCH",
+          "VOTE_COUNT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C5": {
+      "processId": 55,
+      "alteration": "intercambiar el orden de los eventos 2 y 3",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "HASH_MISMATCH",
+          "BROKEN_LINK"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C6": {
+      "processId": 56,
+      "alteration": "añadir un voto y un recibo sin evento",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "VOTE_COUNT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C7": {
+      "processId": 57,
+      "alteration": "borrar un voto",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "VOTE_COUNT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C8": {
+      "processId": 58,
+      "alteration": "intercambiar la posición de las opciones 1 y 2",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "BALLOT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C11": {
+      "processId": 59,
+      "alteration": "intercambiar los textos (es) de las opciones 1 y 2",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "BALLOT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C12": {
+      "processId": 60,
+      "alteration": "cambiar el texto (es) de la pregunta",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": false,
+        "problems": [
+          "BALLOT_MISMATCH"
+        ]
+      },
+      "chainBrokenIncident": true,
+      "status": "CLOSED",
+      "resultsStatus": 409
+    },
+    "C13": {
+      "processId": 61,
+      "alteration": "cambiar la opción de un voto antes del escrutinio (límite L1)",
+      "before": {
+        "intact": true,
+        "problems": []
+      },
+      "applied": true,
+      "after": {
+        "intact": true,
+        "problems": []
+      },
+      "chainBrokenIncident": false,
+      "status": "TALLIED",
+      "resultsStatus": 200,
+      "resultMatches": true
+    },
+    "C9": {
+      "processId": 50,
+      "alteration": "cambiar la opción de un voto tras el escrutinio (sobre C0)",
+      "resultMatches": false
+    },
+    "C10": {
+      "processId": 50,
+      "alteration": "cambiar la huella final guardada tras el escrutinio (sobre C0)",
+      "after": {
+        "intact": false,
+        "problems": [
+          "FINAL_HASH_MISMATCH"
+        ]
+      }
+    }
+  },
+  "version": {
+    "commit": "5f40ebd",
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-01T09:28:45.448Z",
+        "started": "2026-12-02T08:28:08.485Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "started": "2026-12-02T08:28:08.685Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "started": "2026-12-02T08:28:08.666Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T08:19:21.310Z",
+        "started": "2026-12-02T08:28:08.749Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-02T08:28:09.656Z",
+        "why": ""
+      }
+    }
+  },
+  "criterion": {
+    "C0": true,
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5": true,
+    "C6": true,
+    "C7": true,
+    "C8": true,
+    "C11": true,
+    "C12": true,
+    "C9": true,
+    "C10": true
+  },
+  "limitL1": {
+    "detectedByChain": false,
+    "status": "TALLIED",
+    "resultMatches": true
+  },
+  "valid": true,
+  "decision": "PARTE 1 SE CUMPLE",
+  "finishedAt": "2026-12-02T08:39:13.592Z"
+}

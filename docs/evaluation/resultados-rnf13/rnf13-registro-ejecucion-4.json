@@ -1,0 +1,91 @@
+{
+  "run": 4,
+  "startedAt": "2026-12-02T12:34:14.326Z",
+  "invalid": [],
+  "A": {
+    "appRole": "identity_app",
+    "connectedRoles": "identity_app",
+    "A1": {
+      "rejected": true,
+      "reason": "permission denied"
+    },
+    "A2": {
+      "rejected": true,
+      "reason": "permission denied"
+    },
+    "A3": {
+      "rejected": true,
+      "reason": "permission denied"
+    },
+    "A4": {
+      "rejected": true,
+      "reason": "not the owner"
+    },
+    "after": {
+      "triggers": "tr_admin_actions_no_truncate=O,tr_admin_actions_no_update=O",
+      "rowUnchanged": true
+    },
+    "owner": "identity"
+  },
+  "B": {
+    "since": "2026-12-02T12:34:45.855Z",
+    "talliedProcess": 50,
+    "voteStatus": 201,
+    "types": 23,
+    "performed": 25,
+    "registered": 25,
+    "missing": [],
+    "extra": [],
+    "personalDataInEntries": 0,
+    "visibleToAdmin": 23,
+    "expectedVisibleToAdmin": 23
+  },
+  "version": {
+    "commit": "15edefc",
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T12:24:26.228Z",
+        "started": "2026-12-02T12:32:44.176Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "started": "2026-12-02T12:32:44.103Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "started": "2026-12-02T12:32:44.200Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T08:19:21.310Z",
+        "started": "2026-12-02T12:32:44.142Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-02T12:32:44.847Z",
+        "why": ""
+      }
+    }
+  },
+  "criterion": {
+    "A1": true,
+    "A2": true,
+    "A3": true,
+    "A4": true,
+    "B_allRegistered": true,
+    "B_nothingExtra": true,
+    "B_noPersonalData": true,
+    "B_visibleRF19": true
+  },
+  "valid": true,
+  "decision": "PARTE 2 SE CUMPLE",
+  "finishedAt": "2026-12-02T12:37:26.682Z"
+}

@@ -1,0 +1,235 @@
+{
+  "run": 1,
+  "startedAt": "2026-12-01T09:32:23.893Z",
+  "reps": 5,
+  "burst": 20,
+  "invalid": [
+    "identity-service: service started before its jar was built (old process?)",
+    "election-service: jar older than the last backend commit (start with -Build); service started before its jar was built (old process?)",
+    "voter-access-service: jar older than the last backend commit (start with -Build); service started before its jar was built (old process?)",
+    "ballot-box-service: service started before its jar was built (old process?)",
+    "api-gateway: jar older than the last backend commit (start with -Build); service started before its jar was built (old process?)"
+  ],
+  "problems": [],
+  "version": {
+    "commit": "1918e18",
+    "uncommittedBackendFiles": 0,
+    "services": {
+      "identity-service": {
+        "ok": false,
+        "jarBuilt": "2026-12-01T09:28:45.448Z",
+        "started": "2026-11-19T10:54:45.401Z",
+        "why": "service started before its jar was built (old process?)"
+      },
+      "election-service": {
+        "ok": false,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "started": "2026-11-19T10:54:45.473Z",
+        "why": "jar older than the last backend commit (start with -Build); service started before its jar was built (old process?)"
+      },
+      "voter-access-service": {
+        "ok": false,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "started": "2026-11-19T10:54:45.506Z",
+        "why": "jar older than the last backend commit (start with -Build); service started before its jar was built (old process?)"
+      },
+      "ballot-box-service": {
+        "ok": false,
+        "jarBuilt": "2026-12-01T09:28:51.006Z",
+        "started": "2026-11-19T10:54:45.546Z",
+        "why": "service started before its jar was built (old process?)"
+      },
+      "api-gateway": {
+        "ok": false,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-11-19T10:54:45.587Z",
+        "why": "jar older than the last backend commit (start with -Build); service started before its jar was built (old process?)"
+      }
+    }
+  },
+  "processId": 32,
+  "repetitions": [
+    {
+      "repetition": 1,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 710,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 392,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 2,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 302,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 315,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 3,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 278,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 272,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 4,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 519,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 374,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 5,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 279,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 282,
+        "ok": true
+      }
+    }
+  ],
+  "C": [
+    {
+      "repetition": 1,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 2,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 3,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 4,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 5,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    }
+  ],
+  "counts": {
+    "accepted201": 10,
+    "countableVotes": 10,
+    "substitutedVotes": 0,
+    "validReceipts": 10,
+    "voteEvents": 10,
+    "chainIntact": true,
+    "eventsChecked": 11,
+    "votesCast": 10,
+    "tokensByStatus": {
+      "CONSUMED": 10,
+      "REVOKED": 5
+    }
+  },
+  "fiveXX": 0,
+  "criterion": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "counts": true
+  },
+  "rejected": false,
+  "valid": false,
+  "decision": "NO VÁLIDA: repetir con un RNF12_RUN nuevo",
+  "finishedAt": "2026-12-01T09:36:39.240Z"
+}

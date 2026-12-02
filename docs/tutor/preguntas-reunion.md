@@ -235,8 +235,9 @@ limitaciones que la memoria ya declara:
 - las sesiones RNF-4 fueron **online**, por túnel a un entorno local, con documentación permitida (D-55);
 - los participantes son conocidos del autor;
 - **(nueva, 22/11)** la aceptación de H1a se apoya en **un solo lector de pantalla** (Narrador) y **un navegador**
-  (Chrome), con la revisión hecha por el autor y no por personas que usan lector de pantalla; 8 de las 11
-  comprobaciones recomendadas quedaron sin revisar porque la demo no reproduce esos estados.
+  (Chrome), con la revisión hecha por el autor y no por personas que usan lector de pantalla; 3 de las 11
+  comprobaciones recomendadas (V5-01, C3E-01 y SSO-01) quedaron sin revisar porque la demo no reproduce esos estados
+  (eran 8 el 22/11; 5 se revisaron el 24/11).
 
 **Ejemplo.** En el capítulo 13: «Los tiempos de RNF-4 están redondeados al minuto; como todos están muy por debajo
 del límite, el redondeo no cambia la decisión».

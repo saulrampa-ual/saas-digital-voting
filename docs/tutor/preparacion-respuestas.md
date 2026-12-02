@@ -31,7 +31,7 @@ la defensa (pregunta 12) queda aplazado por decisión del autor.
 - Tabla 7.1 y tabla 13.2 (`evaluacion_resultados.tex`, fila RNF-17): `Should` → `Must`.
 - `evaluacion_resultados.tex`, resumen tras la tabla 13.2 (frase «En resumen, de los diez requisitos Must…»):
 
-  > En resumen, de los once requisitos Must, tres están aceptados con su criterio (RNF-1, RNF-3 y RNF-6), siete tienen
+  > En resumen, de los once requisitos Must, seis están aceptados con su criterio (RNF-1, RNF-3, RNF-6, RNF-7, RNF-12 y RNF-13), cuatro tienen
   > evidencia parcial y uno no se cumple: RNF-17, cuyo criterio (H1c) se rechazó en las tres versiones evaluadas. Es el
   > único requisito imprescindible no alcanzado en esta entrega; el resultado se documenta como pide OE5 y su mejora
   > queda como trabajo futuro. Entre los Should, RNF-2, RNF-4, RNF-8, RNF-9 y RNF-10 están aceptados, y RNF-18 (Could)
@@ -42,10 +42,9 @@ la defensa (pregunta 12) queda aplazado por decisión del autor.
 - Preparar la respuesta para el tribunal en `Presentacion-TFM/preguntas.md` («¿por qué entregáis con un Must no
   cumplido?»).
 
-> **Error detectado al preparar esto (independiente de la respuesta):** la frase actual dice «de los diez requisitos
-> Must, dos están aceptados con su criterio (RNF-3 y RNF-6) y los ocho restantes tienen evidencia parcial», pero en
-> la propia tabla 13.2 RNF-1 figura como «Aceptado (H1a)». Con la tabla actual son **tres** aceptados (RNF-1, RNF-3 y
-> RNF-6) y **siete** con evidencia parcial. Hay que corregirlo responda lo que responda.
+> **Corregido el 30/11:** la frase decía «dos aceptados (RNF-3 y RNF-6) y ocho con evidencia parcial»; ahora dice
+> tres (RNF-1, RNF-3 y RNF-6) y siete, como la tabla 13.2. **Actualizado el 01/12:** RNF-12 aceptado; ahora son cuatro
+> (RNF-1, RNF-3, RNF-6 y RNF-12) y seis; y con RNF-7 aceptado el mismo día, cinco y cinco; con RNF-13 (02/12), seis y cuatro. El párrafo de arriba ya parte de esa cifra.
 
 ---
 
@@ -150,9 +149,8 @@ del 22/11 (contraste con foco 3,32:1) y aceptada tras la corrección (5,26:1)».
 resumen en `conclusiones.tex`, sección «Limitaciones y trabajo futuro». Se añade la frase en los dos sitios y, si
 afecta a la decisión, en la fila de la tabla 13.1.
 
-> **Corrección para la reunión:** `preguntas-reunion.md`, pregunta 9, dice que «8 de las 11 comprobaciones
-> recomendadas quedaron sin revisar». Desde la repetición del 24/11 son **3 de 11** (V5-01, C3E-01 y SSO-01), que es lo
-> que dice la memoria.
+> **Corregido el 30/11 en `preguntas-reunion.md`:** son 3 de 11 recomendadas sin revisar (V5-01, C3E-01 y SSO-01),
+> como dice la memoria.
 
 ---
 

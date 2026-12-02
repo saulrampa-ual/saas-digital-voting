@@ -1,0 +1,234 @@
+{
+  "run": 2,
+  "startedAt": "2026-12-01T09:47:17.945Z",
+  "reps": 5,
+  "burst": 20,
+  "invalid": [],
+  "problems": [],
+  "version": {
+    "commit": "1918e18",
+    "uncommittedBackendFiles": 0,
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-01T09:28:45.448Z",
+        "newestSource": "2026-11-27T19:24:54.587Z",
+        "started": "2026-12-01T09:29:00.979Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "newestSource": "2026-11-15T17:19:43.631Z",
+        "started": "2026-12-01T09:29:02.623Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "newestSource": "2026-11-18T17:06:43.529Z",
+        "started": "2026-12-01T09:29:02.495Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-01T09:28:51.006Z",
+        "newestSource": "2026-11-27T19:24:54.582Z",
+        "started": "2026-12-01T09:29:00.589Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "newestSource": "2026-11-18T17:06:43.340Z",
+        "started": "2026-12-01T09:29:02.710Z",
+        "why": ""
+      }
+    }
+  },
+  "processId": 33,
+  "repetitions": [
+    {
+      "repetition": 1,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 230,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 221,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 2,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 233,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 239,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 3,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 268,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 282,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 4,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 218,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 209,
+        "ok": true
+      }
+    },
+    {
+      "repetition": 5,
+      "A": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "maxMs": 214,
+        "ok": true
+      },
+      "B": {
+        "statuses": {
+          "201": 1,
+          "409": 19
+        },
+        "accepted": 1,
+        "acceptedWith": [
+          "T2"
+        ],
+        "maxMs": 232,
+        "ok": true
+      }
+    }
+  ],
+  "C": [
+    {
+      "repetition": 1,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 2,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 3,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 4,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    },
+    {
+      "repetition": 5,
+      "hasVoted": true,
+      "newToken": false,
+      "reuseStatus": 409,
+      "ok": true
+    }
+  ],
+  "counts": {
+    "accepted201": 10,
+    "countableVotes": 10,
+    "substitutedVotes": 0,
+    "validReceipts": 10,
+    "voteEvents": 10,
+    "chainIntact": true,
+    "eventsChecked": 11,
+    "votesCast": 10,
+    "tokensByStatus": {
+      "CONSUMED": 10,
+      "REVOKED": 5
+    }
+  },
+  "fiveXX": 0,
+  "criterion": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "counts": true
+  },
+  "rejected": false,
+  "valid": true,
+  "decision": "ACEPTADO",
+  "finishedAt": "2026-12-01T09:51:07.630Z"
+}

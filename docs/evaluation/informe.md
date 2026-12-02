@@ -51,8 +51,8 @@ No se asigna umbral de cobertura en esta fase.
 | RNF-9 | Capacidad de interacción; Operability, Self-descriptiveness | Revisión de las pantallas del votante (paso y estado del proceso) | **Aceptado (27/11/2026)**: los dos evaluadores vieron el paso y el estado en todas las pantallas del votante |
 | RNF-10 | Capacidad de interacción; Operability | Revisión heurística de Nielsen por dos evaluadores | **Aceptado (27/11/2026)**: 11 problemas tras juntar las hojas (máximo gravedad 2), ninguno de 3 o 4; E1 es el autor (limitación) |
 | RNF-11 | Seguridad; Confidentiality | Revisión de esquema, logs, interfaces y separación de bases | Parcial: `VotingServiceTest` comprueba token consumido por separado, evento sin hora y hash del recibo; esquema, logs y persistencia siguen pendientes |
-| RNF-12 | Seguridad y fiabilidad; Integrity, Faultlessness | Envíos concurrentes con token único en PostgreSQL | Pendiente |
-| RNF-13 | Seguridad; Integrity, Accountability, Non-repudiation | Alteraciones de eventos, verificación de cadena y registros solo añadibles | Parcial: pruebas de dominio en curso |
+| RNF-12 | Seguridad y fiabilidad; Integrity, Faultlessness | Envíos concurrentes con token único en PostgreSQL | Aceptado (01/12/2026): prueba de extremo a extremo, `unicidad-rnf12.md`, ejecución 2 |
+| RNF-13 | Seguridad; Integrity, Accountability, Non-repudiation | Alteraciones de eventos, verificación de cadena y registros solo añadibles | Aceptado (02/12/2026): `integridad-rnf13-cadena.md` (serie 2) e `integridad-rnf13-registro.md` (ejecución 4) |
 | RNF-14 | Seguridad; Authenticity, Resistance, Confidentiality | Límites de código, bloqueo, cuenta institucional, permisos y claves API | Pendiente |
 | RNF-15 | Seguridad; Confidentiality | Dos organizaciones en pruebas de repositorio y autorización | Parcial: reglas de Caller, acceso a persistencia pendiente |
 | RNF-17 | Eficiencia de desempeño; Time behaviour, Capacity | k6: emisión, acceso y escrutinio; tres ejecuciones | No se cumple en la configuración local evaluada (H1c rechazada, 11/11/2026); acceso y escrutinio sin medir |

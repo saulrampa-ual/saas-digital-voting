@@ -19,7 +19,7 @@ Los roles se crean en el primer arranque con `infra/postgres/*/01-*.sh`.
 
 | Base de datos | Rol | Instancia |
 | --- | --- | --- |
-| `identity_db` | `identity` | `pg-main` |
+| `identity_db` | `identity` (propietario, migraciones) e `identity_app` (servicio, sin propiedad; IMP-86, D-67) | `pg-main` |
 | `election_db` | `election` | `pg-main` |
 | `voter_access_db` | `voter_access` | `pg-main` |
 | `keycloak_db` | `keycloak` | `pg-main` |
@@ -45,7 +45,7 @@ Variables de entorno (por ejemplo, en la configuración de ejecución de Intelli
 
 | Servicio | Variables |
 | --- | --- |
-| identity-service | `IDENTITY_DB_USERNAME=identity`, `IDENTITY_DB_PASSWORD`, `IDENTITY_OIDC_ISSUER_URI` (por defecto `http://localhost:8080/realms/verivoto`), `IDENTITY_SERVICE_CLIENT_SECRET` (el mismo de `infra/.env`) |
+| identity-service | `IDENTITY_DB_USERNAME=identity_app` con `IDENTITY_DB_PASSWORD` = `IDENTITY_APP_DB_PASSWORD`, y `IDENTITY_DB_MIGRATION_USERNAME=identity` con `IDENTITY_DB_MIGRATION_PASSWORD` = `IDENTITY_DB_PASSWORD` de `infra/.env` (lo hace `start-services.ps1`; sin las variables de migración, Flyway usa el mismo usuario que el servicio, como antes), `IDENTITY_OIDC_ISSUER_URI` (por defecto `http://localhost:8080/realms/verivoto`), `IDENTITY_SERVICE_CLIENT_SECRET` (el mismo de `infra/.env`) |
 | election-service | `ELECTION_DB_USERNAME=election`, `ELECTION_DB_PASSWORD` |
 | voter-access-service | `VOTER_ACCESS_DB_USERNAME=voter_access`, `VOTER_ACCESS_DB_PASSWORD` |
 | ballot-box-service | `BALLOT_BOX_DB_USERNAME=ballot_box`, `BALLOT_BOX_DB_PASSWORD` |

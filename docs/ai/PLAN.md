@@ -248,11 +248,11 @@ anteproyecto.
 | RNF-4 Uso del administrador | Should | Aceptado (13/11) | No (se hizo igualmente) | — |
 | RNF-5 Idiomas | Should | Barridos en es y en; textos es/en | No | Citar como evidencia en el capítulo 13 |
 | RNF-6 Claridad de la verificación | Must | H1b: 5 de 5 | Sí | — |
-| RNF-7 Prevención de errores | Must | Pantalla de revisión; pruebas «no vota sin selección» y error de papeleta | Indirectamente (OE3) | Citar como evidencia en el capítulo 13 |
+| RNF-7 Prevención de errores | Must | **Aceptado (01/12/2026)**: prueba funcional con el stack real, 4 papeletas × 2 tamaños y selecciones no válidas por la API (`docs/evaluation/papeleta-rnf7.md`) | Indirectamente (OE3) | Citar como evidencia en el capítulo 13 |
 | RNF-8, 9, 10 Mensajes, orientación, consistencia | Should | Cronometraje de la realimentación (25/11) y revisión heurística de Nielsen con dos evaluadores (M3, 27/11): 11 problemas, ninguno de gravedad 3 o 4; aceptados | No | Confirmar con el tutor el segundo evaluador y la limitación del evaluador autor (pregunta 10) |
 | RNF-11 Secreto | Must | Esquema y registros revisados; pruebas de integración | Sí (OE3) | — |
-| RNF-12 Unicidad | Must | 20 envíos simultáneos dan 1 voto | Sí (OE3) | — |
-| RNF-13 Integridad y trazabilidad | Must | Cadena de huellas, trigger solo añadir, escrutinio bloqueado si se rompe | Sí (OE4) | — |
+| RNF-12 Unicidad | Must | **Aceptado (01/12/2026)**: extremo a extremo por el gateway, 5 × 20 envíos simultáneos, 1 voto por votante (`docs/evaluation/unicidad-rnf12.md`) | Sí (OE3) | — |
+| RNF-13 Integridad y trazabilidad | Must | **Aceptado (02/12/2026)**: alteración de la urna (serie 2, tras IMP-85) y registro de acciones (ejecución 4, tras IMP-86); límites L1, L2 y L3 declarados | Sí (OE4) | — |
 | RNF-14 Seguridad de acceso | Must | Límites de código y bloqueo, límite por IP, audiencia JWT, rutas internas, suspensión | Indirectamente (OE1) | Citar como evidencia en el capítulo 13 |
 | RNF-15 Aislamiento | Must | Pruebas HTTP con dos organizaciones en los cuatro servicios | Sí (OE1) | — |
 | RNF-16 Protección de datos | Must | `PrivacyServiceTest`, `PersonalDataServiceTest` (búsqueda, exportación, borrado o anonimización) | No | Citar como evidencia en el capítulo 13 |

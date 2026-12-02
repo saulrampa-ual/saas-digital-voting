@@ -14,7 +14,7 @@ Cada evento guarda `event_hash = SHA-256(process_id | sequence | event_type | oc
 
 ## Consecuencias
 
-Cualquier cambio, borrado o reordenación rompe la cadena. No impide que un administrador con acceso total reescriba la cadena completa antes de publicar la huella final.
+Cualquier cambio, borrado o reordenación rompe la cadena. El evento `OPENED` fija la papeleta: en la versión 1 (D-38) solo su estructura; desde D-66 (IMP-85, 01/12/2026), también los textos de la pregunta, las opciones y el título. No impide que un administrador con acceso total reescriba la cadena completa antes de publicar la huella final.
 
 ## Alternativas descartadas
 
