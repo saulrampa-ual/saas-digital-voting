@@ -11,6 +11,8 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_MAIN_SUPERUSER_PASSWORD:?Define POSTGRES_MAIN_SUPERUSER_PASSWORD in infra/.env}
       IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD in infra/.env}
+      # IMP-86 (D-67): role of identity-service at run time; for an existing volume see scripts/dev/create-identity-app-role.ps1
+      IDENTITY_APP_DB_PASSWORD: ${IDENTITY_APP_DB_PASSWORD:?Define IDENTITY_APP_DB_PASSWORD in infra/.env}
       ELECTION_DB_PASSWORD: ${ELECTION_DB_PASSWORD:?Define ELECTION_DB_PASSWORD in infra/.env}
       VOTER_ACCESS_DB_PASSWORD: ${VOTER_ACCESS_DB_PASSWORD:?Define VOTER_ACCESS_DB_PASSWORD in infra/.env}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Define KEYCLOAK_DB_PASSWORD in infra/.env}

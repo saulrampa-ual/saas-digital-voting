@@ -14,6 +14,11 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+    # IMP-86 (D-67): migrations run as the owner role (identity) and the application connects as identity_app, which
+    # owns nothing and can only insert and read admin_actions (RNF-13). Without IDENTITY_DB_MIGRATION_* both are the
+    # datasource user, as before (tests with Testcontainers).
+    user: ${IDENTITY_DB_MIGRATION_USERNAME:${spring.datasource.username}}
+    password: ${IDENTITY_DB_MIGRATION_PASSWORD:${spring.datasource.password}}
   security:
     oauth2:
       resourceserver:

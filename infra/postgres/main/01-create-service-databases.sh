@@ -14,6 +14,11 @@ SQL
 }
 
 create_database identity_db identity "$IDENTITY_DB_PASSWORD"
+# IMP-86 (D-67): identity-service connects as identity_app (no ownership); identity only runs the migrations.
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres --set=pwd="$IDENTITY_APP_DB_PASSWORD" <<'SQL'
+CREATE ROLE identity_app LOGIN PASSWORD :'pwd';
+GRANT CONNECT ON DATABASE identity_db TO identity_app;
+SQL
 create_database election_db election "$ELECTION_DB_PASSWORD"
 create_database voter_access_db voter_access "$VOTER_ACCESS_DB_PASSWORD"
 create_database keycloak_db keycloak "$KEYCLOAK_DB_PASSWORD"
