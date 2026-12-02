@@ -7,6 +7,7 @@ import com.saasvoting.ballotbox.application.port.out.BallotBoxStore;
 import com.saasvoting.ballotbox.application.port.out.BallotRepository;
 import com.saasvoting.ballotbox.application.port.out.ResultRepository;
 import com.saasvoting.ballotbox.application.port.out.UnitOfWork;
+import com.saasvoting.ballotbox.domain.model.BallotFingerprint;
 import com.saasvoting.ballotbox.domain.model.BallotNotFoundException;
 import com.saasvoting.ballotbox.domain.model.BallotSnapshot;
 import com.saasvoting.ballotbox.domain.model.ChainCheck;
@@ -34,9 +35,10 @@ public final class AuditService implements AuditUseCase {
     private final UnitOfWork unitOfWork;
     private final Clock clock;
     private final ZoneId zone;
+    private final BallotFingerprint fingerprint;
 
     public AuditService(BallotRepository ballots, BallotBoxStore urn, AuditRepository audit, ResultRepository results,
-            UnitOfWork unitOfWork, Clock clock, ZoneId zone) {
+            UnitOfWork unitOfWork, Clock clock, ZoneId zone, BallotFingerprint fingerprint) {
         this.ballots = Objects.requireNonNull(ballots, "ballots must not be null");
         this.urn = Objects.requireNonNull(urn, "urn must not be null");
         this.audit = Objects.requireNonNull(audit, "audit must not be null");
@@ -44,6 +46,7 @@ public final class AuditService implements AuditUseCase {
         this.unitOfWork = Objects.requireNonNull(unitOfWork, "unitOfWork must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
         this.zone = Objects.requireNonNull(zone, "zone must not be null");
+        this.fingerprint = Objects.requireNonNull(fingerprint, "fingerprint must not be null");
     }
 
     @Override
@@ -69,8 +72,8 @@ public final class AuditService implements AuditUseCase {
     ChainCheck verifyLocked(long processId) {
         ChainHead head = ballots.lockChain(processId);
         BallotSnapshot ballot = ballots.find(processId).orElseThrow(() -> new BallotNotFoundException(processId));
-        ChainCheck check = ChainVerifier.verify(ballot, audit.events(processId), head, urn.countVotes(processId),
-                audit.countReceipts(processId), clock.instant());
+        ChainCheck check = ChainVerifier.verify(fingerprint, ballot, audit.events(processId), head,
+                urn.countVotes(processId), audit.countReceipts(processId), clock.instant());
         audit.saveCheck(check);
         if (!check.intact() && !results.hasIncident(processId, IncidentKind.CHAIN_BROKEN)) {
             urn.recordIncident(processId, IncidentKind.CHAIN_BROKEN, LocalDate.ofInstant(clock.instant(), zone));

@@ -40,6 +40,10 @@ management:
 verivoto:
   # Day of the incidents (D-18)
   zone: Europe/Madrid
+  audit:
+    # IMP-85 (D-66): processes opened from this instant (ISO-8601, UTC) fix the texts of question, options and title in
+    # the OPENED event (version 2 of the canonical ballot); earlier ones keep version 1. Set it to the release time.
+    ballot-texts-since: ${BALLOT_BOX_BALLOT_TEXTS_SINCE:2026-12-01T13:00:00Z}
   voting:
     # IMP-64: at most this many votes of a process are committed in one transaction (group commit); 1 = one by one
     max-group-size: ${BALLOT_BOX_MAX_GROUP_SIZE:100}

@@ -18,6 +18,7 @@ import com.saasvoting.ballotbox.application.service.MinutesService;
 import com.saasvoting.ballotbox.application.service.ResultQueryService;
 import com.saasvoting.ballotbox.application.service.TallyService;
 import com.saasvoting.ballotbox.application.service.VotingService;
+import com.saasvoting.ballotbox.domain.model.BallotFingerprint;
 import com.saasvoting.ballotbox.infrastructure.adapter.out.client.AdminActionDispatcher;
 import com.saasvoting.ballotbox.infrastructure.adapter.out.client.ElectionProperties;
 import com.saasvoting.ballotbox.infrastructure.adapter.out.client.HttpElectionClient;
@@ -35,6 +36,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.ZoneId;
 
 /** Wires use cases and outbound adapters. Application services carry no Spring annotations. */
@@ -75,10 +77,17 @@ public class BallotBoxConfiguration {
         return new HttpElectionClient(properties, tokens);
     }
 
+    /** IMP-85 (D-66): processes opened from this instant fix the texts of the ballot in OPENED (version 2). */
+    @Bean
+    BallotFingerprint ballotFingerprint(@Value("${verivoto.audit.ballot-texts-since}") String textsSince) {
+        return new BallotFingerprint(Instant.parse(textsSince));
+    }
+
     @Bean
     BallotReceiverService ballotReceiverService(
-            BallotRepository ballots, BallotBoxStore urn, UnitOfWork unitOfWork, Clock clock) {
-        return new BallotReceiverService(ballots, urn, unitOfWork, clock);
+            BallotRepository ballots, BallotBoxStore urn, UnitOfWork unitOfWork, Clock clock,
+            BallotFingerprint fingerprint) {
+        return new BallotReceiverService(ballots, urn, unitOfWork, clock, fingerprint);
     }
 
     @Bean
@@ -92,8 +101,9 @@ public class BallotBoxConfiguration {
     @Bean
     AuditService auditService(
             BallotRepository ballots, BallotBoxStore urn, AuditRepository audit, ResultRepository results,
-            UnitOfWork unitOfWork, Clock clock, @Value("${verivoto.zone:Europe/Madrid}") ZoneId zone) {
-        return new AuditService(ballots, urn, audit, results, unitOfWork, clock, zone);
+            UnitOfWork unitOfWork, Clock clock, @Value("${verivoto.zone:Europe/Madrid}") ZoneId zone,
+            BallotFingerprint fingerprint) {
+        return new AuditService(ballots, urn, audit, results, unitOfWork, clock, zone, fingerprint);
     }
 
     @Bean
