@@ -11,8 +11,8 @@ import java.util.UUID;
 
 /**
  * Ballot of a process received when it is scheduled (D-21): what the voter sees and what can be chosen.
- * {@code eligibleVoters} is the size of the frozen census, never who they are (RNF-11). {@code title} is only for the
- * minutes (RF-16) and is not part of the canonical ballot fixed in the OPENED event.
+ * {@code eligibleVoters} is the size of the frozen census, never who they are (RNF-11). {@code title} is for the
+ * minutes (RF-16); it is part of the canonical ballot of the OPENED event only in version 2 ({@link BallotFingerprint}).
  */
 public record BallotSnapshot(
         long processId,
@@ -86,8 +86,8 @@ public record BallotSnapshot(
     }
 
     /**
-     * Canonical text of what was offered to the voters; its hash goes in the OPENED event, so any later change of
-     * the ballot is detectable (RF-12).
+     * Version 1 of the canonical ballot (D-38): structure only, without texts. Used as is for processes opened before
+     * the cut-off of version 2; {@link BallotFingerprint} chooses the version (IMP-85).
      */
     public String canonicalBallot() {
         StringBuilder text = new StringBuilder("ballot|").append(processId).append('|').append(voteType)

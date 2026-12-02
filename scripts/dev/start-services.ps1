@@ -24,13 +24,21 @@ Set-Location $root
 # gets its previous values back at the end, so later commands (mvnw verify, npm) do not inherit them.
 $envFile = Join-Path $root 'infra\.env'
 $names = @(Get-Content $envFile | Where-Object { $_ -match '^\s*[A-Za-z_][A-Za-z0-9_]*=' } | ForEach-Object { ($_ -split '=', 2)[0].Trim() }) +
-    @('IDENTITY_DB_USERNAME', 'ELECTION_DB_USERNAME', 'VOTER_ACCESS_DB_USERNAME', 'BALLOT_BOX_DB_USERNAME',
+    @('IDENTITY_DB_USERNAME', 'IDENTITY_DB_PASSWORD', 'IDENTITY_DB_MIGRATION_USERNAME', 'IDENTITY_DB_MIGRATION_PASSWORD',
+      'ELECTION_DB_USERNAME', 'VOTER_ACCESS_DB_USERNAME', 'BALLOT_BOX_DB_USERNAME',
       'GATEWAY_VOTER_ACCESS_RATE_LIMIT_ENABLED')
 $previous = @{}
 foreach ($n in $names) { $previous[$n] = [Environment]::GetEnvironmentVariable($n, 'Process') }
 try {
 . (Join-Path $root 'scripts\Import-DotEnv.ps1') $envFile
-$env:IDENTITY_DB_USERNAME = 'identity'
+# IMP-86 (D-67): Flyway migrates as the owner (identity); the service connects as identity_app (no ownership)
+if (-not $env:IDENTITY_APP_DB_PASSWORD) {
+    throw 'IDENTITY_APP_DB_PASSWORD is missing in infra/.env. Add it and run scripts\dev\create-identity-app-role.ps1 once.'
+}
+$env:IDENTITY_DB_MIGRATION_USERNAME = 'identity'
+$env:IDENTITY_DB_MIGRATION_PASSWORD = $env:IDENTITY_DB_PASSWORD
+$env:IDENTITY_DB_USERNAME = 'identity_app'
+$env:IDENTITY_DB_PASSWORD = $env:IDENTITY_APP_DB_PASSWORD
 $env:ELECTION_DB_USERNAME = 'election'
 $env:VOTER_ACCESS_DB_USERNAME = 'voter_access'
 $env:BALLOT_BOX_DB_USERNAME = 'ballot_box'

@@ -6,6 +6,7 @@ import com.saasvoting.ballotbox.application.port.out.BallotRepository;
 import com.saasvoting.ballotbox.application.port.out.UnitOfWork;
 import com.saasvoting.ballotbox.domain.model.AuditEvent;
 import com.saasvoting.ballotbox.domain.model.AuditEventType;
+import com.saasvoting.ballotbox.domain.model.BallotFingerprint;
 import com.saasvoting.ballotbox.domain.model.BallotNotFoundException;
 import com.saasvoting.ballotbox.domain.model.BallotSnapshot;
 import com.saasvoting.ballotbox.domain.model.ChainHead;
@@ -28,12 +29,15 @@ public final class BallotReceiverService implements ReceiveBallotUseCase {
     private final BallotBoxStore urn;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
+    private final BallotFingerprint fingerprint;
 
-    public BallotReceiverService(BallotRepository ballots, BallotBoxStore urn, UnitOfWork unitOfWork, Clock clock) {
+    public BallotReceiverService(BallotRepository ballots, BallotBoxStore urn, UnitOfWork unitOfWork, Clock clock,
+            BallotFingerprint fingerprint) {
         this.ballots = Objects.requireNonNull(ballots, "ballots must not be null");
         this.urn = Objects.requireNonNull(urn, "urn must not be null");
         this.unitOfWork = Objects.requireNonNull(unitOfWork, "unitOfWork must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
+        this.fingerprint = Objects.requireNonNull(fingerprint, "fingerprint must not be null");
     }
 
     @Override
@@ -59,7 +63,8 @@ public final class BallotReceiverService implements ReceiveBallotUseCase {
             for (int step = ballot.status().ordinal() + 1; step <= status.ordinal(); step++) {
                 ProcessStatus next = ProcessStatus.values()[step];
                 if (next == ProcessStatus.OPEN) {
-                    AuditEvent opened = AuditEvent.next(head, AuditEventType.OPENED, now, ballot.canonicalBallot());
+                    AuditEvent opened = AuditEvent.next(head, AuditEventType.OPENED, now,
+                            fingerprint.canonical(ballot, now));
                     urn.append(opened);
                     head = opened.asHead();
                 } else if (next == ProcessStatus.CLOSED) {

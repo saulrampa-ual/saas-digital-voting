@@ -7,7 +7,8 @@ import java.util.List;
 /**
  * Independent recomputation of the chain of a process (RF-12, ADR-0006, D-38). Detects changed, inserted, deleted or
  * reordered events, events removed at the end (against the head stored with the ballot), a changed ballot (against
- * OPENED), votes or receipts added or removed without their event, and a final hash that is not the CLOSED event.
+ * OPENED; with version 2 of {@link BallotFingerprint}, also its texts), votes or receipts added or removed without
+ * their event, and a final hash that is not the CLOSED event.
  * It cannot detect that the option of a stored vote was changed before the tally: the chain does not contain options
  * (ADR-0007); after the tally the result hash covers them (D-37).
  */
@@ -17,13 +18,14 @@ public final class ChainVerifier {
     }
 
     /**
+     * @param fingerprint which canonical ballot the OPENED event must contain (IMP-85)
      * @param events   every event of the process, ordered by sequence
      * @param head     head of the chain stored with the ballot
      * @param votes    stored votes of the process
      * @param receipts stored receipts of the process
      */
-    public static ChainCheck verify(BallotSnapshot ballot, List<AuditEvent> events, ChainHead head, long votes,
-            long receipts, Instant now) {
+    public static ChainCheck verify(BallotFingerprint fingerprint, BallotSnapshot ballot, List<AuditEvent> events,
+            ChainHead head, long votes, long receipts, Instant now) {
         List<ChainProblem> problems = new ArrayList<>();
         String previous = ChainHead.GENESIS_HASH;
         long voteEvents = 0;
@@ -41,7 +43,8 @@ public final class ChainVerifier {
             }
             switch (event.type()) {
                 case OPENED -> {
-                    if (!event.payloadHash().equals(AuditEvent.sha256(ballot.canonicalBallot()))) {
+                    String expected = fingerprint.canonical(ballot, event.occurredAt());
+                    if (!event.payloadHash().equals(AuditEvent.sha256(expected))) {
                         add(problems, event.sequence(), ChainProblem.Code.BALLOT_MISMATCH);
                     }
                 }
