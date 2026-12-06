@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonInput, IonSpinner, IonText, IonTitle,
@@ -102,7 +102,7 @@ type Result = 'present' | 'absent' | 'unknownProcess' | 'error' | null;
     .secure { text-align: center; margin: 0; font-size: 0.875rem; }
   `,
 })
-export class ReceiptCheckPage {
+export class ReceiptCheckPage implements OnInit {
   readonly processId = input.required<string>();
 
   private readonly api = inject(VoterApiService);
@@ -116,8 +116,11 @@ export class ReceiptCheckPage {
   protected readonly formatError = signal(false);
   protected readonly result = signal<Result>(null);
 
-  constructor() {
-    // IMP-89: the QR of the PDF receipt opens this page with the code after «#»: it is checked straight away
+  /**
+   * IMP-89: the QR of the PDF receipt opens this page with the code after «#»: it is checked straight away. In ngOnInit,
+   * not in the constructor: the required input `processId` is not set yet there (found by the E2E test, 06/12/2026).
+   */
+  ngOnInit(): void {
     if (this.prefilled && codeInFragment() === this.code()) void this.check();
   }
 

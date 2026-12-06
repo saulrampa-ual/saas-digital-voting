@@ -14,7 +14,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP, ROOT, demoPassword, loadChromium, log, sixDigits, sleep, waitMail, mails } from '../demo/lib/common.mjs';
-import { checkVersion } from './lib/evaluation.mjs';
+import { checkVersion, checkHealth } from './lib/evaluation.mjs';
 
 const PASSWORD = demoPassword();
 const ADMIN = process.env.E2E_ADMIN ?? 'admin@ual.test';
@@ -30,9 +30,15 @@ mkdirSync(SHOTS, { recursive: true });
 const RESULTS = join(ROOT, 'docs', 'evaluation', 'resultados-e2e');
 mkdirSync(RESULTS, { recursive: true });
 
+// The five services must answer before anything else (06/12/2026: run 1 reached step 4 with the services stopped)
+try { await checkHealth(); } catch (error) {
+  console.error(`The services are not running (${error.message}). Start them first: .\\scripts\\dev\\start-services.ps1 -Build`);
+  process.exit(2);
+}
 const version = checkVersion(['backend', 'frontend/src']);
 const steps = [];
 let failed = null;
+const onScreen = {}; // pages to capture when a step fails
 async function step(id, what, work) {
   if (failed) return;
   const t0 = Date.now();
@@ -43,6 +49,7 @@ async function step(id, what, work) {
   } catch (error) {
     failed = id;
     steps.push({ id, what, result: 'FALLO', ms: Date.now() - t0, error: String(error.message ?? error).slice(0, 400) });
+    for (const [name, p] of Object.entries(onScreen)) await p?.screenshot({ path: join(SHOTS, `${id}-fallo-${name}.png`) }).catch(() => {});
     log(`${id} FALLO · ${what}: ${error.message}`);
   }
 }
@@ -53,9 +60,10 @@ const linkIn = (text) => text.match(/\/votar\/([A-Za-z0-9_-]{64})/)?.[1];
 const browser = await loadChromium().launch();
 const admin = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'es-ES', acceptDownloads: true });
 const page = await admin.newPage();
+onScreen.consola = page;
 const shot = (p, name) => p.screenshot({ path: join(SHOTS, `${name}.png`) });
 const phone = () => browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', acceptDownloads: true });
-let processId, shareUrl, oldLink, newLink, receipt;
+let processId, shareUrl, oldLink, newLink, receipt, firstCode, codeAt = 0;
 const opensAt = new Date(Date.now() + OPEN_IN_MIN * 60_000);
 const closesAt = new Date(opensAt.getTime() + OPEN_FOR_MIN * 60_000);
 
@@ -117,7 +125,8 @@ try {
     await page.getByRole('button', { name: /^Crear proceso/ }).click();
     await page.getByText(/Proceso creado correctamente/).waitFor({ timeout: 20_000 });
     await shot(page, '05-creado');
-    await page.getByRole('button', { name: /Ver proceso/ }).click();
+    // An ion-button with routerLink is rendered as a link, not a button (run 2, 06/12/2026)
+    await page.locator('ion-button', { hasText: /Ver proceso/ }).click();
     await page.waitForURL(/\/admin\/procesos\/\d+$/, { timeout: 15_000 });
     processId = Number(page.url().match(/procesos\/(\d+)$/)[1]);
     return { processId };
@@ -143,6 +152,7 @@ try {
 
   const voter = await phone();
   const mobile = await voter.newPage();
+  onScreen.movil = mobile;
   await step('E08', 'Enlace general: pedir el enlace con un correo del censo', async () => {
     const since = Date.now();
     await mobile.goto(shareUrl);
@@ -150,8 +160,11 @@ try {
     await mobile.getByRole('button', { name: /Enviarme mi enlace/ }).click();
     await mobile.getByText(/Revisa tu correo/).waitFor({ timeout: 15_000 });
     await shot(mobile, '08-pedir-enlace');
-    newLink = await waitMail(VOTERS[0].email, since, (t) => linkIn(t), 'requested link');
-    if (newLink === oldLink) throw new Error('the requested email carries the same link as the invitation');
+    // Only a link different from the invitation's: Mailpit's 2 s tolerance can return the invitation itself, and the
+    // requested email is sent a few seconds later by the scheduler (run 3, 06/12/2026). If no new link ever arrives,
+    // waitMail fails with «Mail not received (requested link)», which is the real failure to detect.
+    newLink = await waitMail(VOTERS[0].email, since, (t) => { const l = linkIn(t); return l && l !== oldLink ? l : null; },
+      'requested link');
   });
 
   await step('E09', 'El enlace de la invitación anterior ya no vale', async () => {
@@ -175,6 +188,8 @@ try {
     const since = Date.now();
     await mobile.getByRole('button', { name: /^Empezar/ }).click();
     const code = await waitMail(VOTERS[0].email, since, (t) => !linkIn(t) && sixDigits(t), 'voter code');
+    firstCode = code;
+    codeAt = Date.now();
     await mobile.locator('ion-input-otp input').first().click();
     await mobile.keyboard.type(code);
     await mobile.locator('ion-radio').first().click({ timeout: 30_000 });
@@ -197,17 +212,22 @@ try {
   });
 
   await step('E13', 'Volver a abrir el enlace: «Ya has votado» con salida «Comprobar mi recibo» (IMP-90)', async () => {
+    // A new code can be asked for 60 s after the previous one (D-31); only a code different from E11's is taken
+    // (run 4, 06/12/2026: the step began 15 s after voting)
+    while (Date.now() < codeAt + 65_000) await sleep(1_000);
     await mobile.goto(`${APP}/votar/${newLink}`);
     const since = Date.now();
     const start = mobile.getByRole('button', { name: /^Empezar/ });
+    await start.waitFor({ timeout: 15_000 }).catch(() => {});
     if (await start.count()) {
       await start.click();
-      const code = await waitMail(VOTERS[0].email, since, (t) => !linkIn(t) && sixDigits(t), 'voter code');
+      const code = await waitMail(VOTERS[0].email, since, (t) => { const c = !linkIn(t) && sixDigits(t); return c && c !== firstCode ? c : null; },
+        'voter code');
       await mobile.locator('ion-input-otp input').first().click();
       await mobile.keyboard.type(code);
     }
     await mobile.getByText(/Ya has votado/).waitFor({ timeout: 20_000 });
-    await mobile.getByRole('button', { name: /Comprobar mi recibo/ }).waitFor({ timeout: 10_000 });
+    await mobile.locator('ion-button', { hasText: /Comprobar mi recibo/ }).waitFor({ timeout: 10_000 });
     await shot(mobile, '13-ya-votado');
   });
 
@@ -223,7 +243,9 @@ try {
     for (let i = 0; ; i++) {
       await page.goto(`${APP}/admin/procesos/${processId}`);
       await page.waitForSelector('app-admin-page', { timeout: 30_000 });
-      if (await page.locator('app-status-badge', { hasText: /Escrutado/ }).count()) break;
+      // The detail loads asynchronously: checking right after navigating only saw the spinner (run of 06/12)
+      await page.locator('.meta app-status-badge').first().waitFor({ timeout: 30_000 });
+      if (await page.locator('.meta app-status-badge', { hasText: /Escrutado/ }).count()) break;
       if (i >= 60) throw new Error('not tallied 10 minutes after closing');
       await sleep(10_000);
     }
