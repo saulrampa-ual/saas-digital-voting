@@ -1,0 +1,50 @@
+# Prueba de punta a punta de la interfaz (E2E)
+
+Petición del tutor (reunión del 04/12/2026): una prueba automática que use la interfaz como una persona, con una
+herramienta como Selenium o Cypress, con script y **documentada paso a paso en la memoria**. Se usa **Playwright**
+(ya está en el proyecto para los barridos de accesibilidad): maneja un Chromium real contra el sistema completo en
+local, sin simulaciones.
+
+Script: `scripts/evaluation/e2e-flujo-completo.mjs`. Resultado de cada ejecución:
+`docs/evaluation/resultados-e2e/<fecha>-<commit>.json` (OK o FALLO por paso, con su tiempo); capturas en
+`.local/e2e/<fecha>/` (no se suben a git; las que vayan a la memoria se copian a `Figuras/capturas/`).
+
+## Cómo se ejecuta
+
+Con el stack local arrancado y compilado (`start-services.ps1 -Build`), la consola en `http://localhost:4200`
+(`npm start`), la demo UAL cargada (`reset-demo.ps1`) y el **modo remoto apagado** (los correos se leen en Mailpit):
+
+```powershell
+$env:DEMO_PASSWORD = '<la de la demo>'
+node scripts/evaluation/e2e-flujo-completo.mjs
+```
+
+Dura unos 15 minutos (espera la apertura y el escrutinio). Se para en el primer paso que falla y lo deja anotado.
+
+## Pasos y qué se comprueba
+
+| Paso | Pantalla y acción | Se comprueba |
+| --- | --- | --- |
+| E01 | Consola: usuario, contraseña y código de 6 cifras (Mailpit) | Se entra en la consola (RF-04, RF-05a) |
+| E02 | Crear proceso, paso 1: título y «Resultado solo para las personas del censo» | El asistente avanza |
+| E03 | Paso 2: apertura dentro de 3 min y cierre 6 min después | El asistente acepta las fechas |
+| E04 | Paso 3: lista `correo, nombre` primero con una línea sin coma y un correo repetido, después correcta | Errores con su número de línea y sin guardar nada; después, censo «<título> · lista» creado y elegido (IMP-87, D-68) |
+| E05 | Paso 4: papeleta de opción única con dos opciones → «Crear proceso» → «Ver proceso» | Proceso creado como borrador (RF-06) |
+| E06 | «Programar» y confirmar | Estado Programado y llega la invitación al primer votante (RF-07, RF-17) |
+| E07 | «Compartir la votación» → «Obtener el enlace» | Enlace general `/votar/p/…` de 22 caracteres (IMP-91, D-70) |
+| E08 | Móvil: enlace general → correo del censo → «Enviarme mi enlace» | Mensaje «Revisa tu correo» y llega un correo con un enlace personal **distinto** del de la invitación |
+| E09 | Móvil: el enlace de la invitación | «Este enlace no es válido»: el nuevo sustituye al anterior (RI-12) |
+| E10 | Móvil: enlace general con un correo fuera del censo | El mismo mensaje y ningún correo en 30 s (no revela quién está en el censo) |
+| E11 | Móvil, ya abierta la votación: «Empezar», código, opción, «Revisar mi voto», «Confirmar y votar» | «Voto registrado» y código de recibo de 64 caracteres (RF-08, RF-09, RF-10) |
+| E12 | «Descargar comprobante (PDF)» | Se descarga un PDF (IMP-89, D-71) |
+| E13 | Volver a abrir el enlace personal | «Ya has votado» y botón «Comprobar mi recibo» (RNF-12, IMP-90) |
+| E14 | Abrir la comprobación con el enlace del QR (`/recibo/<id>#<código>`) | «Tu voto está en la urna», sin pulsar nada |
+| E15 | Tras el cierre, la consola hasta ver el proceso Escrutado y sus resultados | Escrutinio automático y resultado visible (RF-13, RF-15) |
+
+Secreto del voto: solo votan personas sintéticas, las capturas son de sus propias pantallas y el script no anota
+qué opción elige nadie.
+
+## Resultados
+
+Pendiente de la primera ejecución (plan del domingo 06/12/2026). No se escribe ningún resultado en la memoria que no
+salga de un fichero de `resultados-e2e/`.

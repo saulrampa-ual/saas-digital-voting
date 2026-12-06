@@ -129,10 +129,10 @@ ambiguo que podía permitir un segundo voto. El criterio no se modifica a la
 vista del resultado.
 
 \section{Integración y requisitos de calidad}
-La integración PostgreSQL de otros repositorios y las pruebas funcionales de extremo a extremo del stack completo continúan pendientes, salvo las de unicidad (RNF-12) y prevención de errores al votar (RNF-7), hechas el 01/12/2026, y las de alteración de la urna y del registro de acciones administrativas (RNF-13), del 01 y 02/12/2026; la sesión con votantes (H1b) se realizó el 09/11/2026,
+La integración PostgreSQL de otros repositorios y las pruebas funcionales de extremo a extremo del stack completo continúan pendientes, salvo las de unicidad (RNF-12) y prevención de errores al votar (RNF-7), hechas el 01/12/2026, las de alteración de la urna y del registro de acciones administrativas (RNF-13), del 01 y 02/12/2026, y la de acceso cruzado entre organizaciones (RNF-15), del 02/12/2026; la sesión con votantes (H1b) se realizó el 09/11/2026,
 las tres ejecuciones de carga (H1c), el 11/11/2026, y la revisión manual de accesibilidad (H1a), el 22/11/2026. En consecuencia, la
 evidencia disponible no permite declarar aceptados
-RNF-11, RNF-14 y RNF-15 en su conjunto, RNF-12 y RNF-7 se aceptan con las pruebas de extremo a extremo del 01/12/2026, RNF-13 con las del 01 y 02/12/2026, y RNF-17 no se cumple en la configuración
+RNF-11 y RNF-14 en su conjunto, RNF-12 y RNF-7 se aceptan con las pruebas de extremo a extremo del 01/12/2026, RNF-13 con las del 01 y 02/12/2026 y RNF-15 con la del 02/12/2026, y RNF-17 no se cumple en la configuración
 local evaluada; para RNF-3 y RNF-6 se dispone de la evidencia
 descriptiva de H1b, con cinco participantes, y RNF-4 se acepta con la de las
 sesiones con administradores del 13/11/2026.
@@ -191,9 +191,9 @@ RNF-12 & Must & Prueba de extremo a extremo del 01/12/2026 por el \emph{gateway}
 \hline
 RNF-13 & Must & Dos pruebas con el entorno local completo. Urna (\texttt{scripts/evaluation/rnf13-cadena.mjs}), alterada como superusuario de su base: en la versión \texttt{1918e18} (01/12/2026) se detectan y bloquean el escrutinio los cambios de huellas, eventos borrados o reordenados, votos o recibos añadidos o borrados, posiciones de las opciones y huella final, y tras el escrutinio el cambio de la opción de un voto, pero no los cambios en los textos de la pregunta y de las opciones; corregido (IMP-85, D-66) y repetido el 02/12/2026 en \texttt{5f40ebd}, las 12 alteraciones se detectan. Registro de acciones administrativas (\texttt{scripts/evaluation/rnf13-registro.mjs}): los 23 tipos de acción quedan registrados con su autor, sin entradas de más, sin datos de personas del censo y visibles para el administrador; el rol de la aplicación no puede modificar, borrar ni vaciar el registro, pero en \texttt{5f40ebd}, como propietario de la tabla, podía desactivar su disparador; corregido (IMP-86, D-67: rol de aplicación sin propiedad) y repetido el 02/12/2026 en \texttt{15edefc}, también se rechaza. Límites declarados antes de medir: un cambio de opción antes del escrutinio y una reescritura completa de la cadena antes de publicar la huella final no se detectan (D-38), y un superusuario de PostgreSQL puede editar el registro sin que se detecte (D-67). & Aceptado\\
 \hline
-RNF-14 & Must & Bloqueo tras cinco códigos erróneos, espera para reenviar, código de un solo uso, límite de peticiones por dirección, audiencia del token y rutas internas restringidas. & Evidencia parcial \\
+RNF-14 & Must & Bloqueo tras cinco códigos erróneos, espera para reenviar, código de un solo uso, límite de peticiones por dirección, audiencia del token y rutas internas restringidas. El cifrado en tránsito (HTTPS) no se evalúa: el trabajo se ejecuta en local y queda ligado a un despliegue futuro (limitación decidida por el autor). & Evidencia parcial \\
 \hline
-RNF-15 & Must & Pruebas HTTP con dos organizaciones en identity, election, voter-access y ballot-box: la otra organización recibe 404 o 403. & Evidencia parcial \\
+RNF-15 & Must & Prueba de acceso cruzado del 02/12/2026 por el \emph{gateway}, con el entorno local completo (\texttt{scripts/evaluation/rnf15-aislamiento.mjs}, versión \texttt{459131b}), sobre el inventario de los 43 endpoints de gestión: una segunda organización, con sus propios roles y una clave API, intenta usar los recursos de la primera. Los 38 accesos directos responden 403 o 404 sin datos de la otra organización; sus listados y la búsqueda de datos personales no muestran nada de ella; nada cambia en la primera organización; los controles con sus propios tokens responden 200. Las huellas de un proceso son públicas por diseño. & Aceptado \\
 \hline
 RNF-16 & Must & Búsqueda, exportación sin datos de voto y borrado o anonimización según el uso del censo, con pruebas en election y voter-access. & Evidencia parcial \\
 \hline
@@ -230,8 +230,8 @@ La figura~\ref{fig:pwa-icono-android} recoge ambas capturas.
   \label{fig:pwa-icono-android}
 \end{figure}
 
-En resumen, de los diez requisitos Must, seis están aceptados con su criterio
-(RNF-1, RNF-3, RNF-6, RNF-7, RNF-12 y RNF-13) y los cuatro restantes tienen evidencia parcial; entre los Should,
+En resumen, de los diez requisitos Must, siete están aceptados con su criterio
+(RNF-1, RNF-3, RNF-6, RNF-7, RNF-12, RNF-13 y RNF-15) y los tres restantes (RNF-11, RNF-14 y RNF-16) tienen evidencia parcial; entre los Should,
 RNF-2, RNF-4, RNF-8, RNF-9 y RNF-10 están aceptados y RNF-17 no se cumple; RNF-18 (Could) está aceptado.
 
 \section{Validez}

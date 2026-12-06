@@ -30,7 +30,8 @@ class VoterAccessPostgresIntegrationTest {
                 .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
                 .locations("classpath:db/migration")
                 .load();
-        assertEquals(4, flyway.migrate().migrationsExecuted);
+        // V1–V4, V5 (IMP-91, D-70: share_links, LINK_REQUEST) and V6 (D-72: RESULTS)
+        assertEquals(6, flyway.migrate().migrationsExecuted);
 
         Set<String> columns = new HashSet<>();
         try (Connection connection = DriverManager.getConnection(

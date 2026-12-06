@@ -1,47 +1,59 @@
-@startuml
-' PlantUML 1.2026.8. Las asociaciones actor--caso de uso no llevan punta de flecha.
-title Casos de uso: participación y verificación
+@startuml casos_uso_votacion
+' Casos de uso de la votación (rehecho tras la reunión con el tutor del 04/12/2026).
+' Render: java -jar plantuml.jar -tpng -o . casos_uso_votacion.puml
+title VeriVoto - votación
 left to right direction
-skinparam packageStyle rectangle
-skinparam actorStyle awesome
 skinparam shadowing false
-skinparam linetype ortho
-skinparam dpi 300
-skinparam nodesep 70
-skinparam ranksep 35
-skinparam noteFontSize 8
-skinparam ArrowFontSize 8
+skinparam packageStyle rectangle
+skinparam dpi 200
+skinparam ArrowColor #34495E
+skinparam ActorBorderColor #16325C
+skinparam ActorBackgroundColor #FFFFFF
 skinparam usecase {
   BackgroundColor #F6F8FC
   BorderColor #34495E
 }
 
-actor Votante
-actor Auditor
-actor Administrador as Admin
+actor "Votante" as Votante
+actor "Cualquier persona\ncon el enlace público" as Publico
+actor "Temporizador\ndel sistema" as Reloj
+actor "Servicio de\ncorreo" as Correo
 
-rectangle "Plataforma SaaS (Votación)" {
-  usecase "RF-05b\nIniciar sesión de votante" as RF05b
-  usecase "RF-08\nAcceder como votante" as RF08
-  usecase "RF-09\nEmitir voto" as RF09
-  usecase "RF-10\nObtener y verificar recibo" as RF10
-  usecase "RF-12\nPublicar y verificar auditoría" as RF12
-  usecase "RF-13b\nVerificar resultado publicado" as RF13b
-  usecase "RF-15\nConsultar y exportar resultados" as RF15
+rectangle "VeriVoto - votación" {
+  usecase "Pedir mi enlace desde\nel enlace general" as ASK
+  usecase "RF-08\nAcceder con el enlace\npersonal y el código" as RF08
+  usecase "RF-09\nEmitir el voto" as RF09
+  usecase "RF-10\nComprobar el recibo" as RF10
+  usecase "Descargar comprobante\n(PDF con QR)" as RPDF
+  usecase "RF-15\nConsultar el resultado" as RF15
+  usecase "Descargar resultado\n(acta en PDF)" as APDF
+  usecase "RF-13\nComprobar la huella\ndel resultado" as RF13b
+
+  usecase "RF-17\nEnviar invitaciones,\nrecordatorios y avisos" as RF17
+  usecase "RF-13\nEscrutar al cierre" as RF13
 }
 
-
-Votante -- RF05b
+Votante -- ASK
 Votante -- RF08
 Votante -- RF09
-Votante -- RF13b
-Auditor -- RF12
-Admin -- RF15
+Votante -- RF10
+Votante -- RF15
 
-' RF-05b es un caso independiente, separado del acceso RF-08.
-RF10 ..> RF09 : <<extend>>
-note right of RF09
-  Punto de extensión: tras confirmar la emisión
-end note
+Publico -- RF15
+Publico -- RF10
+
+ASK .> RF08 : <<extend>>
+RF09 .> RF08 : <<include>>
+RPDF .> RF09 : <<extend>>
+APDF .> RF15 : <<extend>>
+RF15 .> RF13b : <<include>>
+note bottom of ASK : El correo solo llega si\nla dirección está en el censo (D-70)
+note bottom of RPDF : Se genera en el navegador;\nno se envía por correo (D-71)
+
+Reloj -- RF17
+Reloj -- RF13
+
+ASK -- Correo
+RF08 -- Correo
+RF17 -- Correo
 @enduml
-

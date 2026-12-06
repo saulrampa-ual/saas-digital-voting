@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminProviders } from '../../../../testing/admin-test-doubles';
 import { ApiError } from '../../../core/admin/api-error';
+import { NotificationsApiService } from '../../../core/admin/notifications-api.service';
 import { Process, ProcessApiService } from '../../../core/admin/process-api.service';
 import { ManagementRole } from '../../../core/auth/auth.service';
 import { ProcessDetailPage } from './process-detail.page';
@@ -42,7 +43,9 @@ describe('ProcessDetailPage (detalle del proceso)', () => {
   let api: Record<'get' | 'history' | 'censuses' | 'schedule' | 'archive', ReturnType<typeof vi.fn>>;
 
   function open(roles: ManagementRole[] = ['ADMIN']): Page {
-    TestBed.configureTestingModule({ providers: [...adminProviders(roles), { provide: ProcessApiService, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [...adminProviders(roles), { provide: ProcessApiService, useValue: api },
+      // IMP-91: the share panel is tested in share-link-panel.component.spec.ts
+      { provide: NotificationsApiService, useValue: { shareLink: () => Promise.reject(new Error('not used')) } }] });
     const fixture = TestBed.createComponent(ProcessDetailPage);
     fixture.componentRef.setInput('id', '3');
     return fixture.componentInstance as unknown as Page;

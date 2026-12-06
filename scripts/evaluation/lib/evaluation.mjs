@@ -162,3 +162,48 @@ export function psqlExec(service, db, sql) {
   return execFileSync('docker', ['compose', '-f', 'infra/compose.yaml', '--env-file', 'infra/.env', 'exec', '-T',
     service, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', db, '-tA', '-c', sql], { cwd: ROOT, encoding: 'utf8' }).trim();
 }
+
+/** Rows of a query as arrays of strings (synthetic processes only; callers keep them in .local, never in the repo). */
+export function psqlRows(service, db, sql) {
+  return psqlCounts(service, db, sql);
+}
+
+/**
+ * RNF-11, RNF-16 (04/12/2026): census with `voters` (CSV import by the census manager) and a scheduled SINGLE_CHOICE
+ * process with two options, opening in `opensInMin` and closing `openForMin` later. Returns { processId, censusId }.
+ */
+export async function prepareSecProcess(tokens, { title, voters, opensInMin, openForMin, description }) {
+  const { iso, ensureCensus, ensureScheduledProcess } = await import('../../demo/lib/common.mjs');
+  const census = await ensureCensus(await tokens.fresh('censo'), title.es);
+  if (!census.frozen) {
+    const csv = ['full_name,email,phone,institutional_id,preferred_language',
+      ...voters.map((v) => `${v.fullName},${v.email},,,es`)].join('\n');
+    const form = new FormData();
+    form.append('file', new Blob([csv], { type: 'text/csv' }), 'censo.csv');
+    await http('POST', `${GW}/api/v1/censuses/${census.id}/imports?dryRun=false&discardInvalidLines=false`,
+      { token: await tokens.fresh('censo'), multipart: form });
+  }
+  const opensAt = Date.now() + opensInMin * 60_000;
+  const proc = await ensureScheduledProcess(await tokens.fresh('admin'), {
+    censusId: census.id, title, description, opensAt: iso(opensAt), closesAt: iso(opensAt + openForMin * 60_000),
+    defaultLanguage: 'es', resultsVisibility: 'CENSUS_ONLY', voterAuthentication: 'EMAIL_CODE',
+    ballot: { voteType: 'SINGLE_CHOICE', blankVoteEnabled: false, question: { es: '¿Opción de prueba?', en: 'Test option?' },
+      options: [{ position: 1, text: { es: 'Opción A', en: 'Option A' } }, { position: 2, text: { es: 'Opción B', en: 'Option B' } }] },
+  });
+  if (!['DRAFT', 'SCHEDULED'].includes(proc.status)) throw new Error(`Process «${title.es}» already exists (${proc.status}); use a new run number`);
+  return { processId: proc.id, censusId: census.id, opensAt, closesAt: opensAt + openForMin * 60_000 };
+}
+
+/** One synthetic voter votes through the gateway like the PWA (code, ballot, vote). Returns { receipt, token, optionIds }. */
+export async function castVote(box, voter, link, processId, optionIndex) {
+  const since = await requestCode(link);
+  const code = await box.code(voter.email, since);
+  const { data: access } = await http('POST', `${GW}/api/v1/voter-access/links/${link}/otp/verify`, { body: { code } });
+  if (!access.votingToken) throw new Error('no voting token (already voted?)');
+  const { data: ballot } = await http('GET', `${GW}/api/v1/ballot-box/processes/${processId}/ballot`,
+    { headers: { 'X-Voting-Token': access.votingToken } });
+  const optionIds = ballot.options.map((o) => o.id);
+  const { data } = await http('POST', `${GW}/api/v1/ballot-box/processes/${processId}/votes`,
+    { body: { votingToken: access.votingToken, selection: { optionId: optionIds[optionIndex] } } });
+  return { receipt: data.receiptCode, token: access.votingToken, optionIds };
+}

@@ -12,6 +12,7 @@ import { LanguageSwitcherComponent } from '../../shared/language-switcher/langua
 import { BrandLogoComponent } from '../../shared/brand-logo/brand-logo.component';
 import { LocalDatePipe } from '../../shared/pipes/local-date.pipe';
 import { LocalizedPipe } from '../../shared/pipes/localized.pipe';
+import { ResultPdfButtonComponent } from '../../shared/result-pdf/result-pdf-button.component';
 import { ResultSummaryComponent } from '../../shared/result-summary/result-summary.component';
 import { VerificationState } from '../../shared/result-verification/result-verification.component';
 
@@ -24,7 +25,7 @@ import { VerificationState } from '../../shared/result-verification/result-verif
   selector: 'app-public-results',
   imports: [
     IonHeader, IonToolbar, IonTitle, BrandLogoComponent, IonButtons, IonContent, IonSpinner, RouterLink, TranslatePipe, LocalDatePipe,
-    LocalizedPipe, LanguageSwitcherComponent, ErrorStateComponent, ResultSummaryComponent,
+    LocalizedPipe, LanguageSwitcherComponent, ErrorStateComponent, ResultSummaryComponent, ResultPdfButtonComponent,
   ],
   template: `
     <ion-header>
@@ -46,6 +47,7 @@ import { VerificationState } from '../../shared/result-verification/result-verif
           <h1 tabindex="-1">{{ r.question | localized: language() }}</h1>
           <p class="meta">{{ 'publicResults.published' | translate: { date: (r.talliedAt | localDate: language()) } }}</p>
           <app-result-summary [result]="r" [language]="language()" [verification]="verification()" />
+          <app-result-pdf-button [load]="minutesLoader" [fileName]="('publicResults.pdfFile' | translate) + '-' + r.processId + '.pdf'" />
           <p class="receipt"><a [routerLink]="['/recibo', r.processId]">{{ 'publicResults.checkReceipt' | translate }}</a></p>
         }
       </main>
@@ -70,6 +72,8 @@ export class PublicResultsPage {
   protected readonly notFound = signal(false);
   protected readonly failed = signal(false);
   protected readonly verification = signal<VerificationState>('checking');
+  /** IMP-89: minutes of the ballot box in PDF through the same public link. */
+  protected readonly minutesLoader = () => this.api.minutes(this.publicId(), this.language());
 
   async ionViewWillEnter(): Promise<void> {
     this.loading.set(true);

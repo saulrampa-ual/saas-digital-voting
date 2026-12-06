@@ -38,6 +38,38 @@ recalcularse de forma independiente. Estas evidencias permiten comprobar
 integridad y presencia, pero no constituyen verificabilidad criptográfica
 extremo a extremo.
 
+\section{Cambios tras la revisión del 04/12/2026}
+\label{sec:cambios-revision-tutor}
+La reunión de seguimiento con el tutor del 04/12/2026, en la que se revisó el
+prototipo en funcionamiento, dio lugar a cinco cambios que amplían casos de uso
+existentes sin añadir requisitos nuevos:
+
+\begin{itemize}
+  \item \textbf{Censo escrito como lista (RF-03, RF-06; D-68).} En el paso
+  «Censo» del asistente se puede escribir una persona por línea
+  (\texttt{correo, nombre}) en lugar de elegir un censo cargado. Los errores se
+  señalan con su número de línea y el censo se crea entero o no se crea.
+  \item \textbf{Enlace general para compartir (RF-08, RF-17; D-70).} Cada
+  proceso programado o abierto tiene un enlace sin datos personales que se puede
+  enviar por WhatsApp. Quien lo abre escribe su correo y, solo si está en el
+  censo y no ha votado, recibe ahí su enlace personal. La respuesta es siempre
+  la misma y el correo se envía después, fuera de la petición, para no revelar
+  quién está en el censo.
+  \item \textbf{Comprobante en PDF (RF-10; D-71).} Se genera en el navegador del
+  votante, con el código de recibo y un QR que abre la comprobación con el código
+  en el fragmento de la dirección, que no llega a ningún servidor al abrirla.
+  \item \textbf{Acta para el votante (RF-15, RF-16; D-71).} El mismo acta que
+  genera la consola se puede descargar con el enlace personal o con el enlace
+  público del resultado.
+  \item \textbf{Aviso «Resultado publicado» (RF-17; D-72).} Tras el escrutinio,
+  cada persona del censo recibe un enlace personal nuevo para ver el resultado.
+\end{itemize}
+
+Para la prueba con el tutor y la demostración de la defensa, un modo remoto
+publica el entorno local por un único túnel HTTPS (ngrok) y envía los correos
+por un servidor SMTP real (D-69). Es una herramienta de demostración, no un
+despliegue: el sistema se sigue evaluando en local (D-53).
+
 \section{Trazabilidad de requisitos}
 La matriz RF-servicio-endpoint-pantalla y el estado de sus evidencias se
 mantienen en \texttt{docs/ai/TRACEABILITY.md}. En ella constan, entre otros,

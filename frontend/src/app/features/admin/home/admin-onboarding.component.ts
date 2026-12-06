@@ -58,10 +58,12 @@ export const ONBOARDING_STEPS = [
     .head p { margin: 0 0 16px; color: var(--ion-color-medium); }
     .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 900px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .steps li { display: flex; gap: 12px; align-items: flex-start; background: #f7f9fb; border-radius: var(--vv-radius-control); padding: 12px; }
-    .num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
+    .steps li { display: flex; gap: 12px; align-items: stretch; background: #f7f9fb; border-radius: var(--vv-radius-control); padding: 12px; }
+    .num { flex: none; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
       background: var(--ion-color-primary); color: #fff; font-weight: 700; }
-    .text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    /* The four links sit on the same line whatever the length of each text (tutor, 04/12/2026) */
+    .text a { margin-top: auto; align-self: flex-start; }
     .text a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--ion-color-primary); }
     .note { margin: 16px 0 12px; font-size: 0.9375rem; color: var(--ion-color-medium); }
     button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--vv-radius-control);

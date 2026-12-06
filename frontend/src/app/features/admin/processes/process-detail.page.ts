@@ -8,6 +8,7 @@ import {
   ApiError, CensusSummary, FieldError, Lang, PROCESS_STATUSES, Process, ProcessApiService, ProcessStatus, StatusChange,
 } from '../../../core/admin/process-api.service';
 import { LocalizedPipe } from '../../../shared/pipes/localized.pipe';
+import { ShareLinkPanelComponent } from './share-link-panel.component';
 import { LocalDatePipe } from '../../../shared/pipes/local-date.pipe';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { AdminPageComponent } from '../admin-page.component';
@@ -27,7 +28,7 @@ interface Check {
   selector: 'app-process-detail',
   imports: [
     AdminPageComponent, RouterLink, IonAlert, IonButton, IonIcon, IonSpinner, IonText, TranslatePipe, LocalizedPipe, LocalDatePipe,
-    StatusBadgeComponent,
+    StatusBadgeComponent, ShareLinkPanelComponent,
   ],
   templateUrl: './process-detail.page.html',
   styleUrl: './process-detail.page.scss',

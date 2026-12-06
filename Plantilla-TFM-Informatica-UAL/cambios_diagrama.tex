@@ -5,10 +5,13 @@
 \input{Figuras/diagramas/dcu_estilo.tex}
 Los casos de uso se presentan en dos diagramas: la consola de gestión en la
 figura~\ref{fig:casos-uso-gestion} y la votación en la
-figura~\ref{fig:casos-uso-votacion}. En cada uno, los casos de uso forman una
-sola columna dentro del límite del sistema, con los actores principales a la
-izquierda y los secundarios (sistemas externos) a la derecha. Los diagramas no
-usan relaciones de inclusión ni de extensión: la secuencia de cada caso se
+figura~\ref{fig:casos-uso-votacion}. Siguen la notación UML: cada actor es un muñeco, cada caso de
+uso una elipse dentro del límite del sistema, las asociaciones son líneas sin
+punta, la generalización entre actores es una flecha de triángulo hueco y las
+relaciones «include» y «extend» son flechas discontinuas. Los casos de uso
+principales forman la primera columna; a su derecha están los que extienden a
+otro o se incluyen en él. Los actores principales están a la izquierda y los
+secundarios (sistemas externos) a la derecha. La secuencia de cada caso se
 describe en su tabla del capítulo~\ref{cap:especificacion-detallada}.
 
 \begin{figure}[p]
@@ -25,16 +28,32 @@ describe en su tabla del capítulo~\ref{cap:especificacion-detallada}.
   \label{fig:casos-uso-votacion}
 \end{figure}
 
-Las asociaciones entre actores y casos de uso son líneas sin punta de flecha.
-El actor abstracto \emph{Usuario de gestión} reúne lo que comparten los cuatro
-perfiles de gestión, iniciar sesión (RF-04 y RF-05a); Superadministrador,
-Gestor de censo, Administrador de organización y Auditor heredan de él y se
-asocian solo con sus casos propios. El proveedor de identidad aparece como
-actor secundario del inicio de sesión. En la votación, el votante accede con
-su enlace y el código o con su cuenta institucional (RF-05b), y el
-temporizador del sistema representa los avisos programados (RF-17) y el
-escrutinio automático al cierre (RF-13). RF-11 (re-votar) no figura porque
-D-03 lo excluye del MVP.
+El actor abstracto \emph{Persona de gestión} solo reúne lo que comparten los
+cuatro perfiles de gestión, iniciar sesión (RF-04 y RF-05a). Superadministrador,
+Gestor de censo, Administrador de organización y Auditor heredan de él y cada
+uno se asocia únicamente con sus propios casos, tal como los permite la
+aplicación: el superadministrador gestiona las organizaciones y sus personas de
+gestión; el gestor de censo es el único que modifica un censo; el
+administrador configura, programa y sigue los procesos de su organización, con
+los avisos, los resultados, los datos personales, la trazabilidad y las claves
+de la API, y puede crear un censo nuevo a partir de una lista de correos al
+configurar un proceso (D-68); el auditor solo consulta procesos, resultados y
+trazabilidad y verifica el registro de la urna. Administrador y auditor
+comparten tres casos de consulta, pero son actores distintos: exportar los
+resultados y generar el acta extienden la consulta y solo los realiza el
+administrador. El proveedor de identidad y el servicio de correo aparecen como
+actores secundarios del inicio de sesión y de los avisos.
+
+En la votación, el votante accede con su enlace personal y el código; también
+puede pedir ese enlace desde el enlace general del proceso, que solo lo envía
+si su correo está en el censo (D-70). Emitir el voto incluye el acceso, y el
+comprobante en PDF con QR extiende la emisión (D-71). Cualquier persona con el
+enlace público puede consultar el resultado de un proceso público y comprobar
+un recibo; consultar el resultado incluye comprobar su huella y la descarga del
+acta la extiende. El temporizador del sistema representa los avisos
+programados (RF-17) y el escrutinio automático al cierre (RF-13). El acceso con
+cuenta institucional (RF-05b) no figura porque queda como trabajo futuro, y
+RF-11 (re-votar) tampoco, porque D-03 lo excluye del MVP.
 \else
 
 

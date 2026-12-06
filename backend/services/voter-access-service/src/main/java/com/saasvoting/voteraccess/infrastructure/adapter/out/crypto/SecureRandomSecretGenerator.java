@@ -35,6 +35,12 @@ public class SecureRandomSecretGenerator implements SecretGenerator {
         return randomUrlSafe(32);
     }
 
+    /** 16 random bytes (128 bits) = 22 URL-safe characters: short enough for a message, impossible to guess. */
+    @Override
+    public String newShareId() {
+        return randomUrlSafe(16);
+    }
+
     @Override
     public String newAccessCode() {
         return String.format("%06d", random.nextInt(1_000_000));

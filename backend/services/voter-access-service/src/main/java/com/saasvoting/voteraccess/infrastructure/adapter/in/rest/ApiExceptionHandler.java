@@ -17,6 +17,7 @@ import com.saasvoting.voteraccess.domain.model.ReminderNotFoundException;
 import com.saasvoting.voteraccess.domain.model.ResultsTokenExpiredException;
 import com.saasvoting.voteraccess.domain.model.ResultsTokenNotFoundException;
 import com.saasvoting.voteraccess.domain.model.SnapshotConflictException;
+import com.saasvoting.voteraccess.domain.model.ShareLinkNotFoundException;
 import com.saasvoting.voteraccess.domain.model.SnapshotNotFoundException;
 import com.saasvoting.voteraccess.domain.model.VotingTokenExpiredException;
 import com.saasvoting.voteraccess.domain.model.VotingTokenNotFoundException;
@@ -93,6 +94,11 @@ public class ApiExceptionHandler {
     ProblemDetail delivery(MessageDeliveryException e) {
         return problem(HttpStatus.SERVICE_UNAVAILABLE,
                 "No hemos podido enviar el correo. Inténtalo de nuevo en unos minutos.");
+    }
+
+    @ExceptionHandler(ShareLinkNotFoundException.class)
+    ProblemDetail shareLinkNotFound(ShareLinkNotFoundException e) {
+        return problem(HttpStatus.NOT_FOUND, "El enlace no es válido. Pide a la organización el enlace de la votación.");
     }
 
     @ExceptionHandler(SnapshotNotFoundException.class)

@@ -15,6 +15,7 @@ import { LocalizedPipe } from '../../shared/pipes/localized.pipe';
 import { LocalDatePipe } from '../../shared/pipes/local-date.pipe';
 import { verifyResult } from '../../core/results/result-verifier';
 import { Result } from '../../core/results/results.model';
+import { ResultPdfButtonComponent } from '../../shared/result-pdf/result-pdf-button.component';
 import { ResultSummaryComponent } from '../../shared/result-summary/result-summary.component';
 import { VerificationState } from '../../shared/result-verification/result-verification.component';
 import { RouterLink } from '@angular/router';
@@ -45,7 +46,7 @@ type Purpose = 'vote' | 'results';
     IonHeader, IonToolbar, IonTitle, BrandLogoComponent, IonButtons, IonContent, IonFooter, IonText, IonButton, IonSpinner,
     TranslatePipe, LanguageSwitcherComponent, ErrorStateComponent, LocalizedPipe, LocalDatePipe,
     StepIndicatorComponent, AccessCodeStepComponent, BallotStepComponent, ReviewStepComponent, ReceiptStepComponent,
-    ResultSummaryComponent, RouterLink,
+    ResultSummaryComponent, RouterLink, ResultPdfButtonComponent,
   ],
   templateUrl: './voter-flow.page.html',
   styleUrl: './voter-flow.page.scss',
@@ -282,8 +283,16 @@ export class VoterFlowPage implements OnInit {
   }
 
   /** The result and, in the background, its verification in the browser with the counted votes (D-37). */
+  /** D-41: kept only in memory while the result is on screen; also used for the PDF (IMP-89). */
+  private resultsToken: string | null = null;
+
+  /** IMP-89: minutes of the ballot box in PDF, with the same results token. */
+  protected readonly minutesLoader = () =>
+    this.api.minutes(this.link()!.processId, this.resultsToken ?? '', this.language());
+
   private async showResult(resultsToken: string): Promise<void> {
     const processId = this.link()!.processId;
+    this.resultsToken = resultsToken;
     let result: Result;
     try {
       result = await this.api.result(processId, resultsToken);

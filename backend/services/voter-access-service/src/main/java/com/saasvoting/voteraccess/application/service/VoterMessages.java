@@ -118,6 +118,37 @@ public final class VoterMessages {
                         + " enviamos."));
     }
 
+    /**
+     * D-72: the result is published. A new personal link (the previous ones stop working, RI-12); with it and an email
+     * code the person sees the result and can download the minutes in PDF (D-41, D-71). Never says what anyone voted.
+     */
+    public MailMessage results(RollEntry entry, ProcessSnapshot process, String linkToken) {
+        String title = process.titleIn(entry.language());
+        String link = personalLink(linkToken);
+        if (entry.language() == Language.EN) {
+            return new MailMessage(entry.email(), "Result published: " + title, String.join("\n",
+                    "Hello " + entry.displayName() + ",",
+                    "",
+                    "The result of \"" + title + "\" has been published.",
+                    "",
+                    "Open your personal link to see it (we will email you a 6-digit code). There you can also download"
+                            + " the minutes in PDF:",
+                    link,
+                    "",
+                    "This link replaces the ones in earlier emails. Do not share it."));
+        }
+        return new MailMessage(entry.email(), "Resultado publicado: " + title, String.join("\n",
+                "Hola, " + entry.displayName() + ":",
+                "",
+                "Ya se ha publicado el resultado de «" + title + "».",
+                "",
+                "Abre tu enlace personal para verlo (te enviaremos un código de 6 cifras). Allí también puedes"
+                        + " descargar el acta en PDF:",
+                link,
+                "",
+                "Este enlace sustituye a los de correos anteriores. No lo compartas."));
+    }
+
     /** The code to vote or, after the tally, to see the result (D-41). */
     public MailMessage accessCode(RollEntry entry, ProcessSnapshot process, String code, long validMinutes,
             boolean forResults) {

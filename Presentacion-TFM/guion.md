@@ -1,8 +1,11 @@
 # Guion de la defensa
 
-Qué decir en cada diapositiva de `presentacion.pdf`. La exposición dura **15 minutos** (confirmado por el director);
-el guion suma unos **13 minutos y medio** para dejar margen a los nervios y a algún paso de diapositiva lento.
-Las cifras coinciden con la memoria a 17/11/2026: si cambian, actualízalas aquí y en `presentacion.tex`.
+Qué decir en cada diapositiva de `presentacion.pdf`. En la reunión del 04/12/2026 Javi indicó **25 a 30 minutos** de
+exposición (hueco de 1 hora con preguntas y deliberación; menos de 20 minutos es raro), con esta estructura:
+problema y motivación, objetivos, planificación y desvíos, repaso de requisitos, implementación con algún ejemplo,
+**validación y pruebas** (lo más importante), **demo en vivo**, conclusiones y trabajo futuro, y palabra al tribunal.
+El guion suma unos **27 minutos**, demo incluida. La defensa es **presencial**.
+Las cifras coinciden con la memoria a 04/12/2026; las marcadas «ACTUALIZAR» cambian tras las pruebas del 06/12.
 
 Consejo general: no leas la diapositiva. Di la idea en una frase, señala la figura y pasa a la siguiente.
 Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirven para responder preguntas
@@ -46,6 +49,22 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 > El MVP cubre RF-01 a RF-21; quedan fuera, de acuerdo con el director, sustituir el voto y el cifrado en el cliente.
 > Todo se ha evaluado en local, con datos sintéticos.
 
+## 5b. Planificación y desvíos (1 min 30 s)
+
+> Lo planifiqué con ocho hitos, desde los requisitos hasta la defensa, con un diagrama de Gantt y reuniones de
+> seguimiento con Javi. El desarrollo terminó antes de su ventana. Los desvíos vinieron de la evaluación: la prueba de
+> carga la medí en tres versiones y no llegó al objetivo, y las pruebas de integridad encontraron dos fallos reales que
+> corregí y volví a medir. Tras la última reunión añadí el censo por lista, el enlace para WhatsApp, el comprobante en
+> PDF y los diagramas UML por perfil.
+
+## 5c. Requisitos funcionales y no funcionales (1 min 30 s)
+
+> Los requisitos funcionales cubren todo el recorrido: organizaciones y roles, censo y procesos, acceso, voto y recibo,
+> escrutinio y auditoría, y avisos, RGPD y API. Los no funcionales los ordené con ISO 25010 y les di prioridad: son
+> imprescindibles la accesibilidad, el uso por el votante, entender el recibo, prevenir errores y todo lo de seguridad
+> y secreto del voto. A la derecha, los casos de uso de la votación; los de la consola, separados por perfil, están en
+> la reserva.
+
 ## 6. Arquitectura implementada (1 min 20 s)
 
 > La aplicación web es una PWA en Angular e Ionic, con el flujo del votante y la consola de gestión. Detrás hay un
@@ -68,6 +87,14 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 > Para la auditoría, cada evento de la urna se encadena con una huella SHA-256; si la cadena se rompe, el escrutinio se
 > bloquea. El resultado se recalcula en el navegador y el acta lleva su huella.
 > Esto acredita presencia e integridad, no verificabilidad extremo a extremo.
+
+## 8b. Implementación: tres ejemplos (2 min)
+
+> Tres ejemplos de cómo está hecho. Un voto por persona: el token de un solo uso se guarda solo como huella y se
+> bloquea al consumirlo; con veinte envíos a la vez entra uno. La urna encadenada: cada evento lleva la huella del
+> anterior y la de apertura incluye la papeleta con sus textos, así que cambiar una opción en la base rompe la cadena y
+> bloquea el escrutinio. Y el enlace para WhatsApp: no lleva nada personal; quien lo abre escribe su correo y el enlace
+> personal solo llega si está en el censo, con la misma respuesta en los dos casos para no revelar quién vota.
 
 ## 9. El prototipo (1 min)
 
@@ -99,6 +126,30 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 > no cambió el ritmo, de unos 50 votos por segundo, así que el límite está en la cadena de servicios.
 > Con cinco participantes, la evidencia es descriptiva, no estadística.
 
+## 11b. Requisitos imprescindibles: pruebas de extremo a extremo (2 min) — ACTUALIZAR el 06/12
+
+> Para los requisitos imprescindibles de seguridad no me quedé en las pruebas unitarias: los probé con todo el sistema
+> funcionando, escribiendo el criterio antes de medir y comprobando qué versión respondía. Prevención de errores,
+> unicidad, integridad y aislamiento entre organizaciones se aceptan. [ACTUALIZAR: secreto del voto, acceso seguro y
+> datos personales, con sus resultados.]
+
+## 11c. Lo que encontraron las pruebas (1 min 30 s)
+
+> Lo más útil de estas pruebas es que encontraron dos fallos. Si cambiaba en la base los nombres de las opciones, la
+> verificación no lo detectaba; ahora los textos entran en la huella y se detectan las doce alteraciones. Y el usuario
+> de base de datos de la aplicación podía desproteger el registro de acciones; ahora usa otro que solo añade y lee.
+> También dejé escritos, antes de medir, los tres casos que no se detectan.
+
+## 11d. Demostración en vivo (6 min)
+
+> Ahora lo vais a probar vosotros. [Crear una votación con los correos del tribunal en el paso «Censo» → lista;
+> programarla con apertura en 2 minutos; «Compartir la votación» → WhatsApp o copiar el enlace; cada miembro escribe su
+> correo, recibe su enlace, vota y descarga el comprobante; comprobar un recibo con el QR; al cerrar, resultado y acta.]
+> Si algo falla: «Lo tengo grabado», y se pone el vídeo de respaldo.
+
+Preparación: modo remoto (`scripts/dev/remote-demo.ps1`) con Gmail, datos limpios (`reset-demo.ps1`) y el plan de
+pruebas del 06/12 en verde. Pedir antes los correos del tribunal o tener preparadas las cuentas «Tribunal 1–3».
+
 ## 12. Conclusiones (1 min)
 
 > Un recibo de presencia permite explicar la verificación sin revelar el voto, y los cinco participantes lo
@@ -124,18 +175,22 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 
 | Bloque | Diapositivas | Tiempo |
 | --- | --- | --- |
-| Apertura y problema | 1–3 | 2:25 |
-| Objetivos y metodología | 4–5 | 1:35 |
+| Apertura, problema y estado del arte | 1–3 | 2:25 |
+| Objetivos, metodología y planificación | 4, 5, 5b | 3:05 |
+| Requisitos | 5c | 1:30 |
 | Arquitectura, secreto y auditoría | 6–8 | 3:50 |
-| Prototipo y calidad | 9–10 | 2:00 |
-| Evaluación | 11 | 1:30 |
-| Cierre | 12–14 | 1:55 |
-| **Total** | | **≈ 13:15** |
+| Implementación y prototipo | 8b, 9 | 3:00 |
+| Validación y pruebas | 10, 11, 11b, 11c | 6:00 |
+| Demostración en vivo | 11d | 6:00 |
+| Cierre y palabra al tribunal | 12–14 | 1:55 |
+| **Total** | | **≈ 27:45** |
 
 **Si vas justo de tiempo:** en la 3 di solo la frase del hueco, en la 5 solo «Design Science Research con criterios
-fijados antes de medir» y en la 9 solo la frase de la izquierda. Ahorras cerca de un minuto.
+fijados antes de medir» y en la 9 solo la frase de la izquierda; la demo puede bajar a 4 minutos votando solo un
+miembro del tribunal. **No recortes la validación**: es lo que más pesa.
 
-**Ensayo:** cronométrate al menos dos veces con el PDF definitivo. Si pasas de 14 minutos, recorta primero la 3 y la 9.
+**Ensayo:** cronométrate al menos dos veces con el PDF definitivo, con la demo de verdad. Si pasas de 30 minutos, recorta
+primero la 3 y la 9. Javi quiere ver las diapositivas antes y hacer un ensayo online tras depositar la memoria.
 
 **Si piden demostración en vivo:** ten arrancado el stack con la demo UAL (`node scripts/demo/seed-ual.mjs`), una
 pestaña en la consola y otra en un enlace de votante. Si algo falla, vuelve a las capturas: «el entorno local a veces

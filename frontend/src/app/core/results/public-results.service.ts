@@ -14,6 +14,11 @@ export class PublicResultsService {
     return callApi(this.http.get<Result>(`${this.base}/${encodeURIComponent(publicId)}`));
   }
 
+  /** IMP-89: the minutes in PDF through the public link (same file as the console). */
+  minutes(publicId: string, lang: string): Promise<Blob> {
+    return callApi(this.http.get(`${this.base}/${encodeURIComponent(publicId)}/minutes`, { params: { lang }, responseType: 'blob' }));
+  }
+
   countedVotes(publicId: string): Promise<CountedVotes> {
     return callApi(this.http.get<CountedVotes>(`${this.base}/${encodeURIComponent(publicId)}/counted-votes`));
   }

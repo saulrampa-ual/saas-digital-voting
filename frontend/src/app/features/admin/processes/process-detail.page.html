@@ -66,6 +66,10 @@
         }
         <div class="info"><ion-icon name="time-outline" aria-hidden="true"></ion-icon>
           <p>{{ 'admin.process.automatic' | translate }}</p></div>
+        @if (canManage && (p.status === 'SCHEDULED' || p.status === 'OPEN')) {
+          <!-- IMP-91: general link to send by WhatsApp; the personal link still arrives only by email -->
+          <app-share-link-panel [processId]="p.id" [processTitle]="p.title | localized: language() : p.defaultLanguage" />
+        }
       </section>
 
       @if (showChecks()) {

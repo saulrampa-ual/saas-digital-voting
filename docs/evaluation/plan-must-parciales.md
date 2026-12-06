@@ -68,7 +68,9 @@ registro de identity, sin poder editarla. Acepta si (a), (b) y (c) se cumplen en
 
 **RNF-14.** Gestión (Keycloak, realm evaluado): hash de contraseña (algoritmo del realm), política ≥ 12, bloqueo al
 5.º fallo, OTP por correo obligatorio, token de 5 min, sesión de 30 min de inactividad y 8 h máximo. Votante: lo ya
-medido. HTTPS: **decisión pendiente del autor**, antes de medir:
+medido. HTTPS: **decidido por el autor el 04/12/2026, antes de medir: opción B** (el tutor no lo contestó en la
+reunión). RNF-14 no puede quedar «aceptado»: como mucho, «evidencia parcial» con el resto de controles medidos. Opciones
+que se consideraron:
 - Opción A (recomendada): TLS local en el gateway y en Keycloak con certificado propio (mkcert) y prueba de que HTTP
   no sirve datos. Así RNF-14 puede quedar aceptado sin despliegue.
 - Opción B: declarar HTTPS dependiente del despliegue (IMP-32). Entonces RNF-14 se queda en «evidencia parcial» y se
@@ -91,7 +93,7 @@ censo; después, consultar las bases y comprobar que no queda el dato y que el r
 | 2 | RNF-12 por el gateway — **hecho: aceptado el 01/12/2026** (`unicidad-rnf12.md`) | 1 h | 1 |
 | 3 | RNF-7 con Playwright (dos tipos de papeleta) — **hecho: aceptado el 01/12/2026** (`papeleta-rnf7.md`) | 2 h | 1 |
 | 4 | RNF-13 alteración + inventario de acciones administrativas — parte 1 (cadena) **se cumple el 02/12/2026** tras IMP-85 (`integridad-rnf13-cadena.md`, serie 2); parte 2 (acciones administrativas) **se cumple el 02/12/2026** tras IMP-86 (`integridad-rnf13-registro.md`, ejecución 4). **RNF-13 aceptado** | 2–3 h | 1 |
-| 5 | RNF-15 inventario de endpoints y barrido cruzado | 2–3 h | 1 |
+| 5 | RNF-15 inventario de endpoints y barrido cruzado — **hecho: aceptado el 02/12/2026** (`aislamiento-rnf15.md`, ejecución 2) | 2–3 h | 1 |
 | 6 | RNF-16 inventario y flujo de borrado | 2 h | 1 |
 | 7 | RNF-11 no correlación y revisión de logs | 3 h | 1, 2 |
 | 8 | RNF-14 gestión + HTTPS (según opción) | 2 h (+2 h opción A) | 0 |

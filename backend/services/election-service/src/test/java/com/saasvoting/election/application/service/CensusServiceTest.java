@@ -1,6 +1,8 @@
 package com.saasvoting.election.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -140,6 +142,43 @@ class CensusServiceTest {
         assertThrows(OperationNotAllowedException.class, () -> service.remove(admin, CENSUS, 7L));
         assertThrows(OperationNotAllowedException.class, () -> service.get(auditor, CENSUS));
         verify(voters, never()).delete(any(Voter.class));
+    }
+
+    // ---------- IMP-87: census written as a list in the process wizard ----------
+
+    @Test
+    void administratorCreatesCensusFromAValidList() {
+        when(censuses.save(any(Census.class))).thenReturn(new Census(40L, ORG, "Lista sintética", NOW));
+        when(censuses.countVoters(40L)).thenReturn(2L);
+
+        var result = service.createFromList(caller(ORG, Caller.ADMIN), "Lista sintética", List.of(
+                new ImportRow(1, "Persona Uno", "Uno@verivoto.test", null, null, null),
+                new ImportRow(2, "Persona Dos", "dos@verivoto.test", null, null, null)));
+
+        assertTrue(result.summary().applied());
+        assertEquals(Long.valueOf(40L), result.census().orElseThrow().census().id());
+        verify(voters).saveAll(anyList());
+    }
+
+    @Test
+    void listWithAnInvalidOrRepeatedRowStoresNothing() {
+        var result = service.createFromList(caller(ORG, Caller.ADMIN), "Lista sintética", List.of(
+                new ImportRow(1, "Persona Uno", "uno@verivoto.test", null, null, null),
+                new ImportRow(2, "Persona Repetida", "UNO@verivoto.test", null, null, null),
+                new ImportRow(3, "Persona Tres", "no-es-un-correo", null, null, null)));
+
+        assertFalse(result.summary().applied());
+        assertTrue(result.census().isEmpty());
+        assertEquals(List.of(2), result.summary().duplicates().stream().map(d -> d.line()).toList());
+        assertEquals(List.of(3), result.summary().invalidLines().stream().map(i -> i.line()).toList());
+        verify(censuses, never()).save(any(Census.class));
+        verify(voters, never()).saveAll(anyList());
+    }
+
+    @Test
+    void auditorCannotCreateCensusFromList() {
+        assertThrows(OperationNotAllowedException.class, () -> service.createFromList(caller(ORG, Caller.AUDITOR),
+                "Lista", List.of(new ImportRow(1, "Persona Uno", "uno@verivoto.test", null, null, null))));
     }
 
     private static Caller caller(String organization, String role) {

@@ -286,6 +286,72 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/ReminderNotAllowed' }
+  /api/v1/voter-access/processes/{processId}/share-link:
+    parameters:
+      - $ref: '#/components/parameters/ProcessId'
+    get:
+      tags: [participation]
+      operationId: getShareLink
+      summary: General link of the process, to share by WhatsApp or similar
+      description: |
+        Role: ADMIN of the organization of the process. IMP-91 (D-70). Created the first time and the same from
+        then on. It carries nothing personal: whoever opens it writes their email and, only if it is in the roll,
+        receives their personal link by email.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: General link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareLink' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/voter-access/share/{shareId}:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    get:
+      tags: [voter]
+      operationId: getSharedProcess
+      summary: What the general link shows
+      description: IMP-91. Title, status and calendar of the process; nothing about the roll.
+      security: []
+      responses:
+        '200':
+          description: Process
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SharedProcess' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/voter-access/share/{shareId}/link-requests:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    post:
+      tags: [voter]
+      operationId: requestPersonalLink
+      summary: Ask for the personal link to be emailed
+      description: |
+        IMP-91 (D-70). Always 202 with no body, whether or not the email is in the roll, the person has voted or
+        voting is over, so the answer reveals nothing. Only for a person of the roll who has not voted, with the
+        process SCHEDULED or OPEN and no email with the link on the way (at most one every 2 minutes), an email
+        like the invitation is queued; it carries a new personal link and the previous one stops working (RI-12).
+        The email goes in the body, never in the URL. Limited per client address by the gateway (D-52).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, maxLength: 254 }
+      responses:
+        '202': { description: Request received }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /internal/v1/privacy/records:
     post:
       tags: [internal]
@@ -543,6 +609,11 @@ components:
           tokenUrl: http://localhost:8080/realms/verivoto/protocol/openid-connect/token
           scopes: {}
   parameters:
+    ShareId:
+      name: shareId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 32 }
     LinkToken:
       name: linkToken
       in: path
@@ -608,6 +679,24 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    ShareLink:
+      type: object
+      required: [processId, shareId, url]
+      properties:
+        processId: { type: integer, format: int64 }
+        shareId: { type: string, description: 128 random bits, URL-safe (22 characters) }
+        url: { type: string, description: "Public base URL + /votar/p/{shareId}" }
+    SharedProcess:
+      type: object
+      required: [title, status, opensAt, closesAt, defaultLanguage]
+      properties:
+        title:
+          type: object
+          additionalProperties: { type: string }
+        status: { $ref: '#/components/schemas/ProcessStatus' }
+        opensAt: { type: string, format: date-time }
+        closesAt: { type: string, format: date-time }
+        defaultLanguage: { type: string, enum: [es, en] }
     Language:
       type: string
       enum: [es, en]
@@ -753,6 +842,12 @@ components:
             INVITATION: { $ref: '#/components/schemas/NotificationCounts' }
             REMINDER: { $ref: '#/components/schemas/NotificationCounts' }
             CLOSING: { $ref: '#/components/schemas/NotificationCounts' }
+            LINK_REQUEST:
+              $ref: '#/components/schemas/NotificationCounts'
+              description: Links asked for from the general link of the process (IMP-91); counted, never listed
+            RESULTS:
+              $ref: '#/components/schemas/NotificationCounts'
+              description: «The result is published», to everybody after the tally, with a new personal link (D-72)
         failed:
           type: array
           description: Failed invitations and closing notices; never reminders (D-45)
@@ -760,7 +855,7 @@ components:
             type: object
             required: [type, displayName, email, attempts, createdAt]
             properties:
-              type: { type: string, enum: [INVITATION, CLOSING] }
+              type: { type: string, enum: [INVITATION, CLOSING, RESULTS] }
               displayName: { type: string }
               email: { type: string, format: email }
               attempts: { type: integer }

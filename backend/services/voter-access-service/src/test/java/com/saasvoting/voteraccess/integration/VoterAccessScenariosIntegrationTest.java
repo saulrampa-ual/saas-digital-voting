@@ -165,6 +165,12 @@ class VoterAccessScenariosIntegrationTest {
                 processId));
         assertEquals("CLOSED", jdbc.queryForObject(
                 "select status from process_snapshots where process_id = ?", String.class, processId));
+
+        // D-72: «the result is published» once for everybody, even if TALLIED arrives twice
+        receiver.receiveStatus(processId, ProcessStatus.TALLIED);
+        receiver.receiveStatus(processId, ProcessStatus.TALLIED);
+        assertEquals(3, count("select count(*) from notifications where process_id = ? and type = 'RESULTS'",
+                processId));
     }
 
     @Test

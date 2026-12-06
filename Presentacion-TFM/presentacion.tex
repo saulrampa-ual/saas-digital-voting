@@ -10,9 +10,12 @@
 \usepackage{array}
 \usepackage{appendixnumberbeamer} % la reserva no cuenta en el total de diapositivas
 \usepackage{estilo-ual}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric} % diagramas de la memoria (casos de uso UML)
 
 \graphicspath{{../Plantilla-TFM-Informatica-UAL/Figuras/}}
 \newcommand{\diagrama}[1]{\input{../Plantilla-TFM-Informatica-UAL/Figuras/diagramas/#1.tex}}
+% Estilo UML de los diagramas de casos de uso (dcu_*.tex, scripts/memoria/dcu.py)
+\input{../Plantilla-TFM-Informatica-UAL/Figuras/diagramas/dcu_estilo.tex}
 
 \title[VeriVoto]{VeriVoto: diseño e implementación de una plataforma SaaS de votación digital segura y auditable para organizaciones}
 \subtitle{Arquitectura cloud multi-tenant y API abierta}
@@ -129,6 +132,52 @@
   \end{columns}
 \end{frame}
 
+% ---------------------------------------------------------------- 5b (reunión 04/12/2026: planificación y desvíos)
+\begin{frame}{Planificación y desvíos}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Plan}
+    \begin{itemize}\small
+      \item Hitos H1--H8: requisitos, diseño, cinco iteraciones, evaluación, memoria y defensa
+      \item Entrega al director el 18/01/2027 y oficial el 27/01/2027
+      \item Reuniones de seguimiento con el director (la última, el 04/12/2026)
+    \end{itemize}
+    \column{0.47\textwidth}
+    \textbf{Qué cambió}
+    \begin{itemize}\small
+      \item Desarrollo P0--P6 antes de su ventana prevista
+      \item La carga (H1c) se midió en tres versiones: no se alcanzó
+      \item Las pruebas de integridad encontraron dos fallos: corregidos y medidos de nuevo
+      \item Tras la reunión del 04/12: censo por lista, enlace para WhatsApp, comprobante en PDF y diagramas UML
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5c (requisitos)
+\begin{frame}{Requisitos funcionales y no funcionales}
+  \begin{columns}[T]
+    \column{0.42\textwidth}
+    \footnotesize
+    \textbf{Funcionales (RF-01 a RF-21)}
+    \begin{itemize}
+      \item Organizaciones, personas y roles
+      \item Censo y ciclo de vida del proceso
+      \item Acceso con enlace y código, voto y recibo
+      \item Escrutinio, resultados, acta y auditoría
+      \item Avisos, RGPD, trazabilidad y API
+    \end{itemize}
+    \textbf{No funcionales (ISO/IEC 25010)}
+    \begin{itemize}
+      \item \textbf{Must}: accesibilidad, uso del votante, comprensión del recibo, prevención de errores, secreto, unicidad, integridad, acceso seguro, aislamiento y datos personales
+      \item \textbf{Should}: idiomas, administración, mensajes, rendimiento\ldots
+    \end{itemize}
+    \column{0.56\textwidth}
+    \centering
+    \resizebox{\linewidth}{!}{\diagrama{dcu_votacion}}\\[2pt]
+    \scriptsize Casos de uso de la votación (UML). Los de la consola, por perfil, en la reserva.
+  \end{columns}
+\end{frame}
+
 % ---------------------------------------------------------------- 6
 \section{Arquitectura}
 \begin{frame}{Arquitectura implementada}
@@ -176,6 +225,35 @@
   \end{columns}
   \vspace{8pt}
   \ualbloque{\small Acredita \textbf{presencia e integridad}; no es verificabilidad extremo a extremo (fuera de alcance, RF-23).}
+\end{frame}
+
+% ---------------------------------------------------------------- 8b (implementación: ejemplos concretos)
+\begin{frame}{Implementación: tres ejemplos}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \textbf{Un voto por persona}
+    \begin{itemize}\footnotesize
+      \item Token de un solo uso, guardado solo como huella
+      \item Bloqueo de la fila al consumirlo
+      \item 20 envíos simultáneos \(\rightarrow\) 1 voto
+    \end{itemize}
+    \column{0.32\textwidth}
+    \textbf{Urna encadenada}
+    \begin{itemize}\footnotesize
+      \item Cada evento lleva la huella del anterior
+      \item La papeleta entra en la huella de apertura (textos incluidos)
+      \item Cadena rota \(\rightarrow\) escrutinio bloqueado
+    \end{itemize}
+    \column{0.32\textwidth}
+    \textbf{Enlace para WhatsApp}
+    \begin{itemize}\footnotesize
+      \item Enlace general sin nada personal
+      \item El enlace personal solo llega al correo del censo
+      \item Misma respuesta esté o no en el censo
+    \end{itemize}
+  \end{columns}
+  \vspace{8pt}
+  \ualbloque{\footnotesize Servicios hexagonales en Java: el dominio no depende de Spring, y cada regla se prueba sin base de datos y, además, contra PostgreSQL real.}
 \end{frame}
 
 % ---------------------------------------------------------------- 9
@@ -234,6 +312,64 @@
   \ualbloque{\footnotesize Con \(n = 5\) la evidencia es descriptiva, sin inferencia estadística. Los criterios no se cambiaron al ver los resultados.}
 \end{frame}
 
+% ---------------------------------------------------------------- 11b (Must de extremo a extremo)
+% ACTUALIZAR tras las pruebas del 06/12/2026 (RNF-11, RNF-14, RNF-16 y E2E): no poner resultados sin fichero de resultados.
+\begin{frame}{Requisitos imprescindibles: pruebas de extremo a extremo}
+  \footnotesize
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+    \toprule
+    \textbf{Requisito} & \textbf{Prueba con todo el sistema en local} & \textbf{Resultado}\\
+    \midrule
+    RNF-7 · errores & Cuatro papeletas; selecciones no válidas rechazadas sin gastar el token & \textcolor{acierto}{\textbf{ACEPTADO}}\\\addlinespace
+    RNF-12 · unicidad & 5 \(\times\) 20 envíos simultáneos con el mismo token & \textcolor{acierto}{\textbf{ACEPTADO}}: 1 voto\\\addlinespace
+    RNF-13 · integridad & 12 alteraciones de la urna real; registro de acciones no editable & \textcolor{acierto}{\textbf{ACEPTADO}} tras 2 correcciones\\\addlinespace
+    RNF-15 · aislamiento & Otra organización intenta usar 43 endpoints & \textcolor{acierto}{\textbf{ACEPTADO}}: 38 de 38 rechazados\\\addlinespace
+    RNF-11, 14, 16 & Secreto, acceso seguro y datos personales & En curso\\
+    \bottomrule
+  \end{tabular}
+  \vspace{6pt}
+  \ualbloque{\footnotesize Método: criterio escrito antes de medir, comprobación de la versión que responde y ejecución repetida si no es válida.}
+\end{frame}
+
+% ---------------------------------------------------------------- 11c (fallos encontrados)
+\begin{frame}{Lo que encontraron las pruebas}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Fallo 1: textos de la papeleta}
+    \begin{itemize}\footnotesize
+      \item Cambiar «Lista Azul» por «Lista Verde» en la base no se detectaba
+      \item Corrección: los textos entran en la huella
+      \item Antes 10 de 12 alteraciones detectadas; después 12 de 12
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Fallo 2: registro de acciones}
+    \begin{itemize}\footnotesize
+      \item El usuario de la aplicación era dueño de la tabla y podía quitar la protección
+      \item Corrección: otro usuario que solo añade y lee
+      \item Repetida la prueba, ya no puede
+    \end{itemize}
+  \end{columns}
+  \vspace{8pt}
+  \ualbloque{\footnotesize Límites declarados antes de medir: cambio de un voto antes del escrutinio, reescritura completa de la cadena y superusuario de PostgreSQL.}
+\end{frame}
+
+% ---------------------------------------------------------------- 11d (demo)
+\section{Demostración}
+\begin{frame}{Demostración en vivo}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{enumerate}\small
+      \item Creo una votación con vuestros correos
+      \item La comparto por WhatsApp
+      \item Votáis desde el móvil: código, papeleta, recibo
+      \item Comprobamos un recibo con el QR del comprobante
+      \item Al cerrar: escrutinio, resultado y acta
+    \end{enumerate}
+    \column{0.42\textwidth}
+    \ualbloque{\small Si algo falla en el entorno, el mismo recorrido está grabado en vídeo.}
+  \end{columns}
+\end{frame}
+
 % ---------------------------------------------------------------- 12
 \section{Conclusiones}
 \begin{frame}{Conclusiones}
@@ -255,7 +391,8 @@
       \item Solo en local, con datos sintéticos
       \item Rendimiento por debajo del objetivo
       \item Accesibilidad revisada con un solo lector de pantalla
-      \item SSO de gestión sin un proveedor externo real
+      \item Cuenta institucional (SSO) sin proveedor real: trabajo futuro
+      \item HTTPS ligado al despliegue (no evaluado)
       \item Muestras de cinco personas; revisión heurística con dos evaluadores, uno de ellos el autor
     \end{itemize}
     \column{0.48\textwidth}
@@ -265,7 +402,8 @@
       \item Revisión con NVDA o JAWS y con personas usuarias de lectores de pantalla
       \item Sustitución del voto (RF-11)
       \item Verificabilidad extremo a extremo y cifrado en cliente
-      \item Despliegue con CSP, HSTS y secretos gestionados
+      \item Despliegue con HTTPS, CSP, HSTS y secretos gestionados
+      \item SSO con la universidad si facilita un entorno de prueba
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -339,6 +477,11 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Reserva: casos de uso de la consola, por perfil}
+  \centering
+  \resizebox{!}{0.86\textheight}{\diagrama{dcu_gestion}}
+\end{frame}
+
 \begin{frame}{Reserva: decisiones de arquitectura}
   \small
   \begin{itemize}
@@ -370,14 +513,6 @@
   \end{tabular}
 \end{frame}
 
-\begin{frame}{Reserva: plan previsto y ejecución}
-  \small
-  \begin{itemize}
-    \item Desarrollo P0--P6 terminado antes de su ventana prevista.
-    \item P7 (pruebas y medición) cerrado el 15/11/2026: H1b el 09/11, H1c el 11/11, RNF-4 el 13/11.
-    \item P8 (memoria) en revisión final; entrega el 27/01/2027.
-    \item Experiencia previa aplicada: tres años de microservicios Java en banca y las Prácticas Externas.
-  \end{itemize}
-\end{frame}
+% (La reserva «plan previsto y ejecución» pasó al cuerpo como «Planificación y desvíos», 04/12/2026.)
 
 \end{document}

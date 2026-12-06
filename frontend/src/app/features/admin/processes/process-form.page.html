@@ -113,7 +113,7 @@
                 }
               </div>
               <p class="label" id="visibility-label">{{ 'admin.processForm.visibility' | translate }}</p>
-              <ion-radio-group class="cards" aria-labelledby="visibility-label" [value]="model().resultsVisibility"
+              <ion-radio-group class="cards" aria-labelledby="visibility-label" aria-describedby="visibility-note" [value]="model().resultsVisibility"
                                (ionChange)="update({ resultsVisibility: $event.detail.value })">
                 <ion-item lines="none" class="choice" [class.selected]="model().resultsVisibility === 'CENSUS_ONLY'"><ion-radio value="CENSUS_ONLY" labelPlacement="end" justify="start">
                   <strong>{{ 'admin.processForm.censusOnly' | translate }}</strong><br><small>{{ 'admin.processForm.censusOnlyHelp' | translate }}</small>
@@ -122,6 +122,8 @@
                   <strong>{{ 'admin.processForm.publicLink' | translate }}</strong><br><small>{{ 'admin.processForm.publicLinkHelp' | translate }}</small>
                 </ion-radio></ion-item>
               </ion-radio-group>
+              <div class="info" id="visibility-note"><ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+                <p>{{ 'admin.processForm.visibilityNote' | translate }}</p></div>
             }
             @case ('calendar') {
               <h2 tabindex="-1">{{ 'admin.processForm.steps.calendar' | translate }}</h2>
@@ -164,6 +166,8 @@
               @if (errorFor('censusId'); as message) {
                 <ion-text color="danger"><p role="alert">{{ message }}</p></ion-text>
               }
+              <!-- IMP-87: or write the people here, without leaving the wizard -->
+              <app-census-list [processTitle]="model().title[model().defaultLanguage]" (created)="onListCreated($event)" />
               <p class="label" id="auth-label">{{ 'admin.processForm.authentication' | translate }}</p>
               <ion-radio-group aria-labelledby="auth-label" [value]="model().voterAuthentication"
                                (ionChange)="update({ voterAuthentication: $event.detail.value })">

@@ -76,6 +76,10 @@ public final class ProcessReceiverService implements ReceiveProcessUseCase {
                         && updated.status().compareTo(ProcessStatus.CLOSED) >= 0) {
                     votingEnded(processId);
                 }
+                // D-72: the result is published once, whatever status came before (a late CLOSED is ignored)
+                if (current.status().compareTo(ProcessStatus.TALLIED) < 0 && updated.status() == ProcessStatus.TALLIED) {
+                    resultsPublished(processId);
+                }
             }
             return null;
         });
@@ -87,6 +91,14 @@ public final class ProcessReceiverService implements ReceiveProcessUseCase {
         notifications.cancelPendingReminders(processId, "Votación cerrada: recordatorio no enviado");
         notifications.addAll(notifications.rollEntries(processId, false).stream()
                 .map(entry -> Notification.pending(processId, entry, NotificationType.CLOSING, now))
+                .toList());
+    }
+
+    /** D-72: «the result is published» for everybody in the roll (it carries a new personal link). */
+    private void resultsPublished(long processId) {
+        Instant now = clock.instant();
+        notifications.addAll(notifications.rollEntries(processId, false).stream()
+                .map(entry -> Notification.pending(processId, entry, NotificationType.RESULTS, now))
                 .toList());
     }
 

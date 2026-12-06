@@ -70,11 +70,11 @@
 
 \usepackage{UAL}
 \usetikzlibrary{arrows.meta,backgrounds,shapes.geometric,positioning,calc}
-% Diagramas de casos de uso (propuesta del 13/11/2026, pendiente del tutor). Con \dcunuevotrue la memoria usa los dos
-% diagramas simplificados (Figuras/diagramas/dcu_*.tex, generados por scripts/memoria/dcu.py); con \dcunuevofalse, los
-% diagramas PlantUML anteriores. Si el tutor los aprueba, basta con cambiar la línea siguiente.
+% Diagramas de casos de uso UML (rehechos tras la reunión con el tutor del 04/12/2026: muñecos, un actor por perfil y
+% Administrador y Auditor separados). Con \dcunuevotrue la memoria usa Figuras/diagramas/dcu_*.tex, generados por
+% scripts/memoria/dcu.py; con \dcunuevofalse, los diagramas anteriores.
 \newif\ifdcunuevo
-\dcunuevofalse
+\dcunuevotrue
 % Evita fallos al alternar motores cuando main.aux conserva transparencias
 % generadas por pdfTeX y el editor compila con XeTeX/Tectonic.
 \makeatletter

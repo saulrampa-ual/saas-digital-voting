@@ -37,6 +37,11 @@ public record Caller(UUID userId, Optional<String> organizationId, Set<String> r
         return hasRole(CENSUS_MANAGER);
     }
 
+    /** IMP-87: the administrator creates a new census from a short list in the process wizard; only that. */
+    public boolean canCreateCensusFromList() {
+        return hasRole(ADMIN) || hasRole(CENSUS_MANAGER);
+    }
+
     /** RF-06, RF-07: administrators manage processes; auditors and integrations (RF-21) only read them. */
     public boolean canReadProcesses() {
         return hasRole(ADMIN) || hasRole(AUDITOR) || hasRole(INTEGRATION);

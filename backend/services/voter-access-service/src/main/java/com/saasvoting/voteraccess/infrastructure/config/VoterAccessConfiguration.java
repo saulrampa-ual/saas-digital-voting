@@ -9,6 +9,7 @@ import com.saasvoting.voteraccess.application.port.out.ReminderRepository;
 import com.saasvoting.voteraccess.application.port.out.ResultsTokenRepository;
 import com.saasvoting.voteraccess.application.port.out.RollRepository;
 import com.saasvoting.voteraccess.application.port.out.SecretGenerator;
+import com.saasvoting.voteraccess.application.port.out.ShareLinkRepository;
 import com.saasvoting.voteraccess.application.port.out.SnapshotRepository;
 import com.saasvoting.voteraccess.application.port.out.UnitOfWork;
 import com.saasvoting.voteraccess.application.port.out.VoterIdentityVerifier;
@@ -18,6 +19,7 @@ import com.saasvoting.voteraccess.application.service.InvitationService;
 import com.saasvoting.voteraccess.application.service.NotificationAdminService;
 import com.saasvoting.voteraccess.application.service.ParticipationService;
 import com.saasvoting.voteraccess.application.service.PersonalDataService;
+import com.saasvoting.voteraccess.application.service.ShareLinkService;
 import com.saasvoting.voteraccess.application.service.ProcessReceiverService;
 import com.saasvoting.voteraccess.application.service.ResultsAccessService;
 import com.saasvoting.voteraccess.application.service.VoterAccessService;
@@ -81,6 +83,12 @@ public class VoterAccessConfiguration {
             SnapshotRepository snapshots, NotificationRepository notifications, ReminderRepository reminders,
             UnitOfWork unitOfWork, Clock clock) {
         return new NotificationAdminService(snapshots, notifications, reminders, unitOfWork, clock);
+    }
+
+    @Bean
+    ShareLinkService shareLinkService(ShareLinkRepository links, SnapshotRepository snapshots, RollRepository roll,
+            NotificationRepository notifications, SecretGenerator secrets, UnitOfWork unitOfWork, Clock clock) {
+        return new ShareLinkService(links, snapshots, roll, notifications, secrets, unitOfWork, clock);
     }
 
     @Bean

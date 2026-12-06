@@ -44,10 +44,26 @@ export interface ImportSummary {
   exampleLines?: number[];
 }
 
+/** One person of the list written in the process wizard (IMP-87). */
+export interface ListEntry {
+  email: string;
+  fullName: string;
+}
+
+/** `CensusFromListResult` of the contract: `census` is null when nothing was stored. */
+export interface CensusFromListResult {
+  applied: boolean;
+  census: Census | null;
+  summary: ImportSummary;
+}
+
 /** Limits of D-27 checked before uploading (the service checks them again). */
 export const CSV_MAX_BYTES = 5 * 1024 * 1024;
 
-/** Census management calls (RF-03). Only a census manager changes a census; an administrator reads it. */
+/**
+ * Census management calls (RF-03). Only a census manager changes a census; an administrator reads it and can create a
+ * new one from a list in the process wizard (IMP-87).
+ */
 @Injectable({ providedIn: 'root' })
 export class CensusApiService {
   private readonly http = inject(HttpClient);
@@ -63,6 +79,11 @@ export class CensusApiService {
 
   create(name: string): Promise<Census> {
     return callApi(this.http.post<Census>(this.base, { name }));
+  }
+
+  /** IMP-87: new census with a short list (process wizard); also for an ADMIN. All or nothing (`applied`). */
+  createFromList(name: string, voters: ListEntry[]): Promise<CensusFromListResult> {
+    return callApi(this.http.post<CensusFromListResult>(`${this.base}/from-list`, { name, voters }));
   }
 
   voters(id: number, page: number, size: number, search: string): Promise<VoterPage> {

@@ -2,6 +2,7 @@ package com.saasvoting.election.application.service;
 
 import com.saasvoting.election.application.port.PageResult;
 import com.saasvoting.election.application.port.in.CensusView;
+import com.saasvoting.election.application.port.in.CreateCensusFromListUseCase;
 import com.saasvoting.election.application.port.in.ImportVotersUseCase;
 import com.saasvoting.election.application.port.in.ManageCensusesUseCase;
 import com.saasvoting.election.application.port.in.ManageVotersUseCase;
@@ -30,10 +31,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /** Census management (RF-03). */
-public final class CensusService implements ManageCensusesUseCase, ManageVotersUseCase, ImportVotersUseCase {
+public final class CensusService
+        implements ManageCensusesUseCase, ManageVotersUseCase, ImportVotersUseCase, CreateCensusFromListUseCase {
 
     /** Emails of the example rows of the downloadable templates ({@code frontend/public/templates}). */
     private static final Set<String> TEMPLATE_EXAMPLE_EMAILS = Set.of("maria.garcia@example.com", "john.smith@example.com");
@@ -152,6 +155,43 @@ public final class CensusService implements ManageCensusesUseCase, ManageVotersU
             voters.saveAll(toCreate);
         }
         return new ImportSummary(apply, toCreate.size(), duplicates, invalidLines, exampleLines);
+    }
+
+    /**
+     * IMP-87: validates every row first (same rules as an import) and stores the census and its voters only if the
+     * whole list is valid and has no repeated email or institutional id.
+     */
+    @Override
+    public Result createFromList(Caller caller, String name, List<ImportRow> rows) {
+        if (!caller.canCreateCensusFromList()) {
+            throw new OperationNotAllowedException("create census from list");
+        }
+        String organization = caller.requireOrganization();
+        Set<String> emails = new HashSet<>();
+        List<VoterData> valid = new ArrayList<>();
+        List<ImportSummary.Duplicate> duplicates = new ArrayList<>();
+        List<ImportSummary.InvalidLine> invalidLines = new ArrayList<>();
+        for (ImportRow row : rows) {
+            VoterData data;
+            try {
+                data = toVoterData(row);
+            } catch (InvalidVoterDataException e) {
+                invalidLines.add(new ImportSummary.InvalidLine(row.line(), e.userMessage()));
+                continue;
+            }
+            if (!emails.add(data.email())) {
+                duplicates.add(new ImportSummary.Duplicate(row.line(), DuplicateReason.EMAIL));
+                continue;
+            }
+            valid.add(data);
+        }
+        if (valid.isEmpty() || !invalidLines.isEmpty() || !duplicates.isEmpty()) {
+            return new Result(Optional.empty(),
+                    new ImportSummary(false, valid.size(), duplicates, invalidLines, List.of()));
+        }
+        Census census = censuses.save(Census.create(organization, name, clock.instant()));
+        voters.saveAll(valid.stream().map(data -> Voter.create(census, data, clock.instant())).toList());
+        return new Result(Optional.of(view(census)), new ImportSummary(true, valid.size(), List.of(), List.of(), List.of()));
     }
 
     private static VoterData toVoterData(ImportRow row) {

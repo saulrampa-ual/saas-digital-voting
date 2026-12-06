@@ -1,5 +1,6 @@
 package com.saasvoting.election.infrastructure.adapter.in.rest;
 
+import com.saasvoting.election.application.port.in.CreateCensusFromListUseCase;
 import com.saasvoting.election.application.port.in.ImportVotersUseCase;
 import com.saasvoting.election.application.port.in.ManageCensusesUseCase;
 import com.saasvoting.election.application.port.in.ManageVotersUseCase;
@@ -41,10 +42,12 @@ public class CensusController {
     private final ManageCensusesUseCase censuses;
     private final ManageVotersUseCase voters;
     private final ImportVotersUseCase imports;
+    private final CreateCensusFromListUseCase fromList;
     private final AdminActionRecorder actions;
 
     public CensusController(ManageCensusesUseCase censuses, ManageVotersUseCase voters, ImportVotersUseCase imports,
-            AdminActionRecorder actions) {
+            CreateCensusFromListUseCase fromList, AdminActionRecorder actions) {
+        this.fromList = Objects.requireNonNull(fromList, "fromList must not be null");
         this.actions = Objects.requireNonNull(actions, "actions must not be null");
         this.censuses = Objects.requireNonNull(censuses, "censuses must not be null");
         this.voters = Objects.requireNonNull(voters, "voters must not be null");
@@ -62,6 +65,20 @@ public class CensusController {
         CensusResponse census = CensusResponse.fromView(censuses.create(CallerResolver.from(jwt), request.name()));
         actions.record(jwt, "CENSUS_CREATED", "CENSUS", census.id(), census.name(), null, null);
         return census;
+    }
+
+    /** IMP-87: census written as a list in the process wizard; all or nothing. */
+    @PostMapping("/from-list")
+    public CensusFromListResponse createFromList(
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CensusFromListRequest request) {
+        CensusFromListResponse result = CensusFromListResponse.fromDomain(
+                fromList.createFromList(CallerResolver.from(jwt), request.name(), request.toRows()));
+        if (result.applied()) {
+            actions.record(jwt, "CENSUS_CREATED", "CENSUS", result.census().id(), result.census().name(), null, null);
+            actions.record(jwt, "VOTERS_IMPORTED", "CENSUS", result.census().id(), result.census().name(),
+                    String.valueOf(result.summary().toCreate()), null);
+        }
+        return result;
     }
 
     @GetMapping("/{censusId}")

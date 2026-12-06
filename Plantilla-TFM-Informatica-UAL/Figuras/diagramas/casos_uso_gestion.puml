@@ -1,67 +1,104 @@
-@startuml
-' PlantUML 1.2026.8. Las asociaciones actor--caso de uso no llevan punta de flecha.
-title Casos de uso: gestión y configuración
+@startuml casos_uso_gestion
+' Casos de uso de la consola de gestión (rehecho tras la reunión con el tutor del 04/12/2026).
+' Cada perfil tiene sus casos propios; el actor abstracto «Persona de gestión» solo reúne lo común
+' (iniciar sesión). Los permisos salen del código: roleGuard de frontend/src/app/app.routes.ts y las
+' comprobaciones de rol de cada servicio (Caller.java). Render: java -jar plantuml.jar -tpng -o . casos_uso_gestion.puml
+title VeriVoto - consola de gestión
 left to right direction
-skinparam packageStyle rectangle
-skinparam actorStyle awesome
 skinparam shadowing false
-skinparam linetype ortho
-skinparam dpi 300
-scale 0.75
-skinparam nodesep 35
-skinparam ranksep 35
+skinparam packageStyle rectangle
+skinparam dpi 200
+skinparam ArrowColor #34495E
+skinparam ActorBorderColor #16325C
+skinparam ActorBackgroundColor #FFFFFF
 skinparam usecase {
   BackgroundColor #F6F8FC
   BorderColor #34495E
 }
-
-actor "Usuario de gestión" as Gestion
-actor "Superadministrador" as Super
-actor "Gestor de censo" as Censo
-actor "Usuario con auditoría" as Aud
-actor "Administrador" as Admin
-actor "Auditor" as Auditor
-
-' Generalización: el actor especializado apunta al actor padre.
-Super --|> Gestion
-Censo --|> Gestion
-Aud --|> Gestion
-Admin --|> Aud
-Auditor --|> Aud
-
-rectangle "Plataforma SaaS (Gestión)" {
-  usecase "RF-01\nGestionar organizaciones" as RF01
-  usecase "RF-02\nGestionar roles y permisos" as RF02
-  usecase "RF-03\nGestionar censo" as RF03
-  usecase "RF-04\nAutenticar usuario de gestión" as RF04
-  usecase "RF-05a\nIniciar sesión de gestión" as RF05a
-  usecase "RF-06\nCrear y configurar proceso" as RF06
-  usecase "RF-07\nGestionar ciclo de vida" as RF07
-  usecase "RF-13a\nEscrutar resultado al cierre" as RF13a
-  usecase "RF-14\nConsultar participación" as RF14
-  usecase "RF-16\nGenerar acta PDF" as RF16
-  usecase "RF-17\nEnviar notificaciones" as RF17
-  usecase "RF-18\nGestionar privacidad (RGPD)" as RF18
-  usecase "RF-19\nConsultar trazabilidad" as RF19
+skinparam rectangle {
+  BorderColor #34495E
 }
 
+actor "Persona de gestión" as Gestion
+actor "Superadministrador" as Super
+actor "Administrador\nde organización" as Admin
+actor "Gestor de censo" as Censo
+actor "Auditor" as Auditor
+actor "Sistema de\nintegración" as Integ
 
-' Las asociaciones compartidas parten del actor genérico y se heredan por
-' los roles especializados; sólo RF-01 y RF-03 son específicas de un rol.
+actor "Proveedor de\nidentidad (Keycloak)" as IdP
+actor "Servicio de\ncorreo" as Correo
+
+Super -up-|> Gestion
+Admin -up-|> Gestion
+Censo -up-|> Gestion
+Auditor -up-|> Gestion
+
+rectangle "VeriVoto - gestión" {
+  usecase "RF-04 / RF-05a\nIniciar sesión\n(contraseña y código)" as RF04
+
+  usecase "RF-01\nGestionar organizaciones" as RF01
+  usecase "RF-02\nGestionar personas\ny roles" as RF02
+
+  usecase "RF-03\nGestionar el censo\n(crear, importar, editar)" as RF03
+  usecase "RF-03\nConsultar censos" as RF03c
+
+  usecase "RF-06\nCrear y configurar\nproceso" as RF06
+  usecase "Crear censo con\nuna lista de correos" as LIST
+  usecase "RF-07\nProgramar y archivar\nproceso" as RF07
+  usecase "Consultar procesos" as PROC
+  usecase "RF-14\nConsultar participación" as RF14
+  usecase "RF-17\nGestionar avisos\ny recordatorios" as RF17
+  usecase "Compartir el enlace\ngeneral (WhatsApp)" as SHARE
+
+  usecase "RF-15\nConsultar resultados" as RF15
+  usecase "Exportar resultados\n(CSV)" as CSV
+  usecase "RF-16\nGenerar acta (PDF)" as RF16
+  usecase "RF-12\nVerificar el registro\nde la urna" as RF12
+  usecase "RF-19\nConsultar trazabilidad" as RF19
+  usecase "RF-18\nGestionar datos\npersonales (RGPD)" as RF18
+  usecase "RF-21\nGestionar claves API" as KEYS
+  usecase "RF-21\nConsultar procesos,\nparticipación y resultados\npor la API" as API
+}
+
+' Común a todos los perfiles (se hereda)
 Gestion -- RF04
-Gestion -- RF05a
-Gestion -- RF02
-Gestion -- RF06
-Gestion -- RF07
-Gestion -- RF14
-Gestion -- RF16
-Gestion -- RF17
-Gestion -- RF18
+RF04 -- IdP
+RF04 -- Correo
+
+' Superadministrador: organizaciones y sus personas de gestión (de cualquier organización)
 Super -- RF01
+Super -- RF02
+
+' Gestor de censo: es el único que modifica un censo
 Censo -- RF03
-Aud -- RF19
 
-RF07 ..> RF13a : <<include>>
-note bottom of RF13a : Comportamiento obligatorio al cierre
+' Administrador: procesos y todo lo de su organización
+Admin -- RF02
+Admin -- RF03c
+Admin -- RF06
+Admin -- RF07
+Admin -- PROC
+Admin -- RF14
+Admin -- RF17
+Admin -- RF15
+Admin -- RF18
+Admin -- RF19
+Admin -- KEYS
+LIST .> RF06 : <<extend>>
+SHARE .> RF17 : <<extend>>
+CSV .> RF15 : <<extend>>
+RF16 .> RF15 : <<extend>>
+note bottom of LIST : Solo crea un censo nuevo;\neditarlo sigue siendo del\ngestor de censo (D-68)
+note bottom of CSV : Exportar y generar acta:\nsolo el administrador
+RF17 -- Correo
+
+' Auditor: solo consulta y verifica
+Auditor -- PROC
+Auditor -- RF15
+Auditor -- RF12
+Auditor -- RF19
+
+' Integración con una clave API de la organización (solo lectura)
+Integ -- API
 @enduml
-

@@ -254,7 +254,7 @@ anteproyecto.
 | RNF-12 Unicidad | Must | **Aceptado (01/12/2026)**: extremo a extremo por el gateway, 5 × 20 envíos simultáneos, 1 voto por votante (`docs/evaluation/unicidad-rnf12.md`) | Sí (OE3) | — |
 | RNF-13 Integridad y trazabilidad | Must | **Aceptado (02/12/2026)**: alteración de la urna (serie 2, tras IMP-85) y registro de acciones (ejecución 4, tras IMP-86); límites L1, L2 y L3 declarados | Sí (OE4) | — |
 | RNF-14 Seguridad de acceso | Must | Límites de código y bloqueo, límite por IP, audiencia JWT, rutas internas, suspensión | Indirectamente (OE1) | Citar como evidencia en el capítulo 13 |
-| RNF-15 Aislamiento | Must | Pruebas HTTP con dos organizaciones en los cuatro servicios | Sí (OE1) | — |
+| RNF-15 Aislamiento | Must | **Aceptado (02/12/2026)**: acceso cruzado por el gateway sobre los 43 endpoints de gestión (`docs/evaluation/aislamiento-rnf15.md`, ejecución 2) | Sí (OE1) | — |
 | RNF-16 Protección de datos | Must | `PrivacyServiceTest`, `PersonalDataServiceTest` (búsqueda, exportación, borrado o anonimización) | No | Citar como evidencia en el capítulo 13 |
 | RNF-17 Rendimiento | Should | H1c rechazada y documentada | Sí (prueba de carga): cumplido al documentarla | Mejora (P9): perfilar, optimizar y repetir |
 | RNF-18 PWA instalable | Could | Manifiesto y *service worker*; instalada en Android e iOS (M4, 18/11) | No | — |
@@ -322,6 +322,19 @@ WebKit: 211 de 212 y 0 incumplimientos en sus 207 resultados; la restante (V8-re
 | Id | Qué | Motivo | Estado |
 | --- | --- | --- | --- |
 | M6b | Ocultar la columna «Identificador institucional» en la interfaz de gestión | Decisión de que el usuario no vea ese dato | Aplicado con commit `e87aed8` (20/11/2026) (IMP-66). El campo se conserva en el censo y en el backend porque lo usan otras funciones (importación, detección de duplicados, búsqueda y exportación de privacidad), pero desaparece de la vista del frontend: tabla del censo, formulario de alta y edición, vista previa y plantillas Excel descargables, textos de ayuda de la importación, motivo de duplicado y búsqueda de privacidad. La exportación de privacidad (derecho de acceso del RGPD, generada por el backend) lo sigue incluyendo |
+
+### 8.6 Indicaciones del tutor (reunión del 04/12/2026)
+
+Acta completa en `docs/tutor/acta-reunion-2026-12-04.md`. Orden elegido por el autor:
+1. Pantalla «Ya has votado» con salida (IMP-90, hecha) y PDFs de comprobante y resultado (IMP-89).
+2. Despliegue remoto con ngrok y Gmail; lista de correos (`correo, nombre`) en el paso «Censo» (IMP-87); enlace general para WhatsApp (IMP-91) y script de reinicio de la demo con usuarios Tribunal 1–3 (IMP-88).
+3. DCU por rol en PlantUML y requisitos de información en tabla.
+4. Prueba e2e de la interfaz documentada paso a paso; despliegue accesible desde fuera (ngrok) para Javi y la defensa; vídeo de respaldo.
+5. H1c: intentar mejorar el rendimiento cuando lo anterior esté hecho, y documentar la traza.
+Estado 04/12/2026 (sin commit ni ejecutar): hechos IMP-87, IMP-88, IMP-90, IMP-91 y el modo remoto (D-69). También hechos (sin probar): PDFs del comprobante y del acta para el votante (IMP-89, D-71) y fuentes PlantUML de los DCU por rol. Pendiente: renderizar los DCU y cambiar las figuras de `cambios_diagrama.tex` (hoy TikZ hecho a mano, sin monigotes); decidir el correo «ya está el resultado». Pruebas del domingo 06/12: `docs/evaluation/plan-pruebas-domingo-2026-12-06.md`.
+Respuestas de la reunión aplicadas el 04/12 (`docs/tutor/preguntas-reunion.md`, filas 1–16): SSO como trabajo futuro en `conclusiones.tex`; alcance cerrado; prioridades RNF del autor; HTTPS como limitación (RNF-14 a lo sumo «evidencia parcial»); RI en tabla; DCU UML; presentación para 25–30 min con demo (`Presentacion-TFM/`); correo «Resultado publicado» (D-72).
+Scripts de RNF-16 (`rnf16-borrado.mjs`), RNF-11 (`rnf11-no-correlacion.mjs`) y RNF-14 (`rnf14-acceso.mjs`) escritos el 04/12 según los protocolos ya fijados; primera ejecución el 06/12 (plan, apartado 3c) (`docs/evaluation/datos-personales-rnf16.md`, `secreto-rnf11.md`, `acceso-rnf14.md`).
+Fechas: Javi revisa del 14 al 18/12; sin contacto del 23/12 al 07/01. Defensa presencial, 25–30 min.
 
 ## 9. Bloqueado o dependiente de terceros
 

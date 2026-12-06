@@ -37,6 +37,8 @@ public class SecurityConfiguration {
                                 "/api/v1/voter-access/processes/*/reminders").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/voter-access/processes/*/reminders/*")
                         .hasRole("ADMIN")
+                        // IMP-91 (D-70): general link of the process to share
+                        .requestMatchers(HttpMethod.GET, "/api/v1/voter-access/processes/*/share-link").hasRole("ADMIN")
                         .requestMatchers("/api/v1/voter-access/processes/**").denyAll()
                         .requestMatchers("/api/v1/voter-access/**").permitAll()
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")

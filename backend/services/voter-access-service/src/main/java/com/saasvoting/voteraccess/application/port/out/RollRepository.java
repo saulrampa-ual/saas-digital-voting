@@ -22,6 +22,9 @@ public interface RollRepository {
 
     Optional<RollEntry> findEntry(UUID rollEntryId);
 
+    /** IMP-91: the person of the roll of the process with that email (stored in lower case). */
+    Optional<RollEntry> findEntryByEmail(long processId, String email);
+
     Optional<AccessCredential> findCredentialByLinkHash(String linkHash);
 
     /** Reads and locks the credential until the end of the transaction (concurrent attempts, RNF-14). */

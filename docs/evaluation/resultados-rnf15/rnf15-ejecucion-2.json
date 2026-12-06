@@ -1,0 +1,534 @@
+{
+  "run": 2,
+  "startedAt": "2026-12-02T14:20:55.068Z",
+  "invalid": [],
+  "cases": [
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/organizations/{A}"
+    },
+    {
+      "role": "admin",
+      "method": "PATCH",
+      "status": 403,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/organizations/{A}"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/organizations/{A}/users"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/organizations/{A}/users"
+    },
+    {
+      "role": "admin",
+      "method": "PUT",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/organizations/{A}/users/e8447c86-351a-485b-a5ea-0ab3640bf17d/role"
+    },
+    {
+      "role": "admin",
+      "method": "PUT",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/organizations/{B}/users/e8447c86-351a-485b-a5ea-0ab3640bf17d/role"
+    },
+    {
+      "role": "admin",
+      "method": "DELETE",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/api-keys/{id}"
+    },
+    {
+      "role": "censo",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/censuses/{id}"
+    },
+    {
+      "role": "censo",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/censuses/{id}/voters"
+    },
+    {
+      "role": "censo",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/censuses/{id}/voters"
+    },
+    {
+      "role": "censo",
+      "method": "PUT",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/censuses/{id}/voters/{id}"
+    },
+    {
+      "role": "censo",
+      "method": "DELETE",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/censuses/{id}/voters/{id}"
+    },
+    {
+      "role": "censo",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/censuses/{id}/imports?dryRun=false&discardInvalidLines=false"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/privacy/export"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/privacy/erasure"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes/{id}"
+    },
+    {
+      "role": "admin",
+      "method": "PUT",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes/{id}"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes/{id}/schedule"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes/{id}/archive"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes/{id}/status-history"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/voter-access/processes/{id}/notifications"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/voter-access/processes/{id}/reminders"
+    },
+    {
+      "role": "admin",
+      "method": "DELETE",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/voter-access/processes/{id}/reminders/{id}"
+    },
+    {
+      "role": "admin",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/voter-access/processes/{id}/notifications/retry"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/voter-access/processes/{id}/participation"
+    },
+    {
+      "role": "auditor",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/audit-events"
+    },
+    {
+      "role": "auditor",
+      "method": "POST",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/audit-events/verification"
+    },
+    {
+      "role": "auditor",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/audit-events/verification"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results/counted-votes"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results/export?lang=es"
+    },
+    {
+      "role": "admin",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results/minutes?lang=es"
+    },
+    {
+      "role": "auditor",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results"
+    },
+    {
+      "role": "integration",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/processes/{id}"
+    },
+    {
+      "role": "integration",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results"
+    },
+    {
+      "role": "integration",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/ballot-box/processes/{id}/results/export?lang=es"
+    },
+    {
+      "role": "integration",
+      "method": "GET",
+      "status": 404,
+      "leak": false,
+      "ok": true,
+      "path": "/api/v1/voter-access/processes/{id}/participation"
+    }
+  ],
+  "lists": [
+    {
+      "role": "censo",
+      "path": "/api/v1/censuses",
+      "status": 200,
+      "items": 0,
+      "foreign": 0,
+      "leak": false,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/v1/processes",
+      "status": 200,
+      "items": 0,
+      "foreign": 0,
+      "leak": false,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/v1/api-keys",
+      "status": 200,
+      "items": 1,
+      "foreign": 0,
+      "leak": false,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/v1/admin-actions?size=100",
+      "status": 200,
+      "items": 4,
+      "foreign": 0,
+      "leak": false,
+      "ok": true
+    },
+    {
+      "role": "auditor",
+      "path": "/api/v1/admin-actions/actors",
+      "status": 200,
+      "items": 2,
+      "foreign": 0,
+      "leak": false,
+      "ok": true
+    },
+    {
+      "role": "integration",
+      "path": "/api/v1/processes",
+      "status": 200,
+      "items": 0,
+      "foreign": 0,
+      "leak": false,
+      "ok": true
+    }
+  ],
+  "controls": [
+    {
+      "path": "/api/v1/organizations/SEC",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/organizations/SEC/users",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/censuses/{id}",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/censuses/{id}/voters",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/processes/{id}",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/processes/{id}/status-history",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/voter-access/processes/{id}/notifications",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/voter-access/processes/{id}/participation",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/ballot-box/processes/{id}/audit-events",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/ballot-box/processes/{id}/audit-events/verification",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/ballot-box/processes/{id}/results",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/ballot-box/processes/{id}/results/counted-votes",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/ballot-box/processes/{id}/results/export?lang=es",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v1/ballot-box/processes/{id}/results/minutes?lang=es",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "integrity": {
+    "orgActive": true,
+    "userRole": true,
+    "userNotAdded": true,
+    "keyActive": true,
+    "censusUnchanged": true,
+    "draftUnchanged": true,
+    "talliedUnchanged": true,
+    "reminderUnchanged": true,
+    "noIntruderProcess": true
+  },
+  "version": {
+    "commit": "459131b",
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T14:12:18.989Z",
+        "started": "2026-12-02T14:12:35.709Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:59:47.757Z",
+        "started": "2026-12-02T14:12:37.043Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T19:00:54.956Z",
+        "started": "2026-12-02T14:12:37.176Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T14:12:25.974Z",
+        "started": "2026-12-02T14:12:36.266Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-02T14:12:38.209Z",
+        "why": ""
+      }
+    }
+  },
+  "search": {
+    "status": 404,
+    "entries": 0,
+    "leak": false,
+    "ok": true
+  },
+  "roleControl": [
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "status": 403,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations",
+      "status": 403,
+      "ok": true
+    }
+  ],
+  "internal": {
+    "status": 404,
+    "leak": false,
+    "ok": true
+  },
+  "publicFingerprints": {
+    "status": 200,
+    "fields": [
+      "finalHash",
+      "processId",
+      "resultHash",
+      "status"
+    ],
+    "leak": false,
+    "ok": true
+  },
+  "criterion": {
+    "1_direct": true,
+    "2_lists": true,
+    "3_search": true,
+    "4_unchanged": true,
+    "5_controls": true,
+    "6_role": true,
+    "7_internal": true,
+    "8_public": true
+  },
+  "valid": true,
+  "decision": "ACEPTADO",
+  "finishedAt": "2026-12-02T14:24:09.445Z"
+}

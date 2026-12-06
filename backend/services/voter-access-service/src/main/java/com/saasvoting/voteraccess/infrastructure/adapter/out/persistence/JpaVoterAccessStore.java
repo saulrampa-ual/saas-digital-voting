@@ -7,6 +7,7 @@ import com.saasvoting.voteraccess.application.port.out.ParticipationRepository;
 import com.saasvoting.voteraccess.application.port.out.ReminderRepository;
 import com.saasvoting.voteraccess.application.port.out.ResultsTokenRepository;
 import com.saasvoting.voteraccess.application.port.out.RollRepository;
+import com.saasvoting.voteraccess.application.port.out.ShareLinkRepository;
 import com.saasvoting.voteraccess.application.port.out.SnapshotRepository;
 import com.saasvoting.voteraccess.application.port.out.VotingTokenRepository;
 import com.saasvoting.voteraccess.domain.model.AccessCredential;
@@ -20,6 +21,7 @@ import com.saasvoting.voteraccess.domain.model.Reminder;
 import com.saasvoting.voteraccess.domain.model.ReminderStatus;
 import com.saasvoting.voteraccess.domain.model.ResultsToken;
 import com.saasvoting.voteraccess.domain.model.RollEntry;
+import com.saasvoting.voteraccess.domain.model.ShareLink;
 import com.saasvoting.voteraccess.domain.model.VotingToken;
 import com.saasvoting.voteraccess.domain.model.VotingTokenStatus;
 import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.AccessCredentialJpaEntity;
@@ -29,6 +31,7 @@ import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.
 import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.ReminderJpaEntity;
 import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.ResultsTokenJpaEntity;
 import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.RollEntryJpaEntity;
+import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.ShareLinkJpaEntity;
 import com.saasvoting.voteraccess.infrastructure.adapter.out.persistence.entity.VotingTokenJpaEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -52,7 +55,8 @@ import java.util.UUID;
 @Repository
 @Transactional
 public class JpaVoterAccessStore implements SnapshotRepository, RollRepository, VotingTokenRepository,
-        NotificationRepository, ParticipationRepository, ResultsTokenRepository, ReminderRepository, PersonalDataRepository {
+        NotificationRepository, ParticipationRepository, ResultsTokenRepository, ReminderRepository, PersonalDataRepository,
+        ShareLinkRepository {
 
     private static final int FLUSH_EVERY = 500;
 
@@ -130,6 +134,21 @@ public class JpaVoterAccessStore implements SnapshotRepository, RollRepository, 
     @Transactional(readOnly = true)
     public Optional<RollEntry> findEntry(UUID rollEntryId) {
         return Optional.ofNullable(em.find(RollEntryJpaEntity.class, rollEntryId)).map(RollEntryJpaEntity::toDomain);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<RollEntry> findEntryByEmail(long processId, String email) {
+        return em.createQuery("""
+                        select r from RollEntryJpaEntity r where r.processId = :processId and r.email = :email""",
+                        RollEntryJpaEntity.class)
+                .setParameter("processId", processId)
+                .setParameter("email", email)
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .map(RollEntryJpaEntity::toDomain);
     }
 
     @Override
@@ -267,6 +286,23 @@ public class JpaVoterAccessStore implements SnapshotRepository, RollRepository, 
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean linkEmailInProgress(UUID rollEntryId, Instant since) {
+        Long count = em.createQuery("""
+                        select count(n) from NotificationJpaEntity n
+                        where n.rollEntryId = :entry and n.type in :types
+                          and (n.status = :pending or (n.type = :request and n.createdAt >= :since))""", Long.class)
+                .setParameter("entry", rollEntryId)
+                .setParameter("types", List.of(NotificationType.INVITATION, NotificationType.REMINDER,
+                        NotificationType.LINK_REQUEST))
+                .setParameter("pending", NotificationStatus.PENDING)
+                .setParameter("request", NotificationType.LINK_REQUEST)
+                .setParameter("since", since)
+                .getSingleResult();
+        return count > 0;
+    }
+
+    @Override
     public void addAll(List<Notification> notifications) {
         int count = 0;
         for (Notification notification : notifications) {
@@ -317,11 +353,12 @@ public class JpaVoterAccessStore implements SnapshotRepository, RollRepository, 
                         select n.type, r.displayName, r.email, n.attempts, n.lastError, n.createdAt
                         from NotificationJpaEntity n, RollEntryJpaEntity r
                         where n.rollEntryId = r.id and n.processId = :processId and n.status = :failed
-                          and n.type <> :reminder
+                          and n.type not in :hidden
                         order by r.displayName, n.type""", Object[].class)
                 .setParameter("processId", processId)
                 .setParameter("failed", NotificationStatus.FAILED)
-                .setParameter("reminder", NotificationType.REMINDER)
+                // D-45, IMP-91: listing them would tell who had not voted yet
+                .setParameter("hidden", List.of(NotificationType.REMINDER, NotificationType.LINK_REQUEST))
                 .getResultList()
                 .stream()
                 .map(row -> new NotificationSummary.Failed((NotificationType) row[0], (String) row[1], (String) row[2],
@@ -512,5 +549,29 @@ public class JpaVoterAccessStore implements SnapshotRepository, RollRepository, 
                 .setParameter("ids", ids)
                 .executeUpdate();
         return ids.size();
+    }
+
+    // ---- General links (IMP-91, D-70) ----
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ShareLink> findByProcess(long processId) {
+        return Optional.ofNullable(em.find(ShareLinkJpaEntity.class, processId)).map(ShareLinkJpaEntity::toDomain);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ShareLink> findByShareId(String shareId) {
+        return em.createQuery("select s from ShareLinkJpaEntity s where s.shareId = :shareId", ShareLinkJpaEntity.class)
+                .setParameter("shareId", shareId)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .map(ShareLinkJpaEntity::toDomain);
+    }
+
+    @Override
+    public void save(ShareLink link) {
+        em.persist(ShareLinkJpaEntity.create(link));
     }
 }

@@ -1,6 +1,7 @@
 # Preguntas previsibles del tribunal
 
-Respuestas orientativas basadas en la memoria (cifras a 17/11/2026). Son para preparar, no para recitar: di la idea
+Respuestas orientativas basadas en la memoria (cifras a 17/11/2026; añadidas las del 04/12/2026, tras la reunión con el
+director). Son para preparar, no para recitar: di la idea
 con tus palabras y, si no sabes algo, dilo y explica cómo lo averiguarías.
 
 Según el protocolo, pregunta primero el **secretario**, después el **vocal** y por último el **presidente**. La
@@ -85,6 +86,31 @@ STRIDE sobre las interfaces y almacenes (capítulo 12). Ejemplos ya cubiertos: a
 otro cliente no sirve), límite de peticiones por IP en el gateway, rutas internas solo para clientes de servicio
 concretos, suspensión de una organización que desactiva sus cuentas y claves, Actions e imágenes fijadas por SHA o
 *digest* y secretos fuera del repositorio (gitleaks en CI).
+
+**Si el enlace de WhatsApp lo puede abrir cualquiera, ¿no permite votar a cualquiera?** (añadida el 04/12)
+No: el enlace general no da acceso a votar. Quien lo abre escribe su correo y el enlace personal solo llega a ese
+correo si está en el censo; después aún hace falta el código de 6 cifras que llega al mismo correo. La página responde
+lo mismo esté o no en el censo, y el correo se envía después, fuera de la petición, para no revelar quién está.
+
+**¿Por qué el comprobante no se envía por correo?** (añadida el 04/12)
+Porque el servicio que conoce el correo (voter-access) nunca conoce el recibo, y la urna conoce el recibo pero no el
+correo. Juntarlos en un correo crearía justo el vínculo persona–voto que la arquitectura evita. Por eso el PDF se genera
+en el navegador del votante, con un QR que abre la comprobación.
+
+**¿Por qué no hay HTTPS?** (añadida el 04/12)
+Porque el trabajo se ejecuta y se evalúa en local, sin despliegue. HTTPS depende del despliegue y está declarado como
+limitación: por eso RNF-14 queda en evidencia parcial aunque el resto de sus controles se cumplan. Para la demo uso un
+túnel HTTPS, pero no lo presento como despliegue.
+
+**¿Cómo probaste que no se puede relacionar a una persona con su voto?** (añadida el 04/12; ACTUALIZAR con el resultado)
+Con 20 votantes sintéticos que votaron uno a uno, que es el peor caso, intenté emparejar persona y opción con todo lo que
+guardan las dos bases (orden de los votos, horas de los códigos, caducidad de los tokens) y los logs, y comparé los
+aciertos con 10 000 repartos al azar. [Resultado del 06/12.]
+
+**¿Por qué Administrador y Auditor son actores distintos si comparten casos?** (añadida el 04/12)
+Porque sus permisos son distintos: el auditor solo consulta y verifica; exportar resultados, generar el acta o
+programar procesos son solo del administrador. Comparten tres consultas, pero heredar uno del otro daría al auditor
+permisos que no tiene. Lo pidió así el director.
 
 ## Evaluación
 

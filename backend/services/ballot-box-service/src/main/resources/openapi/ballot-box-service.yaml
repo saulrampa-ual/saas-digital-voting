@@ -328,6 +328,62 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CountedVotes' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/ballot-box/public/results/{publicId}/minutes:
+    parameters:
+      - $ref: '#/components/parameters/PublicId'
+    get:
+      tags: [results]
+      operationId: getPublicMinutes
+      summary: Minutes in PDF through the public results link
+      description: |
+        IMP-89. The same file as the ADMIN downloads (RF-16, D-40): no personal data or receipts. Only a PUBLIC_LINK
+        process once tallied; otherwise it answers like the public result.
+      security: []
+      parameters:
+        - name: lang
+          in: query
+          schema: { type: string, enum: [es, en], default: es }
+      responses:
+        '200':
+          description: Minutes
+          headers:
+            X-Content-SHA256:
+              schema: { type: string }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/ballot-box/voter/processes/{processId}/results/minutes:
+    parameters:
+      - $ref: '#/components/parameters/ProcessId'
+    get:
+      tags: [results]
+      operationId: getVoterMinutes
+      summary: Minutes in PDF for a person of the roll
+      description: |
+        IMP-89. Same file as the ADMIN downloads (RF-16, D-40). Needs the results token of voter-access in a header
+        (D-41) and answers like the voter result when it is missing, wrong or expired.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ResultsToken'
+        - name: lang
+          in: query
+          schema: { type: string, enum: [es, en], default: es }
+      responses:
+        '200':
+          description: Minutes
+          headers:
+            X-Content-SHA256:
+              schema: { type: string }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Gone' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/v1/ballot-box/voter/processes/{processId}/results:
     parameters:
       - $ref: '#/components/parameters/ProcessId'

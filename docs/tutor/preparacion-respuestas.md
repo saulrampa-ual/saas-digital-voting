@@ -31,7 +31,7 @@ la defensa (pregunta 12) queda aplazado por decisión del autor.
 - Tabla 7.1 y tabla 13.2 (`evaluacion_resultados.tex`, fila RNF-17): `Should` → `Must`.
 - `evaluacion_resultados.tex`, resumen tras la tabla 13.2 (frase «En resumen, de los diez requisitos Must…»):
 
-  > En resumen, de los once requisitos Must, seis están aceptados con su criterio (RNF-1, RNF-3, RNF-6, RNF-7, RNF-12 y RNF-13), cuatro tienen
+  > En resumen, de los once requisitos Must, siete están aceptados con su criterio (RNF-1, RNF-3, RNF-6, RNF-7, RNF-12, RNF-13 y RNF-15), tres tienen
   > evidencia parcial y uno no se cumple: RNF-17, cuyo criterio (H1c) se rechazó en las tres versiones evaluadas. Es el
   > único requisito imprescindible no alcanzado en esta entrega; el resultado se documenta como pide OE5 y su mejora
   > queda como trabajo futuro. Entre los Should, RNF-2, RNF-4, RNF-8, RNF-9 y RNF-10 están aceptados, y RNF-18 (Could)
@@ -44,7 +44,7 @@ la defensa (pregunta 12) queda aplazado por decisión del autor.
 
 > **Corregido el 30/11:** la frase decía «dos aceptados (RNF-3 y RNF-6) y ocho con evidencia parcial»; ahora dice
 > tres (RNF-1, RNF-3 y RNF-6) y siete, como la tabla 13.2. **Actualizado el 01/12:** RNF-12 aceptado; ahora son cuatro
-> (RNF-1, RNF-3, RNF-6 y RNF-12) y seis; y con RNF-7 aceptado el mismo día, cinco y cinco; con RNF-13 (02/12), seis y cuatro. El párrafo de arriba ya parte de esa cifra.
+> (RNF-1, RNF-3, RNF-6 y RNF-12) y seis; y con RNF-7 aceptado el mismo día, cinco y cinco; con RNF-13 (02/12), seis y cuatro; con RNF-15 (02/12), siete y tres. El párrafo de arriba ya parte de esa cifra.
 
 ---
 
