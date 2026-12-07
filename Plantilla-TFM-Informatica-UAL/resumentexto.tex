@@ -21,7 +21,11 @@ aceptó RNF-4: todos crearon, configuraron y programaron un proceso sin ayuda en
 simultáneos, no se alcanzaron los dos segundos en ninguna de las tres
 versiones evaluadas. La accesibilidad del flujo del votante (H1a) se aceptó con la
 auditoría automática y una revisión manual con el Narrador de Windows, sin bloqueos,
-tras corregir el contraste con foco de los botones de acción. El
+tras corregir el contraste con foco de los botones de acción. Las pruebas de
+extremo a extremo con el sistema completo aceptaron nueve de los diez requisitos
+imprescindibles (RNF-14 queda parcial porque HTTPS no se evalúa en local) y
+encontraron tres fallos, uno de ellos del secreto del voto, corregidos y vueltos a
+probar. El
 trabajo describe el prototipo y sus límites, sin atribuirle resistencia a la
 coacción ni verificabilidad extremo a extremo.
 
@@ -50,6 +54,9 @@ process without help in four minutes or less. The local load test rejected H1c: 
 500 simultaneous users, the two-second threshold was not met in any of the
 three versions evaluated. Voter-flow accessibility (H1a) was accepted with the
 automated audit and a manual review with Windows Narrator, with no blockers,
-after fixing the focused contrast of the action buttons. This report
+after fixing the focused contrast of the action buttons. End-to-end tests on
+the full system accepted nine of the ten Must requirements (RNF-14 is partial
+because HTTPS is not evaluated locally) and found three defects, one of them in
+vote secrecy, all fixed and retested. This report
 describes the prototype and its limitations and does not claim coercion
 resistance or end-to-end verifiability.

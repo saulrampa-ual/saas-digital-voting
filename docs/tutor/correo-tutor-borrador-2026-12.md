@@ -1,6 +1,8 @@
-# Borrador de correo a Javi (enviar tras las pruebas del domingo 06/12, antes del 14/12)
+# Borrador de correo a Javi (enviar antes del 14/12)
 
-Rellenar lo que está entre [corchetes] con los resultados reales del plan del domingo. Si algo falló, decirlo igual.
+Resultados rellenados el 07/12/2026 con los ficheros de `docs/evaluation/resultados-*`. Falta lo que está entre
+[corchetes]: el enlace de prueba y la franja horaria (salen del plan del lunes: Gmail y modo remoto) y la fecha de la
+memoria.
 
 ---
 
@@ -23,10 +25,25 @@ Gracias otra vez por la reunión del viernes. Te resumo lo que he hecho con tus 
    se puede descargar en PDF. No puede ir por correo porque el servicio que conoce el correo no conoce el recibo, y
    juntarlos permitiría relacionar a la persona con su voto.
 7. **Aviso al publicar el resultado:** tras el escrutinio, cada votante recibe un correo con su enlace para verlo.
-8. **Prueba automática de la interfaz** con Playwright (15 pasos, de crear la votación a ver el resultado), descrita
-   paso a paso: [resultado].
-9. **Requisitos de seguridad que faltaban:** secreto del voto [resultado], datos personales [resultado] y acceso
-   [resultado; HTTPS queda como limitación porque el sistema solo se ejecuta en local].
+8. **Prueba automática de la interfaz** con Playwright (15 pasos, de crear la votación a ver el resultado, con la
+   consola y un móvil simulado): pasa los 15 pasos en la versión final. Además encontró un fallo real: el enlace del QR
+   del comprobante no comprobaba el recibo solo; ya está corregido y tiene su prueba.
+9. **Requisitos de seguridad que faltaban**, con el criterio escrito antes de medir:
+   - **Secreto del voto:** la primera ejecución válida **falló**. Juntando la base de la urna y la de acceso, el
+     script emparejaba a los 20 votantes con su voto, porque la urna guardaba los votos en orden de llegada y el
+     servicio de acceso guardaba ese mismo orden. Lo corregí sin tocar el criterio: al escrutar, la urna reordena sus
+     votos al azar, y al publicar el resultado se borran los tokens y las horas de los códigos. Repetida la prueba,
+     acierta 12 de 20, lo mismo que el azar (p = 0,48). Queda como límite quien copie las dos bases antes del
+     escrutinio.
+   - **Datos personales:** se cumple. La primera vez falló porque el inventario no incluía una tabla; la añadí y la
+     repetí entera.
+   - **Acceso seguro:** se cumple todo lo comprobable en local (contraseñas con argon2, bloqueo tras cinco fallos
+     comprobado en vivo, código por correo obligatorio, sesión de 5 minutos). HTTPS queda como limitación porque el
+     sistema solo se ejecuta en local.
+
+   Con esto, 9 de los 10 requisitos imprescindibles quedan aceptados y RNF-14 con evidencia parcial por HTTPS. Las
+   pruebas han encontrado tres fallos reales en total (textos de la papeleta, registro de acciones y secreto del voto),
+   y los tres están corregidos y vueltos a probar.
 10. **Defensa:** presentación ajustada a 25–30 minutos con demo en vivo y vídeo de respaldo. Te mando las diapositivas
     [cuando estén / adjuntas].
 

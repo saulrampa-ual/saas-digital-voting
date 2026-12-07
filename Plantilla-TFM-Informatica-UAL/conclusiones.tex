@@ -24,9 +24,15 @@ obtuvieron el recibo sin ayuda en menos de tres minutos, e interpretaron
 correctamente la verificación. La prueba de carga rechazó H1c en la
 configuración local evaluada: con 500 usuarios simultáneos, el p95 de la
 emisión superó los dos segundos en las tres ejecuciones y una parte de las
-conexiones fue rechazada, aunque la cadena de auditoría quedó íntegra. La
-integración del resto de repositorios, las pruebas funcionales de extremo a
-extremo siguen pendientes, lo que impide una valoración completa de calidad. La revisión manual de accesibilidad
+conexiones fue rechazada, aunque la cadena de auditoría quedó íntegra. Las
+pruebas de extremo a extremo con el sistema completo (01--07/12/2026) aceptaron
+nueve de los diez requisitos imprescindibles; RNF-14 queda con evidencia
+parcial porque HTTPS no se evalúa en local. Esas pruebas encontraron tres
+fallos reales (los textos de la papeleta no entraban en la huella, el usuario
+de la aplicación podía desproteger el registro de acciones y, juntando las dos
+bases, el orden de la urna permitía emparejar cada voto con su votante), que se
+corrigieron y se volvieron a probar sin cambiar el criterio. La integración del
+resto de repositorios con PostgreSQL sigue pendiente. La revisión manual de accesibilidad
 con el Narrador de Windows (22/11/2026) no encontró bloqueos y aceptó H1a tras corregir el contraste con foco
 de los botones de acción.
 
@@ -34,7 +40,8 @@ de los botones de acción.
 OBJ-1 y OE1 cuentan con arquitectura multi-tenant, organizaciones, roles y
 aislamiento por organización implementados. OBJ-2 y OE2 cuentan con censos,
 procesos, ciclo de vida y API documentada. OBJ-3 y OE3 cuentan con flujo de
-participación, secreto por separación de datos y recibo; la facilidad de uso del flujo
+participación, secreto por separación de datos y recibo (el secreto se comprobó
+con una prueba de no correlación, RNF-11); la facilidad de uso del flujo
 y la comprensión del recibo se comprobaron con cinco votantes (H1b aceptada,
 evidencia descriptiva), y la accesibilidad del flujo del votante cumple el criterio de H1a
 (auditoría automática y revisión manual con el Narrador de Windows). OBJ-4 y OE4 cuentan con auditoría,
@@ -50,8 +57,12 @@ pendientes.
 
 \section{Limitaciones y trabajo futuro}
 \label{sec:limitaciones-trabajo-futuro}
-Quedan por ejecutar la integración del resto de repositorios y flujos con PostgreSQL,
-y las pruebas E2E del stack completo. H1a se aceptó el 22/11/2026 con un solo lector de
+Queda por ejecutar la integración del resto de repositorios con PostgreSQL. Las
+pruebas de extremo a extremo se hicieron en un único equipo, con datos sintéticos
+y, en el secreto del voto, con 20 votantes y una ejecución válida tras la
+corrección. RNF-11 no cubre a quien copie las dos bases antes del escrutinio
+(mientras la votación está abierta la urna conserva el orden de llegada) ni a
+quien lea los ficheros de PostgreSQL antes de que se limpien las filas borradas. H1a se aceptó el 22/11/2026 con un solo lector de
 pantalla (el Narrador de Windows) y un navegador, en una revisión hecha por el autor; queda
 por repetirla con NVDA o JAWS y con personas usuarias de lectores de pantalla. Las dos
 incidencias registradas (el nombre en inglés de las casillas del código y la cuenta atrás

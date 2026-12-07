@@ -315,21 +315,21 @@
 % ---------------------------------------------------------------- 11b (Must de extremo a extremo)
 % Resultados del 07/12/2026: docs/evaluation/resultados-rnf11, -rnf14 y -rnf16.
 \begin{frame}{Requisitos imprescindibles: pruebas de extremo a extremo}
-  \footnotesize
+  \scriptsize
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
     \toprule
     \textbf{Requisito} & \textbf{Prueba con todo el sistema en local} & \textbf{Resultado}\\
     \midrule
-    RNF-7 · errores & Cuatro papeletas; selecciones no válidas rechazadas sin gastar el token & \textcolor{acierto}{\textbf{ACEPTADO}}\\\addlinespace
-    RNF-12 · unicidad & 5 \(\times\) 20 envíos simultáneos con el mismo token & \textcolor{acierto}{\textbf{ACEPTADO}}: 1 voto\\\addlinespace
-    RNF-13 · integridad & 12 alteraciones de la urna real; registro de acciones no editable & \textcolor{acierto}{\textbf{ACEPTADO}} tras 2 correcciones\\\addlinespace
-    RNF-15 · aislamiento & Otra organización intenta usar 43 endpoints & \textcolor{acierto}{\textbf{ACEPTADO}}: 38 de 38 rechazados\\\addlinespace
-    RNF-11 · secreto & 20 votantes; emparejar votante y voto con las dos bases & \textcolor{acierto}{\textbf{ACEPTADO}} tras 1 corrección: 12 de 20, \(p = 0{,}48\)\\\addlinespace
-    RNF-16 · datos personales & Inventario, exportación y borrado de dos personas & \textcolor{acierto}{\textbf{ACEPTADO}}\\\addlinespace
+    RNF-7 · errores & Cuatro papeletas; selecciones no válidas rechazadas sin gastar el token & \textcolor{acierto}{\textbf{ACEPTADO}}\\[2pt]
+    RNF-12 · unicidad & 5 \(\times\) 20 envíos simultáneos con el mismo token & \textcolor{acierto}{\textbf{ACEPTADO}}: 1 voto\\[2pt]
+    RNF-13 · integridad & 12 alteraciones de la urna real; registro de acciones no editable & \textcolor{acierto}{\textbf{ACEPTADO}} tras 2 correcciones\\[2pt]
+    RNF-15 · aislamiento & Otra organización intenta usar 43 endpoints & \textcolor{acierto}{\textbf{ACEPTADO}}: 38 de 38 rechazados\\[2pt]
+    RNF-11 · secreto & Emparejar votante y voto con las dos bases (20 votantes) & \textcolor{acierto}{\textbf{ACEPTADO}} tras 1 corrección (\(p = 0{,}48\))\\[2pt]
+    RNF-16 · datos personales & Inventario, exportación y borrado de dos personas & \textcolor{acierto}{\textbf{ACEPTADO}}\\[2pt]
     RNF-14 · acceso & argon2, bloqueo tras 5 fallos en vivo, código obligatorio & \textbf{PARCIAL}: falta HTTPS (solo local)\\
     \bottomrule
   \end{tabular}
-  \vspace{6pt}
+  \vspace{2pt}
   \ualbloque{\footnotesize Método: criterio escrito antes de medir, comprobación de la versión que responde y ejecución repetida si no es válida.}
 \end{frame}
 

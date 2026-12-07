@@ -33,7 +33,7 @@
   - `mvnw verify` del autor en verde tras D-73 (07/12, 18:14).
   - Resultados en `docs/evaluation/acceso-rnf14.md`, `datos-personales-rnf16.md` y `secreto-rnf11.md`; memoria
     (tabla 13.2, resumen: 9 de 10 Must aceptados, párrafos del E2E y de RNF-11) y presentación, guion y preguntas
-    actualizados. **Memoria y presentación sin recompilar.**
+    actualizados. Noche del 07/12: conclusiones y resumen/abstract alineados (9 de 10 Must, tres fallos), correo a Javi con resultados (faltan enlace, franja y fecha), memoria (111 págs.) y presentación (27) compiladas en el entorno de la IA; diapositiva de extremo a extremo ajustada para que quepa. Pendiente: el Abstract sigue pasando a una segunda página y los recuentos de pruebas del resumen (175/262) son anteriores al 04/12.
 
 - 04/12 (sin commit): **reunión con el tutor** (acta `docs/tutor/acta-reunion-2026-12-04.md`; respuestas 1–16 en
   `docs/tutor/preguntas-reunion.md`) y cambios que salen de ella. Probado por el autor: `mvnw verify` de election-service
