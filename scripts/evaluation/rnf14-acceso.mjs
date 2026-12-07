@@ -32,7 +32,7 @@ result.invalid.push(...result.version.invalid);
 await checkHealth();
 
 const kc = createKeycloakAdmin(readInfraEnv(), PASSWORD);
-const adm = await kc.token();
+let adm = await kc.token();
 const { data: realm } = await http('GET', `${KC}/admin/realms/${REALM}`, { token: adm });
 
 // ---------- K2, K3 (configuration), K5 ----------
@@ -98,6 +98,8 @@ try {
   const wrong = [];
   for (let i = 0; i < 5; i++) wrong.push(await attempt(`incorrecta-${i}-${Date.now()}`));
   const afterLock = await attempt(PASSWORD);
+  // The admin-cli token of the master realm lives 60 s; the six login attempts take longer (06/12/2026: 401)
+  adm = await kc.token();
   const { data: status } = await http('GET', `${KC}/admin/realms/${REALM}/attack-detection/brute-force/users/${probe.id}`, { token: adm });
   result.checks.K3live = { wrongAttempts: wrong, rightAfterFive: afterLock, lockedByKeycloak: status?.disabled ?? null,
     numFailures: status?.numFailures ?? null, ok: wrong.every((w) => w === 'refused') && afterLock === 'refused' };

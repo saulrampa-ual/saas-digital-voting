@@ -45,9 +45,12 @@ try {
   result.processId = processId;
   const opened = await waitStatus(() => tokens.fresh('admin'), processId, ['OPEN', 'CLOSED', 'TALLIED'], 6);
   if (opened.status !== 'OPEN') throw new Error(`process #${processId} is ${opened.status}, not OPEN`);
-} finally {
+} catch (e) {
   await browser.close();
+  throw e;
 }
+// The browser stays open: tokens.fresh() logs in again after the vote, during the wait for the tally (06/12/2026:
+// «browser.newContext: Target page, context or browser has been closed»)
 log(`process #${processId} OPEN`);
 
 // ---------- 2. votes, one by one, random order and option ----------
@@ -166,3 +169,4 @@ const file = join(OUT, `ejecucion-${RUN}.json`);
 writeFileSync(file, JSON.stringify(result, null, 2));
 await box.deleteRead();
 log(`${result.decision} · ${file}`);
+await browser.close();
