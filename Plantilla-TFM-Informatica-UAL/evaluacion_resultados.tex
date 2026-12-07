@@ -2,10 +2,11 @@
 \label{cap:evaluacion-resultados}
 
 \section{Pruebas disponibles}
-En las últimas ejecuciones registradas terminaron correctamente 175 pruebas
-de backend (\texttt{mvnw verify} completo del 22/11/2026: gateway 16,
-identity 30, election 58, voter-access 38 y ballot-box 33) y 262 de frontend,
-en 31 ficheros (\texttt{npm run test:coverage} del 26/11/2026); \texttt{npm run build} terminó
+En las últimas ejecuciones registradas terminaron correctamente 195 pruebas
+de backend (\texttt{mvnw verify} completo del 07/12/2026: gateway 16,
+identity 30, election 61, voter-access 46 y ballot-box 42) y 274 de frontend,
+en 36 ficheros (\texttt{npm run test:ci} del 07/12/2026; la cobertura de
+líneas que se cita es la de \texttt{npm run test:coverage} del 26/11/2026, con 262 pruebas); \texttt{npm run build} terminó
 correctamente en la ejecución completa del 13/11/2026. Las pruebas unitarias y de arquitectura cubren reglas
 seleccionadas de permisos, ciclo de vida, importación del censo, acceso del
 votante, consumo del token, cadena de auditoría, escrutinio y separación
@@ -24,7 +25,7 @@ procesos, participación y avisos, resultados, auditoría, trazabilidad,
 privacidad y claves de API), los clientes de la API, el recálculo del
 resultado en el navegador y la carga de todas las rutas.
 
-Veinticuatro de las pruebas de backend, repartidas en nueve clases, se ejecutan
+Veintiséis de las pruebas de backend, repartidas en nueve clases, se ejecutan
 contra PostgreSQL 18.6 con Testcontainers. Aplican las migraciones Flyway de
 identity, election, voter-access y ballot-box y verifican el trigger
 append-only de acciones administrativas, la participación con fecha sin hora
@@ -38,7 +39,10 @@ en los registros el token, el recibo ni la opción. En identity comprueban por
 HTTP que cada rol solo gestiona organizaciones, usuarios, claves de API y
 trazabilidad de su ámbito, que las rutas internas solo aceptan los clientes de
 servicio previstos y que suspender una organización desactiva sus cuentas y
-claves. No cubren todos los repositorios y entidades.
+claves. Desde el 07/12/2026 comprueban también que el escrutinio reescribe la
+urna en otro orden y que, al publicarse el resultado, voter-access borra los
+tokens de voto y la hora del último código (RNF-11). No cubren todos los
+repositorios y entidades.
 
 Los barridos de accesibilidad con Playwright y axe de la ejecución completa
 del 13/11/2026 (200
