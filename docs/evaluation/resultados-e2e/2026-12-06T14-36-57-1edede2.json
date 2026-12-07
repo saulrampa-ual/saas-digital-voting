@@ -1,0 +1,63 @@
+{
+  "prueba": "E2E flujo completo (interfaz)",
+  "fecha": "2026-12-06T14:37:30.573Z",
+  "commit": "1edede2",
+  "versionValida": true,
+  "avisosVersion": [],
+  "proceso": 5,
+  "resultado": "FALLO en E08",
+  "pasos": [
+    {
+      "id": "E01",
+      "what": "Iniciar sesión en la consola (contraseña y código de Mailpit)",
+      "result": "OK",
+      "ms": 6149
+    },
+    {
+      "id": "E02",
+      "what": "Crear proceso, paso 1: título y visibilidad del resultado",
+      "result": "OK",
+      "ms": 1361
+    },
+    {
+      "id": "E03",
+      "what": "Paso 2: calendario (abre en 3 min, cierra 6 min después)",
+      "result": "OK",
+      "ms": 241
+    },
+    {
+      "id": "E04",
+      "what": "Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores",
+      "result": "OK",
+      "ms": 2279
+    },
+    {
+      "id": "E05",
+      "what": "Paso 4: papeleta de opción única con dos opciones y crear el proceso",
+      "result": "OK",
+      "ms": 8893,
+      "detail": {
+        "processId": 5
+      }
+    },
+    {
+      "id": "E06",
+      "what": "Programar el proceso (confirmación) y comprobar que llegan las invitaciones",
+      "result": "OK",
+      "ms": 8637
+    },
+    {
+      "id": "E07",
+      "what": "Compartir la votación: obtener el enlace general (IMP-91)",
+      "result": "OK",
+      "ms": 464
+    },
+    {
+      "id": "E08",
+      "what": "Enlace general: pedir el enlace con un correo del censo",
+      "result": "FALLO",
+      "ms": 1953,
+      "error": "the requested email carries the same link as the invitation"
+    }
+  ]
+}

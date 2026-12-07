@@ -19,6 +19,22 @@
 
 ## Hecho
 
+- 06–07/12 (commits `cde436a`, `4d139b1`, `2bf2c29` en `feat/tutor-feedback-2026-12-04`): **pruebas locales del plan
+  del domingo.**
+  - E2E de la interfaz: 15/15 en la ejecución válida (`cde436a`). Encontró un fallo real: el enlace del QR no comprobaba
+    el recibo (la comprobación iba en el constructor, antes del `input` del proceso); corregido en `receipt-check.page.ts`
+    con prueba unitaria. El resto de fallos fueron del script (localizadores, espera de E15).
+  - RNF-14: evidencia parcial (todo menos HTTPS), ejecución 1 (`4d139b1`).
+  - RNF-16: ejecución 2 no cumple solo por el inventario (`admin_action_outbox.payload`); corregido el inventario,
+    ejecución 3 **se cumple** (`2bf2c29`).
+  - RNF-11: ejecución 2 **no cumple** (20/20 con A + B por el orden de llegada); corrección D-73 (urna barajada al
+    escrutar y rastro de voter-access borrado en `TALLIED`, con pruebas de integración); ejecución 3 **se cumple**
+    (12/20, p = 0,4768). Checklist `voting-secrecy-guard`: cumple, con el punto 6 como límite durante la votación.
+  - `mvnw verify` del autor en verde tras D-73 (07/12, 18:14).
+  - Resultados en `docs/evaluation/acceso-rnf14.md`, `datos-personales-rnf16.md` y `secreto-rnf11.md`; memoria
+    (tabla 13.2, resumen: 9 de 10 Must aceptados, párrafos del E2E y de RNF-11) y presentación, guion y preguntas
+    actualizados. **Memoria y presentación sin recompilar.**
+
 - 04/12 (sin commit): **reunión con el tutor** (acta `docs/tutor/acta-reunion-2026-12-04.md`; respuestas 1–16 en
   `docs/tutor/preguntas-reunion.md`) y cambios que salen de ella. Probado por el autor: `mvnw verify` de election-service
   (61 pruebas) y voter-access (45, con el recuento de migraciones corregido) y `npm run test:ci` (266, con la prueba del
@@ -387,11 +403,10 @@
 
 ## Pendiente
 
-- **Domingo 06/12** (plan `docs/evaluation/plan-pruebas-domingo-2026-12-06.md`): preparación, `mvnw verify`,
-  `npm install jspdf@4.2.1 qrcode@1.5.4` y `npm i -D @types/qrcode@1.5.6`, pruebas del frontend, reinicio de la demo,
-  E2E, RNF-14, RNF-16, RNF-11, modo remoto y PDFs.
-- Con los resultados: tabla 13.2, conclusiones, diapositiva «ACTUALIZAR» de la presentación y correo a Javi
-  (`docs/tutor/correo-tutor-borrador-2026-12.md`), antes del 14/12.
+- Repetir el E2E sobre `2bf2c29` (el escrutinio cambió con D-73; la ejecución válida es de `cde436a`).
+- Plan del lunes: Gmail (verificación en dos pasos y contraseña de aplicación), modo remoto, pruebas M1–M16 desde el
+  móvil, PDFs F1–F3 y enlace para Javi.
+- Recompilar memoria y presentación; correo a Javi (`docs/tutor/correo-tutor-borrador-2026-12.md`) antes del 14/12.
 - H1c: intentar mejorarla después de lo anterior y documentar la traza (indicación del tutor).
 - Vídeo de respaldo de la defensa con el modo remoto.
 - IMP-73: prueba manual y fusión de `fix/attempts-singular-text` (sigue pendiente).
@@ -406,9 +421,10 @@
 
 ## Cómo continuar (siguiente paso exacto)
 
-1. Autor: commit de lo del 04/12 en una rama `feat/tutor-feedback-2026-12-04` (antes de `reset-demo.ps1`).
-2. Autor: seguir el plan del domingo 06/12 en orden y pasar a la IA la salida de cada paso que falle.
-3. IA, con los resultados: actualizar la memoria (tabla 13.2, conclusiones), la presentación y el correo a Javi.
+1. Autor: commit de la documentación de resultados del 07/12 (resultados E2E, RNF-11, RNF-16, memoria, presentación,
+   PROGRESS) y repetir el E2E sobre `2bf2c29`.
+2. Autor: plan del lunes (Gmail y modo remoto) y pasar a la IA la salida de lo que falle.
+3. IA: recompilar con el autor la memoria y la presentación, y cerrar el correo a Javi.
 
 ## Sesiones RNF-4 online, C2 y observaciones de participantes (13/11/2026)
 

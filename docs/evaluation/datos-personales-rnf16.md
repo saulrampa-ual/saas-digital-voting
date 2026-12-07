@@ -59,4 +59,12 @@ Si falla alguna, «no se cumple» con el motivo; se corrige y se repite entera, 
 
 ## 4. Resultados
 
-Pendiente (script `scripts/evaluation/rnf16-borrado.mjs`, escrito el 04/12/2026; primera ejecución el 06/12/2026).
+| Ejecución | Fecha | Commit | Válida | Resultado |
+| --- | --- | --- | --- | --- |
+| 1 | 07/12/2026 | `cde436a` | — | **Abortada** por un error del script (cerraba el navegador antes de la espera del escrutinio); no llegó a evaluar el criterio |
+| 2 | 07/12/2026 | `4d139b1` | Sí | **No se cumple**, solo por el inventario: `admin_action_outbox.payload` (election, voter-access y ballot-box) no estaba en la sección 1. Exportación, borrado (P1 eliminada, P2 anonimizada), 0 restos, proceso sin cambios y 0 resultados en la segunda búsqueda: correctos |
+| 3 | 07/12/2026 | `2bf2c29` | Sí | **Se cumple.** Inventario igual a los esquemas; la exportación de P2 no contiene opción, recibo ni token; 0 apariciones de P1 y P2 en `voters`, `process_sync`, `roll_entries` y `admin_actions`; mismo número de votos y de participantes, misma huella final y del resultado, cadena íntegra; segunda búsqueda 404 para las dos |
+
+Entre la 2 y la 3 solo cambió el inventario (fila de `admin_action_outbox`, sección 1); el commit `2bf2c29` incluye
+además la corrección de RNF-11, que no toca los datos personales. Límite: los datos de las cuentas de gestión y de
+Keycloak quedan fuera de RF-18 (sección 1). Resultados: `resultados-rnf16/ejecucion-2.json` y `ejecucion-3.json`.

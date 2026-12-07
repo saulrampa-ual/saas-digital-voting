@@ -102,10 +102,13 @@ Porque el trabajo se ejecuta y se evalúa en local, sin despliegue. HTTPS depend
 limitación: por eso RNF-14 queda en evidencia parcial aunque el resto de sus controles se cumplan. Para la demo uso un
 túnel HTTPS, pero no lo presento como despliegue.
 
-**¿Cómo probaste que no se puede relacionar a una persona con su voto?** (añadida el 04/12; ACTUALIZAR con el resultado)
+**¿Cómo probaste que no se puede relacionar a una persona con su voto?** (añadida el 04/12; resultado del 07/12)
 Con 20 votantes sintéticos que votaron uno a uno, que es el peor caso, intenté emparejar persona y opción con todo lo que
 guardan las dos bases (orden de los votos, horas de los códigos, caducidad de los tokens) y los logs, y comparé los
-aciertos con 10 000 repartos al azar. [Resultado del 06/12.]
+aciertos con 10 000 repartos al azar. La primera ejecución válida falló: juntando las dos bases acertaba los 20, porque
+la urna guardaba los votos en orden de llegada. Lo corregí sin tocar el criterio (la urna se baraja al escrutar y
+voter-access borra tokens y horas al publicar el resultado) y la repetición acierta 12 de 20, p = 0,48. Queda como límite
+quien copie las dos bases antes del escrutinio, igual que quien observa el tráfico en tiempo real.
 
 **¿Por qué Administrador y Auditor son actores distintos si comparten casos?** (añadida el 04/12)
 Porque sus permisos son distintos: el auditor solo consulta y verifica; exportar resultados, generar el acta o

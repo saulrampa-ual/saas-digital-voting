@@ -1,0 +1,42 @@
+{
+  "prueba": "E2E flujo completo (interfaz)",
+  "fecha": "2026-12-06T14:31:31.933Z",
+  "commit": "1edede2",
+  "versionValida": true,
+  "avisosVersion": [],
+  "proceso": null,
+  "resultado": "FALLO en E05",
+  "pasos": [
+    {
+      "id": "E01",
+      "what": "Iniciar sesión en la consola (contraseña y código de Mailpit)",
+      "result": "OK",
+      "ms": 6184
+    },
+    {
+      "id": "E02",
+      "what": "Crear proceso, paso 1: título y visibilidad del resultado",
+      "result": "OK",
+      "ms": 1220
+    },
+    {
+      "id": "E03",
+      "what": "Paso 2: calendario (abre en 3 min, cierra 6 min después)",
+      "result": "OK",
+      "ms": 150
+    },
+    {
+      "id": "E04",
+      "what": "Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores",
+      "result": "OK",
+      "ms": 1106
+    },
+    {
+      "id": "E05",
+      "what": "Paso 4: papeleta de opción única con dos opciones y crear el proceso",
+      "result": "FALLO",
+      "ms": 46144,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Ver proceso/ })\u001b[22m\n"
+    }
+  ]
+}

@@ -22,4 +22,14 @@ versión evaluados; si alguno falla, **«no se cumple»** con el motivo, se corr
 
 ## 3. Resultados
 
-Pendiente (script `scripts/evaluation/rnf14-acceso.mjs`, escrito el 04/12/2026; primera ejecución el 06/12/2026).
+| Ejecución | Fecha | Commit | Válida | Resultado |
+| --- | --- | --- | --- | --- |
+| — | 07/12/2026 | anterior a `4d139b1` | — | **Abortada** por un error del script (token de administración de Keycloak de 60 s caducado antes de consultar el bloqueo); no escribió resultado. Corregido en `4d139b1` |
+| 1 | 07/12/2026 | `4d139b1` | Sí | **Evidencia parcial**: todos los controles se cumplen salvo HTTPS |
+
+Detalle de la ejecución 1: K1 contraseñas con argon2 (5 iteraciones); K2 política de 12 caracteres, distinta del
+usuario y del correo, historial de 3; K3 protección de fuerza bruta activa con 5 fallos, y en vivo los 5 intentos
+erróneos se rechazan y la contraseña correcta también (cuenta bloqueada, `numFailures = 5`); K4 el código por correo es
+obligatorio en el flujo y no queda el subflujo ni el rol de RNF-4, y en vivo la contraseña correcta lleva al paso del
+código; K5 token de acceso de 300 s (comprobado en un token real), sesión inactiva 30 min y máxima 8 h. HTTPS queda
+como limitación (opción B de `plan-must-parciales.md`). Resultado: `resultados-rnf14/ejecucion-1.json`.

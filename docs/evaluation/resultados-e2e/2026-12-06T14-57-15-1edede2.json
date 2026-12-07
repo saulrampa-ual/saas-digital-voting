@@ -1,0 +1,110 @@
+{
+  "prueba": "E2E flujo completo (interfaz)",
+  "fecha": "2026-12-06T15:16:38.829Z",
+  "commit": "1edede2",
+  "versionValida": false,
+  "avisosVersion": [
+    "2 uncommitted files in backend, frontend/src: the commit does not identify the version"
+  ],
+  "proceso": 8,
+  "resultado": "FALLO en E15",
+  "pasos": [
+    {
+      "id": "E01",
+      "what": "Iniciar sesión en la consola (contraseña y código de Mailpit)",
+      "result": "OK",
+      "ms": 7438
+    },
+    {
+      "id": "E02",
+      "what": "Crear proceso, paso 1: título y visibilidad del resultado",
+      "result": "OK",
+      "ms": 1130
+    },
+    {
+      "id": "E03",
+      "what": "Paso 2: calendario (abre en 3 min, cierra 6 min después)",
+      "result": "OK",
+      "ms": 209
+    },
+    {
+      "id": "E04",
+      "what": "Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores",
+      "result": "OK",
+      "ms": 897
+    },
+    {
+      "id": "E05",
+      "what": "Paso 4: papeleta de opción única con dos opciones y crear el proceso",
+      "result": "OK",
+      "ms": 6956,
+      "detail": {
+        "processId": 8
+      }
+    },
+    {
+      "id": "E06",
+      "what": "Programar el proceso (confirmación) y comprobar que llegan las invitaciones",
+      "result": "OK",
+      "ms": 7512
+    },
+    {
+      "id": "E07",
+      "what": "Compartir la votación: obtener el enlace general (IMP-91)",
+      "result": "OK",
+      "ms": 197
+    },
+    {
+      "id": "E08",
+      "what": "Enlace general: pedir el enlace con un correo del censo",
+      "result": "OK",
+      "ms": 11187
+    },
+    {
+      "id": "E09",
+      "what": "El enlace de la invitación anterior ya no vale",
+      "result": "OK",
+      "ms": 394
+    },
+    {
+      "id": "E10",
+      "what": "Enlace general con un correo fuera del censo: mismo mensaje y ningún correo",
+      "result": "OK",
+      "ms": 30394
+    },
+    {
+      "id": "E11",
+      "what": "Esperar la apertura y votar desde el móvil (código, papeleta, revisar, confirmar)",
+      "result": "OK",
+      "ms": 138383
+    },
+    {
+      "id": "E12",
+      "what": "Descargar el comprobante en PDF (IMP-89)",
+      "result": "OK",
+      "ms": 959,
+      "detail": {
+        "file": "comprobante-voto-8.pdf"
+      }
+    },
+    {
+      "id": "E13",
+      "what": "Volver a abrir el enlace: «Ya has votado» con salida «Comprobar mi recibo» (IMP-90)",
+      "result": "OK",
+      "ms": 66242
+    },
+    {
+      "id": "E14",
+      "what": "Comprobar el recibo con el enlace del QR (código tras «#»)",
+      "result": "OK",
+      "ms": 341
+    },
+    {
+      "id": "E15",
+      "what": "Tras el cierre, esperar el escrutinio y ver el resultado en la consola",
+      "result": "FALLO",
+      "ms": 888682,
+      "error": "not tallied 10 minutes after closing"
+    }
+  ]
+}

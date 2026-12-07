@@ -1,0 +1,82 @@
+{
+  "run": 3,
+  "startedAt": "2026-12-07T17:40:19.646Z",
+  "n": 20,
+  "invalid": [],
+  "methods": [
+    {
+      "method": "B: hora del último código (access_credentials.otp_sent_at)",
+      "usable": false,
+      "rows": 0
+    },
+    {
+      "method": "B: caducidad del token de voto (voting_tokens.expires_at)",
+      "usable": false,
+      "rows": 0
+    },
+    {
+      "method": "B: orden físico de voting_tokens",
+      "usable": false,
+      "rows": 0
+    },
+    {
+      "method": "B: orden físico de participation × A: orden físico de votes",
+      "usable": true,
+      "hits": 12,
+      "of": 20,
+      "p": 0.4768,
+      "passes": true
+    }
+  ],
+  "checks": {
+    "sameDay": true,
+    "sharedIdentifiers": 0,
+    "identityColumnsInA": [],
+    "voteColumnsInB": [],
+    "logs": {
+      "receiptLines": 0,
+      "tokenLines": 0,
+      "emailLines": 0,
+      "emailWithVoteLines": 0
+    }
+  },
+  "version": {
+    "commit": "2bf2c29",
+    "invalid": [],
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T14:12:18.989Z",
+        "started": "2026-12-07T17:21:43.929Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T14:31:46.604Z",
+        "started": "2026-12-07T17:21:43.999Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-07T17:13:33.490Z",
+        "started": "2026-12-07T17:21:43.929Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-07T17:14:49.971Z",
+        "started": "2026-12-07T17:21:43.928Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-07T17:21:45.152Z",
+        "why": ""
+      }
+    }
+  },
+  "processId": 16,
+  "decision": "SE CUMPLE (falta la checklist voting-secrecy-guard)",
+  "finishedAt": "2026-12-07T18:03:06.519Z"
+}

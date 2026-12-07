@@ -313,7 +313,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 11b (Must de extremo a extremo)
-% ACTUALIZAR tras las pruebas del 06/12/2026 (RNF-11, RNF-14, RNF-16 y E2E): no poner resultados sin fichero de resultados.
+% Resultados del 07/12/2026: docs/evaluation/resultados-rnf11, -rnf14 y -rnf16.
 \begin{frame}{Requisitos imprescindibles: pruebas de extremo a extremo}
   \footnotesize
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
@@ -324,7 +324,9 @@
     RNF-12 · unicidad & 5 \(\times\) 20 envíos simultáneos con el mismo token & \textcolor{acierto}{\textbf{ACEPTADO}}: 1 voto\\\addlinespace
     RNF-13 · integridad & 12 alteraciones de la urna real; registro de acciones no editable & \textcolor{acierto}{\textbf{ACEPTADO}} tras 2 correcciones\\\addlinespace
     RNF-15 · aislamiento & Otra organización intenta usar 43 endpoints & \textcolor{acierto}{\textbf{ACEPTADO}}: 38 de 38 rechazados\\\addlinespace
-    RNF-11, 14, 16 & Secreto, acceso seguro y datos personales & En curso\\
+    RNF-11 · secreto & 20 votantes; emparejar votante y voto con las dos bases & \textcolor{acierto}{\textbf{ACEPTADO}} tras 1 corrección: 12 de 20, \(p = 0{,}48\)\\\addlinespace
+    RNF-16 · datos personales & Inventario, exportación y borrado de dos personas & \textcolor{acierto}{\textbf{ACEPTADO}}\\\addlinespace
+    RNF-14 · acceso & argon2, bloqueo tras 5 fallos en vivo, código obligatorio & \textbf{PARCIAL}: falta HTTPS (solo local)\\
     \bottomrule
   \end{tabular}
   \vspace{6pt}
@@ -334,23 +336,30 @@
 % ---------------------------------------------------------------- 11c (fallos encontrados)
 \begin{frame}{Lo que encontraron las pruebas}
   \begin{columns}[T]
-    \column{0.48\textwidth}
+    \column{0.32\textwidth}
     \textbf{Fallo 1: textos de la papeleta}
     \begin{itemize}\footnotesize
       \item Cambiar «Lista Azul» por «Lista Verde» en la base no se detectaba
       \item Corrección: los textos entran en la huella
       \item Antes 10 de 12 alteraciones detectadas; después 12 de 12
     \end{itemize}
-    \column{0.48\textwidth}
+    \column{0.32\textwidth}
     \textbf{Fallo 2: registro de acciones}
     \begin{itemize}\footnotesize
       \item El usuario de la aplicación era dueño de la tabla y podía quitar la protección
       \item Corrección: otro usuario que solo añade y lee
       \item Repetida la prueba, ya no puede
     \end{itemize}
+    \column{0.32\textwidth}
+    \textbf{Fallo 3: secreto del voto}
+    \begin{itemize}\footnotesize
+      \item Con las dos bases se emparejaban 20 de 20 votos por el orden de llegada
+      \item Corrección: la urna se baraja al escrutar y se borran tokens y horas
+      \item Después, 12 de 20: como el azar
+    \end{itemize}
   \end{columns}
   \vspace{8pt}
-  \ualbloque{\footnotesize Límites declarados antes de medir: cambio de un voto antes del escrutinio, reescritura completa de la cadena y superusuario de PostgreSQL.}
+  \ualbloque{\footnotesize Límites declarados: cambio de un voto antes del escrutinio, reescritura completa de la cadena, superusuario de PostgreSQL y copia de las dos bases antes del escrutinio.}
 \end{frame}
 
 % ---------------------------------------------------------------- 11d (demo)

@@ -5,7 +5,7 @@ exposición (hueco de 1 hora con preguntas y deliberación; menos de 20 minutos 
 problema y motivación, objetivos, planificación y desvíos, repaso de requisitos, implementación con algún ejemplo,
 **validación y pruebas** (lo más importante), **demo en vivo**, conclusiones y trabajo futuro, y palabra al tribunal.
 El guion suma unos **27 minutos**, demo incluida. La defensa es **presencial**.
-Las cifras coinciden con la memoria a 04/12/2026; las marcadas «ACTUALIZAR» cambian tras las pruebas del 06/12.
+Las cifras coinciden con la memoria a 07/12/2026.
 
 Consejo general: no leas la diapositiva. Di la idea en una frase, señala la figura y pasa a la siguiente.
 Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirven para responder preguntas
@@ -126,19 +126,21 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 > no cambió el ritmo, de unos 50 votos por segundo, así que el límite está en la cadena de servicios.
 > Con cinco participantes, la evidencia es descriptiva, no estadística.
 
-## 11b. Requisitos imprescindibles: pruebas de extremo a extremo (2 min) — ACTUALIZAR el 06/12
+## 11b. Requisitos imprescindibles: pruebas de extremo a extremo (2 min)
 
 > Para los requisitos imprescindibles de seguridad no me quedé en las pruebas unitarias: los probé con todo el sistema
 > funcionando, escribiendo el criterio antes de medir y comprobando qué versión respondía. Prevención de errores,
-> unicidad, integridad y aislamiento entre organizaciones se aceptan. [ACTUALIZAR: secreto del voto, acceso seguro y
-> datos personales, con sus resultados.]
+> unicidad, integridad, aislamiento entre organizaciones, secreto del voto y datos personales se aceptan. El acceso
+> seguro se cumple en todo lo que se puede comprobar en local; falta HTTPS, que depende del despliegue.
 
 ## 11c. Lo que encontraron las pruebas (1 min 30 s)
 
-> Lo más útil de estas pruebas es que encontraron dos fallos. Si cambiaba en la base los nombres de las opciones, la
-> verificación no lo detectaba; ahora los textos entran en la huella y se detectan las doce alteraciones. Y el usuario
-> de base de datos de la aplicación podía desproteger el registro de acciones; ahora usa otro que solo añade y lee.
-> También dejé escritos, antes de medir, los tres casos que no se detectan.
+> Lo más útil de estas pruebas es que encontraron tres fallos. Si cambiaba en la base los nombres de las opciones, la
+> verificación no lo detectaba; ahora los textos entran en la huella y se detectan las doce alteraciones. El usuario
+> de base de datos de la aplicación podía desproteger el registro de acciones; ahora usa otro que solo añade y lee. Y el
+> más importante: juntando las dos bases se emparejaban los 20 votos con su votante, porque la urna guardaba el orden de
+> llegada; ahora se baraja al escrutar y voter-access borra tokens y horas, y el emparejamiento queda en 12 de 20, como
+> el azar. También dejé escritos los casos que no se cubren, como copiar las dos bases antes del escrutinio.
 
 ## 11d. Demostración en vivo (6 min)
 
