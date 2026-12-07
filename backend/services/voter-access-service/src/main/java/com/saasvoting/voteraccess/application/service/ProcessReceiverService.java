@@ -6,6 +6,7 @@ import com.saasvoting.voteraccess.application.port.out.ReminderRepository;
 import com.saasvoting.voteraccess.application.port.out.RollRepository;
 import com.saasvoting.voteraccess.application.port.out.SnapshotRepository;
 import com.saasvoting.voteraccess.application.port.out.UnitOfWork;
+import com.saasvoting.voteraccess.application.port.out.VotingTokenRepository;
 import com.saasvoting.voteraccess.domain.model.AccessCredential;
 import com.saasvoting.voteraccess.domain.model.Notification;
 import com.saasvoting.voteraccess.domain.model.NotificationType;
@@ -37,15 +38,18 @@ public final class ProcessReceiverService implements ReceiveProcessUseCase {
     private final RollRepository roll;
     private final NotificationRepository notifications;
     private final ReminderRepository reminders;
+    private final VotingTokenRepository tokens;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ProcessReceiverService(SnapshotRepository snapshots, RollRepository roll,
-            NotificationRepository notifications, ReminderRepository reminders, UnitOfWork unitOfWork, Clock clock) {
+            NotificationRepository notifications, ReminderRepository reminders, VotingTokenRepository tokens,
+            UnitOfWork unitOfWork, Clock clock) {
         this.snapshots = Objects.requireNonNull(snapshots, "snapshots must not be null");
         this.roll = Objects.requireNonNull(roll, "roll must not be null");
         this.notifications = Objects.requireNonNull(notifications, "notifications must not be null");
         this.reminders = Objects.requireNonNull(reminders, "reminders must not be null");
+        this.tokens = Objects.requireNonNull(tokens, "tokens must not be null");
         this.unitOfWork = Objects.requireNonNull(unitOfWork, "unitOfWork must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
     }
@@ -79,6 +83,8 @@ public final class ProcessReceiverService implements ReceiveProcessUseCase {
                 // D-72: the result is published once, whatever status came before (a late CLOSED is ignored)
                 if (current.status().compareTo(ProcessStatus.TALLIED) < 0 && updated.status() == ProcessStatus.TALLIED) {
                     resultsPublished(processId);
+                    // RNF-11: nothing is voted any more (and no vote can be reverted): the order of voting goes away
+                    tokens.forgetVotingTrail(processId);
                 }
             }
             return null;

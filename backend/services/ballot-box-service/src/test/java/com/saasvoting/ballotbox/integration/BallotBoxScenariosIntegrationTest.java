@@ -2,8 +2,10 @@ package com.saasvoting.ballotbox.integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.saasvoting.ballotbox.BallotBoxServiceApplication;
 import com.saasvoting.ballotbox.application.port.in.ReceiveBallotUseCase;
+import com.saasvoting.ballotbox.application.port.in.RunTallyUseCase;
 import com.saasvoting.ballotbox.application.port.in.VotingUseCase;
 import com.saasvoting.ballotbox.application.port.out.VoterAccessClient;
 import com.saasvoting.ballotbox.domain.model.BallotOption;
@@ -99,6 +102,9 @@ class BallotBoxScenariosIntegrationTest {
     private VotingUseCase voting;
 
     @Autowired
+    private RunTallyUseCase tally;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Test
@@ -185,6 +191,32 @@ class BallotBoxScenariosIntegrationTest {
         for (String receipt : distinct) {
             assertTrue(voting.receiptPresent(processId, receipt));
         }
+    }
+
+    @Test
+    void theTallyRewritesTheUrnSoItsOrderNoLongerFollowsTheArrivals() {
+        // RNF-11 (07/12/2026): with votes cast one by one, the physical order of `votes` matched the order kept by
+        // voter-access. After the tally the same votes are there in another order (1 in 20! of failing by chance).
+        long processId = 8105;
+        receiver.receiveBallot(ballot(processId, "orgB"));
+        receiver.receiveStatus(processId, ProcessStatus.OPEN);
+        int votes = 20;
+        for (int i = 0; i < votes; i++) {
+            voting.castVote(processId, "synthetic-voting-token-" + UUID.randomUUID(),
+                    Selection.option(processId * 10 + 1 + i % 2));
+        }
+        String physicalOrder = "select cast(id as varchar) || ':' || option_id from votes where process_id = ? order by ctid";
+        List<String> arrival = jdbc.queryForList(physicalOrder, String.class, processId);
+        receiver.receiveStatus(processId, ProcessStatus.CLOSED);
+        when(voterAccess.votedCount(processId)).thenReturn(votes);
+
+        tally.tallyClosed();
+
+        assertEquals(1, count("select count(*) from results where process_id = ?", processId));
+        List<String> stored = jdbc.queryForList(physicalOrder, String.class, processId);
+        assertEquals(new HashSet<>(arrival), new HashSet<>(stored));
+        assertEquals(votes, stored.size());
+        assertNotEquals(arrival, stored);
     }
 
     private long count(String sql, Object argument) {

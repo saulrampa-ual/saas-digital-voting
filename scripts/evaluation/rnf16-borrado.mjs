@@ -29,9 +29,12 @@ const result = { run: RUN, startedAt: new Date().toISOString(), invalid: [], ste
 // Personal columns allowed by the inventory (datos-personales-rnf16.md, section 1)
 const INVENTORY = {
   identity_db: ['management_users.full_name', 'management_users.email', 'admin_actions.actor_name', 'api_keys.created_by_name'],
-  election_db: ['voters.full_name', 'voters.email', 'voters.phone', 'voters.institutional_id', 'process_sync.payload'],
-  voter_access_db: ['roll_entries.display_name', 'roll_entries.email'],
-  ballot_box_db: [],
+  // admin_action_outbox.payload (actor_name of a management user until identity-service accepts it): added to the
+  // inventory on 07/12/2026, after run 2 found it outside (datos-personales-rnf16.md, section 1)
+  election_db: ['voters.full_name', 'voters.email', 'voters.phone', 'voters.institutional_id', 'process_sync.payload',
+    'admin_action_outbox.payload'],
+  voter_access_db: ['roll_entries.display_name', 'roll_entries.email', 'admin_action_outbox.payload'],
+  ballot_box_db: ['admin_action_outbox.payload'],
 };
 const PERSONAL = /\.(email|full_name|display_name|phone|institutional_id|actor_name|created_by_name|payload|ip|ip_address|user_agent|address|birth_date)$/i;
 const DB_SERVICE = { identity_db: 'pg-main', election_db: 'pg-main', voter_access_db: 'pg-main', ballot_box_db: 'pg-ballot' };

@@ -1,0 +1,95 @@
+{
+  "run": 1,
+  "startedAt": "2026-12-07T10:52:58.988Z",
+  "invalid": [],
+  "checks": {
+    "K2": {
+      "policy": "length(12) and notUsername(undefined) and notEmail(undefined) and passwordHistory(3)",
+      "ok": true
+    },
+    "K3config": {
+      "bruteForceProtected": true,
+      "failureFactor": 5,
+      "ok": true
+    },
+    "K5": {
+      "accessTokenLifespan": 300,
+      "ssoSessionIdleTimeout": 1800,
+      "ssoSessionMaxLifespan": 28800,
+      "ok": true,
+      "realTokenSeconds": 300
+    },
+    "K4config": {
+      "browserFlow": "verivoto browser",
+      "otpExecutions": [
+        {
+          "requirement": "REQUIRED",
+          "level": 1
+        }
+      ],
+      "rnf4Subflows": [],
+      "rnf4RoleExists": false,
+      "ok": true
+    },
+    "K1": {
+      "algorithm": "argon2",
+      "hashIterations": 5,
+      "ok": true
+    },
+    "K4live": {
+      "rightPassword": "code",
+      "ok": true
+    },
+    "K3live": {
+      "wrongAttempts": [
+        "refused",
+        "refused",
+        "refused",
+        "refused",
+        "refused"
+      ],
+      "rightAfterFive": "refused",
+      "lockedByKeycloak": true,
+      "numFailures": 5,
+      "ok": true
+    }
+  },
+  "version": {
+    "commit": "4d139b1",
+    "invalid": [],
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T14:12:18.989Z",
+        "started": "2026-12-06T14:16:39.201Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T14:31:46.604Z",
+        "started": "2026-12-06T14:16:39.091Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T17:51:47.896Z",
+        "started": "2026-12-06T14:16:39.063Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T17:53:32.759Z",
+        "started": "2026-12-06T14:16:39.146Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-06T14:16:40.054Z",
+        "why": ""
+      }
+    }
+  },
+  "decision": "EVIDENCIA PARCIAL (todos los controles salvo HTTPS se cumplen)",
+  "finishedAt": "2026-12-07T10:53:56.793Z"
+}

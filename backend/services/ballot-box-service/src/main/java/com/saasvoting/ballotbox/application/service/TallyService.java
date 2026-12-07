@@ -103,6 +103,8 @@ public final class TallyService implements RunTallyUseCase {
             return false;
         }
 
+        // RNF-11: before anything reads the urn after closing, its rows stop following the order of arrival
+        urn.rewriteVotesInRandomOrder(processId);
         List<CountedVote> votes = results.countedVotes(processId);
         String committed = AuditEvent.sha256("closed|" + processId + "|" + votes.size());
         if (!results.closedPayloadHash(processId).map(committed::equals).orElse(false)) {

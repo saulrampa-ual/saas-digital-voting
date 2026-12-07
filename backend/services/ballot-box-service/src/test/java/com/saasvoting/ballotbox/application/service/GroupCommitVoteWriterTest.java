@@ -174,6 +174,12 @@ class GroupCommitVoteWriterTest {
 
     /** In-memory urn: the writer is the only one calling it, one group at a time. */
     private static final class FakeUrn implements BallotRepository, BallotBoxStore {
+
+        @Override
+        public void rewriteVotesInRandomOrder(long processId) {
+            // not used by the vote writer
+        }
+
         private volatile BallotSnapshot ballot = ballot(NOW.plusSeconds(600));
         private volatile ChainHead head = ChainHead.empty(PROCESS_ID);
         private final List<UUID> votes = new CopyOnWriteArrayList<>();

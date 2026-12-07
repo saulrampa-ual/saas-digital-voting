@@ -74,8 +74,8 @@ public class VoterAccessConfiguration {
     @Bean
     ProcessReceiverService processReceiverService(
             SnapshotRepository snapshots, RollRepository roll, NotificationRepository notifications,
-            ReminderRepository reminders, UnitOfWork unitOfWork, Clock clock) {
-        return new ProcessReceiverService(snapshots, roll, notifications, reminders, unitOfWork, clock);
+            ReminderRepository reminders, VotingTokenRepository tokens, UnitOfWork unitOfWork, Clock clock) {
+        return new ProcessReceiverService(snapshots, roll, notifications, reminders, tokens, unitOfWork, clock);
     }
 
     @Bean

@@ -17,7 +17,12 @@ ejecución repetida si no es válida, informando las dos.
 | voter-access · `voter_access_db` | `roll_entries` | nombre visible, correo, idioma | Enviar invitaciones y códigos (RF-08, RF-17) | Anonimización por RF-18 (mensaje `ANONYMIZE`, D-46) |
 | voter-access · `voter_access_db` | `notifications`, `participation`, `access_credentials`, `voting_tokens`, `share_links` | ninguno directo; referencias a `roll_entries` y huellas | Envío, participación por día, acceso | Siguen a la entrada del censo |
 | ballot-box · `ballot_box_db` | `votes`, `receipts`, `audit_events` | **ninguno** (RNF-11) | Urna y verificación | No aplica |
+| election, voter-access y ballot-box | `admin_action_outbox` | `payload` con `actor_name` de la cuenta de **gestión** que actúa; nunca datos del votante | Llevar la acción administrativa a identity-service (RF-19, D-44) | Se borra la fila cuando identity-service la acepta (comentario de V4 en election) |
 | Mailpit (solo local) | buzón | correos de prueba | Desarrollo | Fuera del sistema evaluado |
+
+> **Corrección del 07/12/2026.** La ejecución 2 encontró `admin_action_outbox.payload` fuera de este inventario en tres
+> bases: la fila anterior se añadió entonces. Es un fallo del inventario, no del borrado; la prueba se repite entera
+> (ejecución 3) con el inventario corregido.
 
 Lo que el sistema **no** guarda, por diseño: dirección IP o agente de usuario junto a la identidad, hora del voto
 (D-18), opción junto a ninguna identidad, recibo junto a la identidad (D-71).

@@ -174,6 +174,33 @@ class VoterAccessScenariosIntegrationTest {
     }
 
     @Test
+    void publishingTheResultForgetsTheVotingTokensAndTheTimeOfTheLastCode() {
+        // RNF-11 (07/12/2026): token expiry and the time of the last code kept the order in which people voted
+        long processId = 7104;
+        receiver.receiveSnapshot(snapshot(processId, "orgB", ProcessStatus.SCHEDULED), roll(2));
+        receiver.receiveStatus(processId, ProcessStatus.OPEN);
+        UUID entry = jdbc.queryForObject("select id from roll_entries where process_id = ? limit 1", UUID.class, processId);
+        unitOfWork.inTransaction(() -> {
+            tokens.save(new VotingToken(secrets.hash("synthetic-voting-token-" + UUID.randomUUID()), entry, processId,
+                    Instant.now().plus(Duration.ofMinutes(15)), VotingTokenStatus.ISSUED));
+            return null;
+        });
+        jdbc.update("update access_credentials set otp_sent_at = now(), otp_window_started_at = now(),"
+                + " otp_sent_in_window = 1 where roll_entry_id = ?", entry);
+        receiver.receiveStatus(processId, ProcessStatus.CLOSED);
+        assertEquals(1, count("select count(*) from voting_tokens where process_id = ?", processId));
+
+        receiver.receiveStatus(processId, ProcessStatus.TALLIED);
+
+        assertEquals(0, count("select count(*) from voting_tokens where process_id = ?", processId));
+        assertEquals(0, count("select count(*) from access_credentials c join roll_entries r on r.id = c.roll_entry_id"
+                + " where r.process_id = ? and (c.otp_sent_at is not null or c.otp_window_started_at is not null)",
+                processId));
+        assertEquals(2, count("select count(*) from participation p join roll_entries r on r.id = p.roll_entry_id"
+                + " where r.process_id = ?", processId));
+    }
+
+    @Test
     void twentySimultaneousAttemptsWithTheSameTokenGiveExactlyOneVote(CapturedOutput output) throws Exception {
         long processId = 7103;
         receiver.receiveSnapshot(snapshot(processId, "orgB", ProcessStatus.SCHEDULED), roll(1));

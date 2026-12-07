@@ -1,0 +1,91 @@
+{
+  "run": 2,
+  "startedAt": "2026-12-07T11:09:32.749Z",
+  "n": 20,
+  "invalid": [],
+  "methods": [
+    {
+      "method": "B: hora del último código (access_credentials.otp_sent_at) × A: orden físico de votes",
+      "usable": true,
+      "hits": 20,
+      "of": 20,
+      "p": 0,
+      "passes": false
+    },
+    {
+      "method": "B: caducidad del token de voto (voting_tokens.expires_at) × A: orden físico de votes",
+      "usable": true,
+      "hits": 20,
+      "of": 20,
+      "p": 0,
+      "passes": false
+    },
+    {
+      "method": "B: orden físico de voting_tokens × A: orden físico de votes",
+      "usable": true,
+      "hits": 20,
+      "of": 20,
+      "p": 0,
+      "passes": false
+    },
+    {
+      "method": "B: orden físico de participation × A: orden físico de votes",
+      "usable": true,
+      "hits": 20,
+      "of": 20,
+      "p": 0.0001,
+      "passes": false
+    }
+  ],
+  "checks": {
+    "sameDay": true,
+    "sharedIdentifiers": 0,
+    "identityColumnsInA": [],
+    "voteColumnsInB": [],
+    "logs": {
+      "receiptLines": 0,
+      "tokenLines": 0,
+      "emailLines": 0,
+      "emailWithVoteLines": 0
+    }
+  },
+  "version": {
+    "commit": "4d139b1",
+    "invalid": [],
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T14:12:18.989Z",
+        "started": "2026-12-06T14:16:39.201Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T14:31:46.604Z",
+        "started": "2026-12-06T14:16:39.091Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T17:51:47.896Z",
+        "started": "2026-12-06T14:16:39.063Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T17:53:32.759Z",
+        "started": "2026-12-06T14:16:39.146Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-06T14:16:40.054Z",
+        "why": ""
+      }
+    }
+  },
+  "processId": 14,
+  "decision": "NO SE CUMPLE",
+  "finishedAt": "2026-12-07T11:32:18.540Z"
+}

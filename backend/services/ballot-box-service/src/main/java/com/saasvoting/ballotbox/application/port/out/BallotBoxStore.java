@@ -24,6 +24,13 @@ public interface BallotBoxStore {
 
     long countVotes(long processId);
 
+    /**
+     * RNF-11 (07/12/2026): writes the votes of a closed process again in a random order, so their physical order no
+     * longer follows the order of arrival, which voter-access could match to who voted. Same ids, options and status;
+     * only the order changes. Called inside the tally transaction, with the ballot locked.
+     */
+    void rewriteVotesInRandomOrder(long processId);
+
     /** Only the day, so the incident cannot be matched to a vote by time. */
     void recordIncident(long processId, IncidentKind kind, LocalDate day);
 }

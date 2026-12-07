@@ -1,0 +1,157 @@
+{
+  "run": 2,
+  "startedAt": "2026-12-07T10:58:30.595Z",
+  "invalid": [],
+  "steps": {
+    "inventory": {
+      "identity_db": {
+        "found": [
+          "management_users.full_name",
+          "api_keys.created_by_name",
+          "management_users.email",
+          "admin_actions.actor_name"
+        ],
+        "notInInventory": []
+      },
+      "election_db": {
+        "found": [
+          "voters.phone",
+          "voters.institutional_id",
+          "process_sync.payload",
+          "voters.full_name",
+          "admin_action_outbox.payload",
+          "voters.email"
+        ],
+        "notInInventory": [
+          "admin_action_outbox.payload"
+        ]
+      },
+      "voter_access_db": {
+        "found": [
+          "roll_entries.display_name",
+          "admin_action_outbox.payload",
+          "roll_entries.email"
+        ],
+        "notInInventory": [
+          "admin_action_outbox.payload"
+        ]
+      },
+      "ballot_box_db": {
+        "found": [
+          "admin_action_outbox.payload"
+        ],
+        "notInInventory": [
+          "admin_action_outbox.payload"
+        ]
+      }
+    },
+    "search": {
+      "p1": {
+        "status": 200,
+        "erasure": [
+          "DELETE"
+        ]
+      },
+      "p2": {
+        "status": 200,
+        "erasure": [
+          "ANONYMIZE"
+        ]
+      }
+    },
+    "export": {
+      "status": 200,
+      "containsReceipt": false,
+      "containsToken": false,
+      "containsOption": false,
+      "containsPerson": true
+    },
+    "erasure": {
+      "p1": {
+        "status": 200,
+        "deleted": 1,
+        "anonymized": 0
+      },
+      "p2": {
+        "status": 200,
+        "deleted": 0,
+        "anonymized": 1
+      }
+    },
+    "leftovers": {
+      "election_db.voters": 0,
+      "election_db.process_sync": 0,
+      "voter_access_db.roll_entries": 0,
+      "identity_db.admin_actions": 0
+    },
+    "process": {
+      "before": {
+        "totalVotes": 1,
+        "eligibleVoters": 2,
+        "participation": 50,
+        "finalHash": "5139c7a7e42125f46741a324ee76416862dea0adb9cd0924490f073df25bbff0",
+        "resultHash": "4178a2bc8e44a20dd047f4ab8b01bcb65b78b82b246cb02dea90c7f6d4f3d4ad",
+        "intact": true
+      },
+      "after": {
+        "totalVotes": 1,
+        "eligibleVoters": 2,
+        "participation": 50,
+        "finalHash": "5139c7a7e42125f46741a324ee76416862dea0adb9cd0924490f073df25bbff0",
+        "resultHash": "4178a2bc8e44a20dd047f4ab8b01bcb65b78b82b246cb02dea90c7f6d4f3d4ad",
+        "intact": true
+      },
+      "unchanged": true
+    },
+    "searchAgain": {
+      "p1": 404,
+      "p2": 404
+    }
+  },
+  "version": {
+    "commit": "4d139b1",
+    "invalid": [],
+    "services": {
+      "identity-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-02T14:12:18.989Z",
+        "started": "2026-12-06T14:16:39.201Z",
+        "why": ""
+      },
+      "election-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T14:31:46.604Z",
+        "started": "2026-12-06T14:16:39.091Z",
+        "why": ""
+      },
+      "voter-access-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T17:51:47.896Z",
+        "started": "2026-12-06T14:16:39.063Z",
+        "why": ""
+      },
+      "ballot-box-service": {
+        "ok": true,
+        "jarBuilt": "2026-12-04T17:53:32.759Z",
+        "started": "2026-12-06T14:16:39.146Z",
+        "why": ""
+      },
+      "api-gateway": {
+        "ok": true,
+        "jarBuilt": "2026-11-27T18:55:44.750Z",
+        "started": "2026-12-06T14:16:40.054Z",
+        "why": ""
+      }
+    }
+  },
+  "processId": 13,
+  "criteria": {
+    "inventoryOk": false,
+    "exportOk": true,
+    "leftoversOk": true,
+    "processUnchanged": true,
+    "notFound": true
+  },
+  "decision": "NO SE CUMPLE",
+  "finishedAt": "2026-12-07T11:05:36.360Z"
+}

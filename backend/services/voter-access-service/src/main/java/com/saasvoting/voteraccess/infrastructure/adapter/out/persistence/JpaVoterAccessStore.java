@@ -244,6 +244,20 @@ public class JpaVoterAccessStore implements SnapshotRepository, RollRepository, 
     }
 
     @Override
+    public void forgetVotingTrail(long processId) {
+        em.flush();
+        em.createNativeQuery("delete from voting_tokens where process_id = :processId")
+                .setParameter("processId", processId)
+                .executeUpdate();
+        em.createNativeQuery("""
+                        update access_credentials set otp_sent_at = null, otp_window_started_at = null,
+                            otp_sent_in_window = 0
+                        where roll_entry_id in (select id from roll_entries where process_id = :processId)""")
+                .setParameter("processId", processId)
+                .executeUpdate();
+    }
+
+    @Override
     public void revokeIssued(UUID rollEntryId) {
         em.createQuery("""
                         update VotingTokenJpaEntity t set t.status = :revoked
