@@ -21,7 +21,7 @@
 
 - 06–07/12 (commits `cde436a`, `4d139b1`, `2bf2c29` en `feat/tutor-feedback-2026-12-04`): **pruebas locales del plan
   del domingo.**
-  - E2E de la interfaz: 15/15 en la ejecución válida (`cde436a`). Encontró un fallo real: el enlace del QR no comprobaba
+  - E2E de la interfaz: 15/15 en las ejecuciones válidas (`cde436a` y `2bf2c29`). Encontró un fallo real: el enlace del QR no comprobaba
     el recibo (la comprobación iba en el constructor, antes del `input` del proceso); corregido en `receipt-check.page.ts`
     con prueba unitaria. El resto de fallos fueron del script (localizadores, espera de E15).
   - RNF-14: evidencia parcial (todo menos HTTPS), ejecución 1 (`4d139b1`).
@@ -403,7 +403,6 @@
 
 ## Pendiente
 
-- Repetir el E2E sobre `2bf2c29` (el escrutinio cambió con D-73; la ejecución válida es de `cde436a`).
 - Plan del lunes: Gmail (verificación en dos pasos y contraseña de aplicación), modo remoto, pruebas M1–M16 desde el
   móvil, PDFs F1–F3 y enlace para Javi.
 - Recompilar memoria y presentación; correo a Javi (`docs/tutor/correo-tutor-borrador-2026-12.md`) antes del 14/12.
@@ -422,7 +421,7 @@
 ## Cómo continuar (siguiente paso exacto)
 
 1. Autor: commit de la documentación de resultados del 07/12 (resultados E2E, RNF-11, RNF-16, memoria, presentación,
-   PROGRESS) y repetir el E2E sobre `2bf2c29`.
+   PROGRESS): hecho en `7f6050f`; falta el del E2E repetido sobre `2bf2c29` (15/15).
 2. Autor: plan del lunes (Gmail y modo remoto) y pasar a la IA la salida de lo que falle.
 3. IA: recompilar con el autor la memoria y la presentación, y cerrar el correo a Javi.
 

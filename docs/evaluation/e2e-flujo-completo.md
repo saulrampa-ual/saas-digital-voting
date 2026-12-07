@@ -46,5 +46,12 @@ qué opción elige nadie.
 
 ## Resultados
 
-Pendiente de la primera ejecución (plan del domingo 06/12/2026). No se escribe ningún resultado en la memoria que no
-salga de un fichero de `resultados-e2e/`.
+| Ejecución | Fecha | Commit | Válida | Resultado |
+| --- | --- | --- | --- | --- |
+| 1–6 | 06/12/2026 | `1edede2` | No cuentan | Fallos del script (servicios sin arrancar, localizadores, correo anterior tomado por el nuevo, límite de reenvío del código, espera de E15 sin cargar la página) y uno **real de la aplicación** en E14: el enlace del QR no comprobaba el recibo, porque la comprobación se lanzaba en el constructor, antes de recibir el `input` del proceso. Corregido en `receipt-check.page.ts` (a `ngOnInit`) con prueba unitaria |
+| 7 | 06/12/2026 | `1edede2` + cambios sin commit | No | 15/15, pero la versión no se puede identificar |
+| 8 | 06/12/2026 | `cde436a` | Sí | **15/15** |
+| 9 | 07/12/2026 | `2bf2c29` | Sí | **15/15** sobre la versión con D-73 (urna barajada al escrutar); es la que se cita en la memoria |
+
+Resultados: `resultados-e2e/2026-12-06T15-37-38-cde436a.json` y `2026-12-07T18-13-57-2bf2c29.json`; capturas en
+`.local/e2e/` (no van al repositorio).
