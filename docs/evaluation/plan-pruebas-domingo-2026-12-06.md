@@ -29,6 +29,12 @@ Estado revisado el 08/12 a las 10:55 (el bloque del lunes pasa al martes 08/12):
 F1–F2 se hacen en modo remoto, al votar desde el móvil en M10: el QR apunta al dominio desde el que se vota, y uno
 generado en `localhost` no abre en el móvil.
 
+Repetición tras D-74 a D-76 (08/12, commit `e4c237d`): `mvnw verify` BUILD SUCCESS; `npm run test:ci` 281/281 (antes, 1
+fallo por tiempo en `public-results.page.spec.ts`, corregido dando 5 s a la comprobación); `npm run build` sin errores; E2E
+16/16 con el paso nuevo E12b (`resultados-e2e/2026-12-08T14-38-02-e4c237d.json`; la ejecución anterior sobre `43cc01a`
+falló en E11 porque el script abrió el enlace 3 s antes de que la apertura llegara a voter-access, corregido); RNF-14
+ejecución 2: «EVIDENCIA PARCIAL», igual que la 1.
+
 ## 0. Preparación (antes de empezar, ~30 min)
 
 | N.º | Paso | Hecho |

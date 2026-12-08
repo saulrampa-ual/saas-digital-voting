@@ -19,8 +19,8 @@
 
 ## Hecho
 
-- 08/12 (sin commit; **sin compilar ni pasar las pruebas en el equipo del autor**): **prueba en modo remoto y mejoras
-  aprobadas tras ella.**
+- 08/12 (commit `e4c237d`; `mvnw verify` correcto, frontend 281/281, E2E 16/16, RNF-14 ejecución 2 «evidencia parcial»):
+  **prueba en modo remoto y mejoras aprobadas tras ella.**
   - Modo remoto: M1–M13 y F1–F2 en OK desde el móvil (anotado en `docs/evaluation/plan-pruebas-domingo-2026-12-06.md`;
     commit `43cc01a`). Antes, dos fallos de ngrok por el authtoken (`ERR_NGROK_105`), resueltos por el autor.
   - IMP-93 (D-74): código directo desde el enlace general con la votación abierta. Contrato (`/share/{id}/codes` y
@@ -423,9 +423,8 @@
 
 ## Pendiente
 
-- Autor: compilar y probar lo del 08/12 (`mvnw verify`, `npm run test:ci`, `npm run build`), repetir la E2E (con E12b)
-  y RNF-14 (`RNF14_RUN=2`), y probar en el móvil el enlace general con código, «Enviar a mi correo o compartir» y el
-  censo en filas.
+- Autor: probar en el móvil (modo remoto) el enlace general con código, «Enviar a mi correo o compartir» y el censo en
+  filas. Compilación, pruebas (281/281), E2E 16/16 y RNF-14 ejecución 2 ya hechas sobre `e4c237d` (08/12).
 - Autor: M14–M15 y F3 tras el cierre de «Prueba remoto 08/12» (09/12, 12:03); después `remote-demo.ps1 -Off` y
   `reset-demo.ps1` para quitar los censos de prueba (IMP-96 (2)).
 - Enlace para Javi, con el flujo corto ya probado.
