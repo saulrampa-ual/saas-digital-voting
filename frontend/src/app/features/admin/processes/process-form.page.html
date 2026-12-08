@@ -167,7 +167,8 @@
                 <ion-text color="danger"><p role="alert">{{ message }}</p></ion-text>
               }
               <!-- IMP-87: or write the people here, without leaving the wizard -->
-              <app-census-list [processTitle]="model().title[model().defaultLanguage]" (created)="onListCreated($event)" />
+              <app-census-list [processTitle]="model().title[model().defaultLanguage]" [storageKey]="listKey()"
+                               (created)="onListCreated($event)" />
               <p class="label" id="auth-label">{{ 'admin.processForm.authentication' | translate }}</p>
               <ion-radio-group aria-labelledby="auth-label" [value]="model().voterAuthentication"
                                (ionChange)="update({ voterAuthentication: $event.detail.value })">

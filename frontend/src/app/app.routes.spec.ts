@@ -16,8 +16,9 @@ describe('app routes', () => {
       expect(component, route.path).toBeTruthy();
     }
     // Imports every lazy page: about 0,5 s on Linux, but more than the default 5 s on the author's Windows machine with
-    // coverage, where the timeout also left the other suites loading after teardown (23/11/2026).
-  }, 30_000);
+    // coverage, where the timeout also left the other suites loading after teardown (23/11/2026). 24 s on 08/12 and more
+    // than 30 s with the dev server, the services and ngrok running on the same machine: 90 s.
+  }, 90_000);
 
   it('keeps the institutional account return before the personal link', () => {
     const paths = flatten(routes).map((route) => route.path);

@@ -1,6 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { IonButton, IonIcon, IonSpinner } from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ApiError } from '../../../core/admin/api-error';
 import { NotificationsApiService, ShareLink } from '../../../core/admin/notifications-api.service';
 
 /**
@@ -67,7 +68,18 @@ export class ShareLinkPanelComponent {
     this.busy.set(true);
     this.failed.set(false);
     try {
-      this.link.set(await this.api.shareLink(this.processId()));
+      // Right after «Programar», voter-access may not know the process yet (it arrives through the outbox within
+      // seconds): a 404 is retried for about 20 s before showing the error (IMP-99).
+      for (let attempt = 0; ; attempt++) {
+        try {
+          this.link.set(await this.api.shareLink(this.processId()));
+          break;
+        } catch (error) {
+          const notYet = error instanceof ApiError && error.status === 404;
+          if (!notYet || attempt >= 9) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
+        }
+      }
     } catch {
       this.failed.set(true);
     } finally {

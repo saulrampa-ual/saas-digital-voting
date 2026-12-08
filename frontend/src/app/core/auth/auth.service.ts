@@ -21,6 +21,11 @@ export function clearProcessDrafts(): void {
       const key = localStorage.key(i);
       if (key?.startsWith(PROCESS_DRAFT_PREFIX)) localStorage.removeItem(key);
     }
+    // IMP-99: people written in the census step and not yet saved, kept for this tab only
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith(PROCESS_DRAFT_PREFIX)) sessionStorage.removeItem(key);
+    }
   } catch {
     // Storage unavailable (private mode, blocked): nothing was kept.
   }
