@@ -433,7 +433,8 @@
   `reset-demo.ps1` para quitar los censos de prueba (IMP-96 (2)).
 - Enlace para Javi, con el flujo corto ya probado.
 - Recompilar memoria y presentación; correo a Javi (`docs/tutor/correo-tutor-borrador-2026-12.md`) antes del 14/12.
-- H1c: intentar mejorarla después de lo anterior y documentar la traza (indicación del tutor).
+- H1c: plan de mejora y traza en `docs/evaluation/h1c-mejora-plan.md` (08/12). H1c sigue rechazada; la serie M es
+  exploratoria. Pendiente: aprobación de IMP-97 (métricas) e IMP-98 (cliente HTTP), y medir M0–M3 en el equipo del autor.
 - Vídeo de respaldo de la defensa con el modo remoto.
 - IMP-73: prueba manual y fusión de `fix/attempts-singular-text` (sigue pendiente).
 - C4 final y E2/E3 (etiqueta y entrega): sin cambios.
