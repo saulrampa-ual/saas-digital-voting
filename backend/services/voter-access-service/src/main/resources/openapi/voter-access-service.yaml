@@ -352,6 +352,75 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+  /api/v1/voter-access/share/{shareId}/codes:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    post:
+      tags: [voter]
+      operationId: requestShareCode
+      summary: Ask for the access code by email from the general link (one email instead of two)
+      description: |
+        IMP-93 (D-74), RF-08. While the process is OPEN and uses the email code, the person writes their email on
+        the general link and the 6-digit code arrives in that mailbox; it is then typed on the same page
+        (`/codes/verify`), with no personal link in between. Always 202 with the same body, whether or not the email
+        is in the roll, the person has voted or a code was sent: the email is looked up and the code sent after the
+        response (no difference in time). The same limits as the code of the personal link apply (one code every
+        60 s, 5 per 15 min, lock after 5 failures); a request over a limit is silently ignored. The email goes in the
+        body, never in the URL. Limited per client address by the gateway (D-52). For a SCHEDULED process the
+        general link keeps `link-requests`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, maxLength: 254 }
+      responses:
+        '202':
+          description: Request received; the times are the same for any email
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareCodeRequested' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /api/v1/voter-access/share/{shareId}/codes/verify:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    post:
+      tags: [voter]
+      operationId: verifyShareCode
+      summary: Verify the code received from the general link and obtain a voting token
+      description: |
+        IMP-93 (D-74), RF-08 steps 3.2–4. Same answer as `/links/{linkToken}/otp/verify` (a voting token, or
+        `hasVoted` with the day). Any failure (email not in the roll, no code, wrong or expired code, access locked)
+        returns the same 400 with no remaining attempts, so the answer never says whether the email is in the
+        roll; a wrong code still counts as a failed attempt for a person of the roll and locks the access after 5.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: { type: string, maxLength: 254 }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Code accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessGranted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /internal/v1/privacy/records:
     post:
       tags: [internal]
@@ -688,8 +757,10 @@ components:
         url: { type: string, description: "Public base URL + /votar/p/{shareId}" }
     SharedProcess:
       type: object
-      required: [title, status, opensAt, closesAt, defaultLanguage]
+      required: [processId, title, status, opensAt, closesAt, defaultLanguage, authentication]
       properties:
+        processId: { type: integer, format: int64, description: "IMP-93: needed by the voter page for the ballot and the receipt (public, as in /recibo/{processId})" }
+        authentication: { type: string, enum: [EMAIL_CODE, INSTITUTIONAL_SSO], description: "IMP-93: the code from the general link only for EMAIL_CODE" }
         title:
           type: object
           additionalProperties: { type: string }
@@ -697,6 +768,13 @@ components:
         opensAt: { type: string, format: date-time }
         closesAt: { type: string, format: date-time }
         defaultLanguage: { type: string, enum: [es, en] }
+    ShareCodeRequested:
+      type: object
+      required: [expiresAt, resendAvailableAt]
+      description: IMP-93. Computed from the request time and the access policy, the same for any email.
+      properties:
+        expiresAt: { type: string, format: date-time }
+        resendAvailableAt: { type: string, format: date-time }
     Language:
       type: string
       enum: [es, en]

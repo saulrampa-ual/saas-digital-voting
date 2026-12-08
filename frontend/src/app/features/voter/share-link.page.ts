@@ -1,8 +1,10 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../core/i18n/language.service';
 import { SharedProcess, VoterApiError, VoterApiService } from '../../core/voter/voter-api.service';
+import { VoterShareEntryService, maskEmail } from '../../core/voter/voter-share-entry.service';
 import { BrandLogoComponent } from '../../shared/brand-logo/brand-logo.component';
 import { ErrorStateComponent } from '../../shared/error-state/error-state.component';
 import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
@@ -13,8 +15,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * IMP-91 (D-70): general link of a process (`/votar/p/<shareId>`), shared by WhatsApp or similar. The person writes
- * the email of the roll and the personal link arrives there; the page always says the same thing afterwards, so it
- * never reveals who is in the roll. Nothing is stored in the browser.
+ * the email of the roll. While voting is open (IMP-93, D-74) the 6-digit code arrives there and is typed in the voter
+ * flow right away (one email); before it opens, the personal link arrives instead. The page answers the same for any
+ * email, so it never reveals who is in the roll. Nothing is stored in the browser.
  */
 @Component({
   selector: 'app-share-link',
@@ -50,7 +53,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 <ion-button fill="outline" (click)="sent.set(null)">{{ 'voter.share.again' | translate }}</ion-button>
               </section>
             } @else {
-              <p>{{ 'voter.share.intro' | translate }}</p>
+              <p>{{ (byCode() ? 'voter.share.introCode' : 'voter.share.intro') | translate }}</p>
               <form (submit)="$event.preventDefault(); submit()" novalidate>
                 <ion-input class="vv-field" type="email" inputmode="email" autocomplete="email" labelPlacement="stacked"
                            [label]="'voter.share.emailLabel' | translate" [value]="email()" [maxlength]="254"
@@ -60,7 +63,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 @if (tooMany()) { <p class="field-error" role="alert">{{ 'voter.share.tooMany' | translate }}</p> }
                 <ion-button type="submit" expand="block" color="secondary" [disabled]="busy()">
                   @if (busy()) { <ion-spinner name="crescent" aria-hidden="true"></ion-spinner> }
-                  {{ 'voter.share.send' | translate }}
+                  {{ (byCode() ? 'voter.share.sendCode' : 'voter.share.send') | translate }}
                 </ion-button>
               </form>
               <p class="help">{{ 'voter.share.privacy' | translate }}</p>
@@ -90,6 +93,8 @@ export class ShareLinkPage {
   readonly shareId = input.required<string>();
 
   private readonly api = inject(VoterApiService);
+  private readonly router = inject(Router);
+  private readonly entries = inject(VoterShareEntryService);
   protected readonly language = inject(LanguageService).current;
   protected readonly process = signal<SharedProcess | null>(null);
   protected readonly loading = signal(true);
@@ -101,6 +106,11 @@ export class ShareLinkPage {
   protected readonly busy = signal(false);
   /** Email the request was made for, shown back to the person; null while the form is shown. */
   protected readonly sent = signal<string | null>(null);
+  /** IMP-93: while open and with the email code, the code arrives directly (no personal link in between). */
+  protected readonly byCode = computed(() => {
+    const p = this.process();
+    return p !== null && p.status === 'OPEN' && p.authentication === 'EMAIL_CODE' && Date.parse(p.closesAt) > Date.now();
+  });
 
   async ionViewWillEnter(): Promise<void> {
     this.loading.set(true);
@@ -125,15 +135,37 @@ export class ShareLinkPage {
     }
     this.busy.set(true);
     try {
+      if (this.byCode()) {
+        await this.requestCode(email);
+        return;
+      }
       await this.api.requestLink(this.shareId(), email);
       this.sent.set(email);
       this.email.set('');
     } catch (error) {
       if (error instanceof VoterApiError && error.status === 429) this.tooMany.set(true);
       else if (error instanceof VoterApiError && error.status === 400) this.invalid.set(true);
+      else if (error instanceof VoterApiError && error.status === 422) await this.ionViewWillEnter();
       else this.failed.set(true);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** IMP-93: asks for the code and goes on to the code step of the voter flow, keeping the URL of the general link. */
+  private async requestCode(email: string): Promise<void> {
+    const p = this.process()!;
+    const requested = await this.api.requestShareCode(this.shareId(), email);
+    this.entries.put({
+      shareId: this.shareId(),
+      email,
+      process: {
+        processId: p.processId, title: p.title, status: p.status, opensAt: p.opensAt, closesAt: p.closesAt,
+        defaultLanguage: p.defaultLanguage, authentication: p.authentication,
+      },
+      sent: { maskedEmail: maskEmail(email), ...requested },
+    });
+    this.email.set('');
+    await this.router.navigate(['/votar/p', this.shareId(), 'acceso'], { skipLocationChange: true });
   }
 }

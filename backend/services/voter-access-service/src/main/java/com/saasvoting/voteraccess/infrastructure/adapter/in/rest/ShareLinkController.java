@@ -1,6 +1,7 @@
 package com.saasvoting.voteraccess.infrastructure.adapter.in.rest;
 
 import com.saasvoting.voteraccess.application.port.in.ShareLinkUseCase;
+import com.saasvoting.voteraccess.application.port.in.VoterAccessUseCase.AccessGranted;
 import com.saasvoting.voteraccess.domain.model.ProcessSnapshot;
 import com.saasvoting.voteraccess.domain.model.ShareLink;
 import com.saasvoting.voteraccess.domain.model.SnapshotNotFoundException;
@@ -34,8 +35,15 @@ public class ShareLinkController {
     public record ShareLinkResponse(long processId, String shareId, String url) {
     }
 
-    public record SharedProcessResponse(Map<String, String> title, String status, Instant opensAt, Instant closesAt,
-            String defaultLanguage) {
+    public record SharedProcessResponse(long processId, Map<String, String> title, String status, Instant opensAt,
+            Instant closesAt, String defaultLanguage, String authentication) {
+    }
+
+    /** IMP-93 (D-74): the same for any email. */
+    public record ShareCodeRequestedResponse(Instant expiresAt, Instant resendAvailableAt) {
+    }
+
+    public record ShareCodeVerifyRequest(@NotNull @Size(max = 254) String email, @NotNull String code) {
     }
 
     public record LinkRequest(@NotNull @Size(max = 254) String email) {
@@ -64,14 +72,30 @@ public class ShareLinkController {
         ProcessSnapshot process = links.sharedProcess(shareId);
         Map<String, String> title = new LinkedHashMap<>();
         process.title().forEach((language, text) -> title.put(language.code(), text));
-        return new SharedProcessResponse(title, process.status().name(), process.opensAt(), process.closesAt(),
-                process.defaultLanguage().code());
+        return new SharedProcessResponse(process.processId(), title, process.status().name(), process.opensAt(),
+                process.closesAt(), process.defaultLanguage().code(), process.authentication().name());
     }
 
     @PostMapping("/api/v1/voter-access/share/{shareId}/link-requests")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void requestLink(@PathVariable String shareId, @Valid @RequestBody LinkRequest request) {
         links.requestLink(shareId, request.email());
+    }
+
+    /** IMP-93 (D-74): the code by email from the general link; the email goes in the body, never in the URL. */
+    @PostMapping("/api/v1/voter-access/share/{shareId}/codes")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ShareCodeRequestedResponse requestCode(@PathVariable String shareId, @Valid @RequestBody LinkRequest request) {
+        ShareLinkUseCase.CodeRequested requested = links.requestCode(shareId, request.email());
+        return new ShareCodeRequestedResponse(requested.expiresAt(), requested.resendAvailableAt());
+    }
+
+    /** IMP-93: same answer as {@code /links/{linkToken}/otp/verify}. */
+    @PostMapping("/api/v1/voter-access/share/{shareId}/codes/verify")
+    public VoterAccessController.AccessGrantedResponse verifyCode(@PathVariable String shareId,
+            @Valid @RequestBody ShareCodeVerifyRequest request) {
+        AccessGranted granted = links.verifyCode(shareId, request.email(), request.code());
+        return VoterAccessController.AccessGrantedResponse.of(granted);
     }
 
     private String url(String shareId) {

@@ -42,4 +42,17 @@ public interface VoterAccessUseCase {
 
     /** RF-05b (D-48): same answer as {@link #verifyCode} for a process that uses the institutional account. */
     AccessGranted verifyInstitutionalAccount(String linkToken, String idToken);
+
+    /**
+     * IMP-93 (D-74): code by email for the roll entry with {@code email} in an open process, without a personal link.
+     * Does nothing (no error) when the email is not in the roll, the person voted, a limit is reached or the process
+     * is not open; called after the public answer has been sent.
+     */
+    void sendCodeByEmail(long processId, String email);
+
+    /**
+     * IMP-93: checks that code for the roll entry with {@code email}; a wrong code counts as a failed attempt. Every
+     * failure is the same {@code ShareCodeRejectedException}.
+     */
+    AccessGranted verifyCodeByEmail(long processId, String email, String code);
 }

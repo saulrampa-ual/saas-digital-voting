@@ -5,26 +5,33 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.saasvoting.voteraccess.application.port.in.VoterAccessUseCase;
+import com.saasvoting.voteraccess.application.port.in.VoterAccessUseCase.AccessGranted;
 import com.saasvoting.voteraccess.application.port.out.NotificationRepository;
 import com.saasvoting.voteraccess.application.port.out.RollRepository;
 import com.saasvoting.voteraccess.application.port.out.SecretGenerator;
 import com.saasvoting.voteraccess.application.port.out.ShareLinkRepository;
 import com.saasvoting.voteraccess.application.port.out.SnapshotRepository;
 import com.saasvoting.voteraccess.application.port.out.UnitOfWork;
+import com.saasvoting.voteraccess.domain.model.AccessPolicy;
 import com.saasvoting.voteraccess.domain.model.Language;
 import com.saasvoting.voteraccess.domain.model.Notification;
 import com.saasvoting.voteraccess.domain.model.NotificationType;
 import com.saasvoting.voteraccess.domain.model.Participation;
+import com.saasvoting.voteraccess.domain.model.ProcessNotOpenException;
 import com.saasvoting.voteraccess.domain.model.ProcessSnapshot;
 import com.saasvoting.voteraccess.domain.model.ProcessStatus;
 import com.saasvoting.voteraccess.domain.model.ResultsVisibility;
 import com.saasvoting.voteraccess.domain.model.RollEntry;
 import com.saasvoting.voteraccess.domain.model.ShareLink;
+import com.saasvoting.voteraccess.domain.model.ShareCodeRejectedException;
 import com.saasvoting.voteraccess.domain.model.ShareLinkNotFoundException;
 import com.saasvoting.voteraccess.domain.model.SnapshotNotFoundException;
 import com.saasvoting.voteraccess.domain.model.VoterAuthentication;
@@ -32,6 +39,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -59,8 +68,11 @@ class ShareLinkServiceTest {
     private final NotificationRepository notifications = mock(NotificationRepository.class);
     private final SecretGenerator secrets = mock(SecretGenerator.class);
     private final UnitOfWork unitOfWork = mock(UnitOfWork.class);
+    private final VoterAccessUseCase access = mock(VoterAccessUseCase.class);
+    /** Runs at once, so the tests can check what was asked of voter access. */
+    private final List<Runnable> background = new ArrayList<>();
     private final ShareLinkService service = new ShareLinkService(links, snapshots, roll, notifications, secrets,
-            unitOfWork, Clock.fixed(NOW, ZoneOffset.UTC));
+            unitOfWork, Clock.fixed(NOW, ZoneOffset.UTC), access, AccessPolicy.DEFAULT, background::add);
 
     @BeforeEach
     void setUp() {
@@ -123,6 +135,50 @@ class ShareLinkServiceTest {
         assertEquals("nuevo", service.shareLink("org-test", PROCESS).shareId());
         verify(links).save(any(ShareLink.class));
         assertThrows(SnapshotNotFoundException.class, () -> service.shareLink("otra-org", PROCESS));
+    }
+
+    @Test
+    void codeRequestAnswersTheSameAndLooksTheEmailUpAfterwards() {
+        ShareLinkService.CodeRequested inRoll = service.requestCode(SHARE, "  Persona@VeriVoto.test ");
+        ShareLinkService.CodeRequested outside = service.requestCode(SHARE, "otra@verivoto.test");
+
+        assertEquals(inRoll, outside);
+        assertEquals(NOW.plus(AccessPolicy.DEFAULT.codeValidity()), inRoll.expiresAt());
+        assertEquals(NOW.plus(AccessPolicy.DEFAULT.resendDelay()), inRoll.resendAvailableAt());
+        // Nothing about the roll is read while answering (IMP-93): the lookup runs in the background.
+        verify(roll, never()).findEntryByEmail(anyLong(), anyString());
+        verifyNoInteractions(access);
+        background.forEach(Runnable::run);
+        verify(access).sendCodeByEmail(PROCESS, "persona@verivoto.test");
+        verify(access).sendCodeByEmail(PROCESS, "otra@verivoto.test");
+    }
+
+    @Test
+    void codeFromTheGeneralLinkOnlyWhileOpen() {
+        process(ProcessStatus.SCHEDULED);
+        assertThrows(ProcessNotOpenException.class, () -> service.requestCode(SHARE, "persona@verivoto.test"));
+        assertThrows(ProcessNotOpenException.class,
+                () -> service.verifyCode(SHARE, "persona@verivoto.test", "123456"));
+        assertEquals(0, background.size());
+    }
+
+    @Test
+    void codeFromTheGeneralLinkOnlyWithTheEmailCode() {
+        when(snapshots.find(PROCESS)).thenReturn(Optional.of(new ProcessSnapshot(PROCESS, "org-test",
+                Map.of(Language.ES, "Proceso sintético"), ProcessStatus.OPEN, NOW.minusSeconds(3600),
+                NOW.plusSeconds(3600), Language.ES, ResultsVisibility.CENSUS_ONLY,
+                VoterAuthentication.INSTITUTIONAL_SSO)));
+        assertThrows(ShareCodeRejectedException.class, () -> service.requestCode(SHARE, "persona@verivoto.test"));
+    }
+
+    @Test
+    void verifyingTheCodeGoesToVoterAccessForTheProcessOfTheLink() {
+        AccessGranted granted = AccessGranted.toVote("token-sintetico", NOW.plusSeconds(900));
+        when(access.verifyCodeByEmail(PROCESS, "persona@verivoto.test", "123456")).thenReturn(granted);
+
+        assertEquals(granted, service.verifyCode(SHARE, "persona@verivoto.test", "123456"));
+        assertThrows(ShareLinkNotFoundException.class, () -> service.verifyCode("no-existe", "x@verivoto.test", "1"));
+        verify(access, never()).verifyCodeByEmail(eq(99L), anyString(), anyString());
     }
 
     private void process(ProcessStatus status) {

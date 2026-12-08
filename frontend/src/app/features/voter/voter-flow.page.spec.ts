@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { timeOutline } from 'ionicons/icons';
@@ -10,6 +10,7 @@ import {
   AccessGranted, Ballot, CodeSent, LinkStatus, VoterApiError, VoterApiService,
 } from '../../core/voter/voter-api.service';
 import { SsoOutcome, VoterSsoService } from '../../core/voter/voter-sso.service';
+import { VoterShareEntryService } from '../../core/voter/voter-share-entry.service';
 import { VoterFlowPage } from './voter-flow.page';
 
 /** The page's protected members, reached from the test. */
@@ -66,8 +67,8 @@ const failure = (status: number, problem: Record<string, unknown> = {}, retryAft
  * replaced by a double. Synthetic data only; without translations loaded, texts are their keys.
  */
 describe('VoterFlowPage (flujo del votante)', () => {
-  let api: Record<'linkStatus' | 'sendCode' | 'verifyCode' | 'ballot' | 'castVote' | 'result' | 'countedVotes',
-    ReturnType<typeof vi.fn>>;
+  let api: Record<'linkStatus' | 'sendCode' | 'verifyCode' | 'ballot' | 'castVote' | 'result' | 'countedVotes'
+    | 'requestShareCode' | 'verifyShareCode', ReturnType<typeof vi.fn>>;
   let sso: { take: ReturnType<typeof vi.fn>; start: ReturnType<typeof vi.fn> };
   let fixture: ComponentFixture<VoterFlowPage>;
 
@@ -80,6 +81,8 @@ describe('VoterFlowPage (flujo del votante)', () => {
       castVote: vi.fn().mockResolvedValue({ receiptCode: 'ABCD-1234' }),
       result: vi.fn(),
       countedVotes: vi.fn(),
+      requestShareCode: vi.fn().mockResolvedValue({ expiresAt: SENT.expiresAt, resendAvailableAt: SENT.resendAvailableAt }),
+      verifyShareCode: vi.fn().mockResolvedValue(GRANTED),
     };
     sso = { take: vi.fn().mockReturnValue(null), start: vi.fn().mockResolvedValue(undefined) };
     TestBed.configureTestingModule({
@@ -145,6 +148,51 @@ describe('VoterFlowPage (flujo del votante)', () => {
       await page.load();
       expect(api.linkStatus).toHaveBeenCalledTimes(2);
       expect(page.screen()).toBe('welcome');
+    });
+  });
+
+  // IMP-93 (D-74): code asked for on the general link, typed here; no personal link.
+  describe('from the general link', () => {
+    async function openFromShare(withEntry = true): Promise<Page> {
+      if (withEntry) {
+        TestBed.inject(VoterShareEntryService).put({
+          shareId: 'share-id', email: 'persona@verivoto.test', process: link(),
+          sent: { ...SENT, maskedEmail: 'p•••@verivoto.test' },
+        });
+      }
+      fixture = TestBed.createComponent(VoterFlowPage);
+      fixture.componentRef.setInput('shareId', 'share-id');
+      const page = fixture.componentInstance as unknown as Page;
+      await page.ngOnInit();
+      return page;
+    }
+
+    it('starts on the code step and votes with the code of the general link', async () => {
+      const page = await openFromShare();
+      expect(page.screen()).toBe('code');
+      expect(api.linkStatus).not.toHaveBeenCalled();
+      await page.verifyCode('123456');
+      expect(api.verifyShareCode).toHaveBeenCalledWith('share-id', 'persona@verivoto.test', '123456');
+      expect(api.verifyCode).not.toHaveBeenCalled();
+      expect(api.ballot).toHaveBeenCalledWith(12, 'voting-token');
+      expect(page.screen()).toBe('ballot');
+    });
+
+    it('asks for a new code with the same email and shows one message for any rejection', async () => {
+      const page = await openFromShare();
+      await page.sendCode();
+      expect(api.requestShareCode).toHaveBeenCalledWith('share-id', 'persona@verivoto.test');
+      expect(page.codeSent()?.maskedEmail).toBe('p•••@verivoto.test');
+      api.verifyShareCode.mockRejectedValue(failure(400, {}));
+      await page.verifyCode('000000');
+      expect(page.screen()).toBe('code');
+      expect(page.codeError()).toBe('voter.code.rejected');
+    });
+
+    it('goes back to the general link when the email is no longer in memory (reload)', async () => {
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await openFromShare(false);
+      expect(navigate).toHaveBeenCalledWith(['/votar/p', 'share-id']);
     });
   });
 

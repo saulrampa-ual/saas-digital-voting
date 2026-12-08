@@ -35,6 +35,23 @@ export function codeLines(receiptCode: string): string[] {
   return lines;
 }
 
+/**
+ * Shield of the VeriVoto logo (same path as `BrandLogoComponent`, viewBox 48×56), drawn as vector lines: white outline
+ * and accent check mark, about 9.5 mm high.
+ */
+function shield(doc: import('jspdf').jsPDF, x: number, y: number): void {
+  const k = 0.17;
+  doc.setLineCap('round');
+  doc.setLineJoin('round');
+  doc.setLineWidth(3.5 * k);
+  doc.setDrawColor(255, 255, 255);
+  doc.lines([[19, 7], [0, 17], [0, 13, -9, 22, -19, 26], [-10, -4, -19, -13, -19, -26], [0, -17]],
+    x + 24 * k, y + 3 * k, [k, k], 'S', true);
+  doc.line(x + 16 * k, y + 15 * k, x + 32 * k, y + 15 * k);
+  doc.setDrawColor(95, 211, 161);
+  doc.lines([[7, 7], [12, -15]], x + 15 * k, y + 31 * k, [k, k], 'S', false);
+}
+
 export async function receiptPdf(data: ReceiptPdfData): Promise<Blob> {
   const [{ jsPDF }, QRCode] = await Promise.all([import('jspdf'), import('qrcode')]);
   const qr = await QRCode.toDataURL(data.checkUrl, { errorCorrectionLevel: 'M', margin: 1, width: 512 });
@@ -42,14 +59,18 @@ export async function receiptPdf(data: ReceiptPdfData): Promise<Blob> {
   const width = doc.internal.pageSize.getWidth();
   const margin = 14;
   const text = width - 2 * margin;
-  let y = 18;
+  let y = 20;
 
   doc.setFillColor(22, 50, 92);
-  doc.rect(0, 0, width, 12, 'F');
-  doc.setTextColor(255, 255, 255);
+  doc.rect(0, 0, width, 14, 'F');
+  shield(doc, margin, 2.2);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('VeriVoto', margin, 8);
+  doc.setFontSize(13);
+  doc.setTextColor(255, 255, 255);
+  const name = margin + 9;
+  doc.text('Veri', name, 9.4);
+  doc.setTextColor(95, 211, 161);
+  doc.text('Voto', name + doc.getTextWidth('Veri'), 9.4);
 
   doc.setTextColor(20, 30, 45);
   doc.setFontSize(15);

@@ -82,6 +82,11 @@ const STEP_OF_FIELD: Record<string, Step> = {
 export class ProcessFormPage implements OnInit {
   /** Present when editing (`/admin/procesos/:id/editar`). */
   readonly id = input<string>();
+  /**
+   * Query parameter `paso` (basics, calendar, census, ballot): the detail page links each problem found when
+   * scheduling to the step that fixes it, which opens with its errors already shown.
+   */
+  readonly paso = input<string>();
 
   private readonly api = inject(ProcessApiService);
   private readonly router = inject(Router);
@@ -168,11 +173,21 @@ export class ProcessFormPage implements OnInit {
       }
       if (!this.notEditable()) this.restoreDraft();
       this.preselectOnlyCensus();
+      this.openRequestedStep();
     } catch {
       this.serverDetail.set(this.translate.instant('common.loadError'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Opens the step named in `paso` when editing, with the errors of that step at their fields. */
+  private openRequestedStep(): void {
+    const requested = this.paso() as Step | undefined;
+    if (!this.id() || this.notEditable() || !requested || !STEPS.includes(requested)) return;
+    this.step.set(requested);
+    this.visited.update((visited) => new Set([...visited, requested]));
+    this.stepErrors.set(this.validate(requested));
   }
 
   protected update(change: Partial<FormModel>): void {

@@ -43,6 +43,10 @@ import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.time.Clock;
+import java.util.concurrent.Executor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.saasvoting.voteraccess.application.port.in.VoterAccessUseCase;
 
 /** Wires use cases and outbound adapters. Application services carry no Spring annotations. */
 @Configuration
@@ -85,10 +89,26 @@ public class VoterAccessConfiguration {
         return new NotificationAdminService(snapshots, notifications, reminders, unitOfWork, clock);
     }
 
+    private static final Logger SHARE_LOG = LoggerFactory.getLogger(ShareLinkService.class);
+
+    /**
+     * IMP-93 (D-74): the code of the general link is sent after the answer, each time in a new virtual thread (not a
+     * bean, so the executor that Spring Boot configures is not replaced). A failure is logged with its type only:
+     * never the email, the code or the process of a particular person.
+     */
     @Bean
     ShareLinkService shareLinkService(ShareLinkRepository links, SnapshotRepository snapshots, RollRepository roll,
-            NotificationRepository notifications, SecretGenerator secrets, UnitOfWork unitOfWork, Clock clock) {
-        return new ShareLinkService(links, snapshots, roll, notifications, secrets, unitOfWork, clock);
+            NotificationRepository notifications, SecretGenerator secrets, UnitOfWork unitOfWork, Clock clock,
+            VoterAccessUseCase access, AccessProperties properties) {
+        Executor afterAnswer = task -> Thread.ofVirtual().name("share-code").start(() -> {
+            try {
+                task.run();
+            } catch (RuntimeException e) {
+                SHARE_LOG.warn("Code from the general link not sent: {}", e.getClass().getSimpleName());
+            }
+        });
+        return new ShareLinkService(links, snapshots, roll, notifications, secrets, unitOfWork, clock, access,
+                properties.policy(), afterAnswer);
     }
 
     @Bean

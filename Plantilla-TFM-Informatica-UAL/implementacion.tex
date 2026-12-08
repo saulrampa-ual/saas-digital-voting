@@ -45,19 +45,34 @@ prototipo en funcionamiento, dio lugar a cinco cambios que amplían casos de uso
 existentes sin añadir requisitos nuevos:
 
 \begin{itemize}
-  \item \textbf{Censo escrito como lista (RF-03, RF-06; D-68).} En el paso
-  «Censo» del asistente se puede escribir una persona por línea
-  (\texttt{correo, nombre}) en lugar de elegir un censo cargado. Los errores se
-  señalan con su número de línea y el censo se crea entero o no se crea.
+  \item \textbf{Censo escrito en el asistente (RF-03, RF-06; D-68, D-76).} En el
+  paso «Censo» del asistente se pueden escribir las personas en lugar de elegir
+  un censo cargado: una fila por persona con su correo y su nombre, y un botón
+  para añadir otra, o pegar una lista con una persona por línea
+  (\texttt{correo, nombre}) copiada de una hoja de cálculo. Cada error aparece
+  junto a su fila o con su número de línea, y el censo se crea entero o no se
+  crea.
   \item \textbf{Enlace general para compartir (RF-08, RF-17; D-70).} Cada
   proceso programado o abierto tiene un enlace sin datos personales que se puede
   enviar por WhatsApp. Quien lo abre escribe su correo y, solo si está en el
-  censo y no ha votado, recibe ahí su enlace personal. La respuesta es siempre
-  la misma y el correo se envía después, fuera de la petición, para no revelar
-  quién está en el censo.
-  \item \textbf{Comprobante en PDF (RF-10; D-71).} Se genera en el navegador del
-  votante, con el código de recibo y un QR que abre la comprobación con el código
-  en el fragmento de la dirección, que no llega a ningún servidor al abrirla.
+  censo y no ha votado, recibe ahí su enlace personal. Con la votación abierta
+  (D-74) recibe directamente el código de acceso y lo escribe en la misma
+  pantalla, de modo que vota con un solo correo y sin cambiar de enlace; la
+  comprobación de su identidad es la misma, porque la demuestra el código que
+  llega a su buzón. La respuesta es siempre la misma, el correo se envía
+  después, fuera de la petición, y cualquier fallo del código recibe un único
+  mensaje, sin intentos restantes, para no revelar quién está en el censo.
+  \item \textbf{Comprobante en PDF (RF-10; D-71, D-75).} Se genera en el
+  navegador del votante, con el código de recibo y un QR que abre la comprobación
+  con el código en el fragmento de la dirección, que no llega a ningún servidor
+  al abrirla. No se envía por correo de forma deliberada: voter-access conoce el
+  correo del votante pero nunca su recibo, y la urna conoce el recibo pero nunca
+  el correo; para enviarlo, uno de los dos tendría que guardar ambos datos
+  juntos, y ese par permitiría relacionar a la persona con su papeleta en la
+  urna (RNF-11). En su lugar, el botón «Enviar a mi correo o compartir» entrega
+  el PDF al menú de compartir del móvil para que el propio votante se lo envíe a
+  su correo, a WhatsApp o a su almacenamiento; ningún servidor ve el
+  comprobante.
   \item \textbf{Acta para el votante (RF-15, RF-16; D-71).} El mismo acta que
   genera la consola se puede descargar con el enlace personal o con el enlace
   público del resultado.

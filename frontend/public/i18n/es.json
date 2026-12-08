@@ -258,6 +258,23 @@
         "suffix": "lista",
         "untitled": "Proceso sin título",
         "saveError": "No se ha podido guardar la lista. Inténtalo de nuevo.",
+        "rowsHelp": "Escribe el correo y el nombre de cada persona. Pulsa «Añadir persona» para otra fila. Hasta {{max}} personas; para más, usa la pantalla Censos.",
+        "person": "Persona {{n}}",
+        "email": "Correo",
+        "name": "Nombre",
+        "remove": "Quitar la persona {{n}}",
+        "add": "Añadir persona",
+        "paste": "Pegar una lista (correo, nombre por línea)",
+        "byRows": "Escribir persona a persona",
+        "fixRows": "Corrige las filas marcadas en rojo; no se ha guardado nada.",
+        "rowErrors": {
+          "format": "Falta el correo o el nombre.",
+          "email": "El correo no es válido.",
+          "name": "Falta el nombre o tiene más de 60 caracteres.",
+          "repeated": "Este correo ya está en otra fila.",
+          "invalid": "Revisa el correo y el nombre.",
+          "tooMany": "La lista tiene más de 500 personas."
+        },
         "errors": {
           "format": "Línea {{line}}: falta la coma entre el correo y el nombre.",
           "email": "Línea {{line}}: el correo no es válido.",
@@ -353,6 +370,7 @@
       "pending": "Pendiente",
       "actions": "Acciones disponibles",
       "edit": "Editar proceso",
+      "fixLinks": { "basics": "Corregir los datos básicos", "calendar": "Cambiar las fechas", "census": "Cambiar el censo", "ballot": "Corregir la papeleta" },
       "schedule": "Programar",
       "archive": "Archivar proceso",
       "readOnly": "Tu rol permite consultar el proceso, no cambiarlo.",
@@ -898,7 +916,9 @@
       "again": "Usar otro correo",
       "closed": "La votación ha terminado. Si estabas en el censo, puedes ver el resultado con el enlace personal de tu correo.",
       "notFoundTitle": "Enlace no válido",
-      "notFoundText": "Pide a tu organización el enlace de la votación."
+      "notFoundText": "Pide a tu organización el enlace de la votación.",
+      "introCode": "Escribe el correo con el que estás en el censo. Te enviaremos ahí un código de 6 cifras y lo escribes en la pantalla siguiente para votar.",
+      "sendCode": "Enviarme el código"
     },
     "tooMany": {
       "title": "Demasiadas peticiones",
@@ -956,7 +976,8 @@
       "wrongOne": "El código no es correcto. Te queda 1 intento.",
       "expired": "El código ha caducado o ya se ha usado. Pide uno nuevo.",
       "tooSoon": "Espera un poco antes de pedir otro código.",
-      "mailFailed": "No hemos podido enviar el correo. Inténtalo de nuevo en unos minutos."
+      "mailFailed": "No hemos podido enviar el correo. Inténtalo de nuevo en unos minutos.",
+      "rejected": "El código no es correcto o ha caducado. Revisa que el correo esté bien escrito o pide un código nuevo."
     },
     "ballot": {
       "help": "Elige una opción. Podrás revisarla antes de votar.",
@@ -984,6 +1005,8 @@
       "verify": "Comprobar mi recibo",
       "pdf": "Descargar comprobante (PDF)",
       "pdfError": "No se ha podido crear el PDF. Copia el código y guárdalo.",
+      "share": "Enviar a mi correo o compartir",
+      "shareHelp": "Se abre el menú de compartir de tu móvil: elige tu correo, WhatsApp o Drive para guardarte el comprobante. VeriVoto no lo envía por correo para que nadie pueda relacionar tu correo con tu recibo.",
       "pdfFile": "comprobante-voto",
       "pdfTexts": {
         "heading": "Comprobante de voto",

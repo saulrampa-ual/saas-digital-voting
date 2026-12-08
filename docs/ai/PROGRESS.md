@@ -1,6 +1,6 @@
 # PROGRESS · VeriVoto
 
-Última actualización: 2026-12-04 (tarde) · Rama: `dev` (HEAD `459131b`; **todo lo del 04/12 está sin commit y sin compilar en el equipo del autor**, salvo lo que se indica)
+Última actualización: 2026-12-08 (tarde) · Rama: `feat/tutor-feedback-2026-12-04` (HEAD `43cc01a`; **lo del 08/12 está sin commit y sin compilar en el equipo del autor**)
 
 ## Hitos
 
@@ -18,6 +18,26 @@
 | P9 | Tras la entrega | Post-MVP: RF-11, RF-22, RF-23 | Fuera de alcance |
 
 ## Hecho
+
+- 08/12 (sin commit; **sin compilar ni pasar las pruebas en el equipo del autor**): **prueba en modo remoto y mejoras
+  aprobadas tras ella.**
+  - Modo remoto: M1–M13 y F1–F2 en OK desde el móvil (anotado en `docs/evaluation/plan-pruebas-domingo-2026-12-06.md`;
+    commit `43cc01a`). Antes, dos fallos de ngrok por el authtoken (`ERR_NGROK_105`), resueltos por el autor.
+  - IMP-93 (D-74): código directo desde el enlace general con la votación abierta. Contrato (`/share/{id}/codes` y
+    `/codes/verify`), `ShareLinkService.requestCode/verifyCode`, `VoterAccessService.sendCodeByEmail/verifyCodeByEmail`,
+    `ShareCodeRejectedException`, ejecutor de hilos virtuales en `VoterAccessConfiguration`; frontend: `share-link.page`,
+    `voter-flow.page` (modo enlace general), `VoterShareEntryService`, ruta `votar/p/:shareId/acceso`. Pruebas:
+    `VoterAccessServiceShareCodeTest` (nueva), `ShareLinkServiceTest`, `share-link.page.spec.ts`, `voter-flow.page.spec.ts`;
+    paso E12b nuevo en la E2E.
+  - IMP-95 (D-75): «Enviar a mi correo o compartir» con el PDF (`navigator.share`) y escudo en el comprobante.
+  - IMP-92 (D-76): censo del asistente en filas con «Añadir persona»; «Pegar una lista» conserva el texto (E2E E04
+    adaptado).
+  - IMP-96 (1): cada problema de «Programar» enlaza al paso del asistente (`editar?paso=…`), que se abre con sus errores;
+    «Calendario coherente» se recalcula tras cada acción.
+  - Memoria: modo remoto en evaluación, código desde el enlace general, censo en filas y por qué el comprobante no va por
+    correo (implementación, especificación, diagrama de casos de uso). Sin recompilar.
+  - Revisión `voting-secrecy-guard` de IMP-93 e IMP-95: todo «cumple» o «no aplica» (solo participación; el comprobante
+    no sale del dispositivo salvo elección del votante).
 
 - 06–07/12 (commits `cde436a`, `4d139b1`, `2bf2c29` en `feat/tutor-feedback-2026-12-04`): **pruebas locales del plan
   del domingo.**
@@ -403,8 +423,12 @@
 
 ## Pendiente
 
-- Plan del lunes: Gmail (verificación en dos pasos y contraseña de aplicación), modo remoto, pruebas M1–M16 desde el
-  móvil, PDFs F1–F3 y enlace para Javi.
+- Autor: compilar y probar lo del 08/12 (`mvnw verify`, `npm run test:ci`, `npm run build`), repetir la E2E (con E12b)
+  y RNF-14 (`RNF14_RUN=2`), y probar en el móvil el enlace general con código, «Enviar a mi correo o compartir» y el
+  censo en filas.
+- Autor: M14–M15 y F3 tras el cierre de «Prueba remoto 08/12» (09/12, 12:03); después `remote-demo.ps1 -Off` y
+  `reset-demo.ps1` para quitar los censos de prueba (IMP-96 (2)).
+- Enlace para Javi, con el flujo corto ya probado.
 - Recompilar memoria y presentación; correo a Javi (`docs/tutor/correo-tutor-borrador-2026-12.md`) antes del 14/12.
 - H1c: intentar mejorarla después de lo anterior y documentar la traza (indicación del tutor).
 - Vídeo de respaldo de la defensa con el modo remoto.
@@ -413,17 +437,15 @@
 
 ## Bloqueos / preguntas abiertas
 
-- Gmail: Google no ofrecía la contraseña de aplicación (falta activar la verificación en dos pasos). Sin ella, el modo
-  remoto solo envía a Mailpit.
 - M6/A9 (SSO): trabajo futuro; Javi pregunta a Paco si hay entorno de prueba.
 - Repositorio: pasarlo a privado (lo hace el autor en GitHub).
 
 ## Cómo continuar (siguiente paso exacto)
 
-1. Autor: commit de la documentación de resultados del 07/12 (resultados E2E, RNF-11, RNF-16, memoria, presentación,
-   PROGRESS): hecho en `7f6050f`; falta el del E2E repetido sobre `2bf2c29` (15/15).
-2. Autor: plan del lunes (Gmail y modo remoto) y pasar a la IA la salida de lo que falle.
-3. IA: recompilar con el autor la memoria y la presentación, y cerrar el correo a Javi.
+1. Autor: compilar y probar lo del 08/12 (comandos en «Pendiente») y pasar a la IA la salida de lo que falle.
+2. Autor: commit en `feat/tutor-feedback-2026-12-04` cuando pase todo; repetir E2E y RNF-14 con ese commit.
+3. Autor: M14–M15 y F3 el 09/12; `reset-demo.ps1`; enlace a Javi.
+4. IA: recompilar con el autor la memoria y la presentación, y cerrar el correo a Javi.
 
 ## Sesiones RNF-4 online, C2 y observaciones de participantes (13/11/2026)
 

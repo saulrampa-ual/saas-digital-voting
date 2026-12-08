@@ -37,6 +37,7 @@ Dura unos 15 minutos (espera la apertura y el escrutinio). Se para en el primer 
 | E10 | Móvil: enlace general con un correo fuera del censo | El mismo mensaje y ningún correo en 30 s (no revela quién está en el censo) |
 | E11 | Móvil, ya abierta la votación: «Empezar», código, opción, «Revisar mi voto», «Confirmar y votar» | «Voto registrado» y código de recibo de 64 caracteres (RF-08, RF-09, RF-10) |
 | E12 | «Descargar comprobante (PDF)» | Se descarga un PDF (IMP-89, D-71) |
+| E12b | Móvil, con la votación abierta: enlace general → segundo correo del censo → «Enviarme el código» → código en la misma pantalla; después, un correo fuera del censo con el código `000000` | Se llega a la papeleta con un solo correo (sin enlace personal) y no se vota; fuera del censo, la misma pantalla de código y el mensaje «El código no es correcto o ha caducado…» (IMP-93, D-74) |
 | E13 | Volver a abrir el enlace personal | «Ya has votado» y botón «Comprobar mi recibo» (RNF-12, IMP-90) |
 | E14 | Abrir la comprobación con el enlace del QR (`/recibo/<id>#<código>`) | «Tu voto está en la urna», sin pulsar nada |
 | E15 | Tras el cierre, la consola hasta ver el proceso Escrutado y sus resultados | Escrutinio automático y resultado visible (RF-13, RF-15) |

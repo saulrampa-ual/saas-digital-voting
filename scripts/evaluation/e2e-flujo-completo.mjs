@@ -103,6 +103,8 @@ try {
 
   await step('E04', 'Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores', async () => {
     await page.getByRole('button', { name: /O escribe aquí la lista de personas/ }).click();
+    // IMP-92: the rows come first; the text box is behind «Pegar una lista»
+    await page.getByRole('button', { name: /Pegar una lista/ }).click();
     const area = page.locator('app-census-list ion-textarea textarea');
     await area.fill(`sin-coma\n${VOTERS[0].email}, ${VOTERS[0].name}\n${VOTERS[0].email}, repetida`);
     await page.getByRole('button', { name: /Crear el censo con esta lista/ }).click();
@@ -184,7 +186,20 @@ try {
 
   await step('E11', 'Esperar la apertura y votar desde el móvil (código, papeleta, revisar, confirmar)', async () => {
     while (Date.now() < opensAt.getTime() + 20_000) await sleep(5_000);
+    // The opening reaches voter-access when the lifecycle task of election-service runs (once a minute) and its outbox
+    // is delivered: up to about a minute after the opening time (08/12/2026: 23 s, run failed at +20 s). Reload until
+    // «Empezar» appears, for at most 2 minutes.
     await mobile.goto(`${APP}/votar/${newLink}`);
+    const openDeadline = Date.now() + 120_000;
+    for (;;) {
+      try {
+        await mobile.getByRole('button', { name: /^Empezar/ }).waitFor({ timeout: 8_000 });
+        break;
+      } catch {
+        if (Date.now() > openDeadline) throw new Error('the process was still not open 2 min after its opening time');
+        await mobile.reload();
+      }
+    }
     const since = Date.now();
     await mobile.getByRole('button', { name: /^Empezar/ }).click();
     const code = await waitMail(VOTERS[0].email, since, (t) => !linkIn(t) && sixDigits(t), 'voter code');
@@ -209,6 +224,26 @@ try {
     await download.saveAs(path);
     if (!download.suggestedFilename().endsWith('.pdf')) throw new Error(`unexpected file ${download.suggestedFilename()}`);
     return { file: download.suggestedFilename() };
+  });
+
+  await step('E12b', 'Enlace general con la votación abierta: código en la misma pantalla, sin enlace personal (IMP-93)', async () => {
+    // Second person of the list: reaches the ballot with one email and does not vote (the result keeps one vote).
+    const since = Date.now();
+    await mobile.goto(shareUrl);
+    await mobile.locator('ion-input input').fill(VOTERS[1].email);
+    await mobile.getByRole('button', { name: /Enviarme el código/ }).click();
+    const code = await waitMail(VOTERS[1].email, since, (t) => !linkIn(t) && sixDigits(t), 'code from the general link');
+    await mobile.locator('ion-input-otp input').first().click();
+    await mobile.keyboard.type(code);
+    await mobile.locator('ion-radio').first().waitFor({ timeout: 30_000 });
+    await shot(mobile, '12b-codigo-enlace-general');
+    // Outside the roll: the same code screen, and any code gets the same answer (nothing says who is in the roll)
+    await mobile.goto(shareUrl);
+    await mobile.locator('ion-input input').fill(OUTSIDER);
+    await mobile.getByRole('button', { name: /Enviarme el código/ }).click();
+    await mobile.locator('ion-input-otp input').first().click();
+    await mobile.keyboard.type('000000');
+    await mobile.getByText(/no es correcto o ha caducado/).waitFor({ timeout: 15_000 });
   });
 
   await step('E13', 'Volver a abrir el enlace: «Ya has votado» con salida «Comprobar mi recibo» (IMP-90)', async () => {

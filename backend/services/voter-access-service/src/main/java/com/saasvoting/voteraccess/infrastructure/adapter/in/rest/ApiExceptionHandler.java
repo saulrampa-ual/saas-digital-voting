@@ -17,6 +17,7 @@ import com.saasvoting.voteraccess.domain.model.ReminderNotFoundException;
 import com.saasvoting.voteraccess.domain.model.ResultsTokenExpiredException;
 import com.saasvoting.voteraccess.domain.model.ResultsTokenNotFoundException;
 import com.saasvoting.voteraccess.domain.model.SnapshotConflictException;
+import com.saasvoting.voteraccess.domain.model.ShareCodeRejectedException;
 import com.saasvoting.voteraccess.domain.model.ShareLinkNotFoundException;
 import com.saasvoting.voteraccess.domain.model.SnapshotNotFoundException;
 import com.saasvoting.voteraccess.domain.model.VotingTokenExpiredException;
@@ -94,6 +95,13 @@ public class ApiExceptionHandler {
     ProblemDetail delivery(MessageDeliveryException e) {
         return problem(HttpStatus.SERVICE_UNAVAILABLE,
                 "No hemos podido enviar el correo. Inténtalo de nuevo en unos minutos.");
+    }
+
+    /** IMP-93 (D-74): one answer for every cause, without remaining attempts, so the roll is not revealed. */
+    @ExceptionHandler(ShareCodeRejectedException.class)
+    ProblemDetail shareCodeRejected(ShareCodeRejectedException e) {
+        return problem(HttpStatus.BAD_REQUEST,
+                "El código no es correcto o ha caducado. Revisa el correo que escribiste o pide un código nuevo.");
     }
 
     @ExceptionHandler(ShareLinkNotFoundException.class)

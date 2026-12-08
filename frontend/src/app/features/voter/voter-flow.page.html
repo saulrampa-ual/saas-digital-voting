@@ -85,6 +85,9 @@
       @case ('code') {
         <app-access-code-step [sent]="codeSent()" [busy]="busy()" [error]="codeError()"
                               (resend)="sendCode()" (verify)="verifyCode($event)" />
+        @if (fromShare()) {
+          <ion-button fill="clear" class="other-email" (click)="otherEmail()">{{ 'voter.share.again' | translate }}</ion-button>
+        }
       }
 
       @case ('ballot') {

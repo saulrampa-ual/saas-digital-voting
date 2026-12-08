@@ -26,6 +26,7 @@ type Page = {
   actionError(): string | null;
   issues(): unknown[];
   busy(): boolean;
+  fixStep(field: string): string | null;
 };
 
 const DAY = 86_400_000;
@@ -121,6 +122,15 @@ describe('ProcessDetailPage (detalle del proceso)', () => {
     api.archive.mockRejectedValueOnce(new Error('down'));
     await page.archive();
     expect(page.actionError()).toBe('common.loadError');
+  });
+
+  it('links each refused-schedule problem to the wizard step that fixes it', () => {
+    const page = open();
+    expect(page.fixStep('opensAt')).toBe('calendar');
+    expect(page.fixStep('censusId')).toBe('census');
+    expect(page.fixStep('title.en')).toBe('basics');
+    expect(page.fixStep('ballot.options[0].text.en')).toBe('ballot');
+    expect(page.fixStep('other')).toBeNull();
   });
 
   it('archives a tallied process', async () => {
