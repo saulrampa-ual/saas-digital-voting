@@ -90,7 +90,7 @@ genera ese estado.
   \cuLabel{} & 3.3 & Si el fichero no es válido, el Sistema informa de las líneas erróneas y permite descartarlas o cancelar \\* \cuKeepCline
   \cuLabel{} & 4 & Si hay duplicados, el Sistema los omite e informa de cuáles \\* \cuKeepCline
   \cuLabel{} & 5 & Si el censo pertenece a un proceso abierto, el Sistema rechaza altas y bajas e informa \\ \hline
-  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. Se asume que el censo queda congelado mientras el proceso está abierto. La consola ofrece la importación solo en Excel (.xlsx), con plantilla en español e inglés; la API mantiene la importación CSV por compatibilidad.} \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. Se asume que el censo queda congelado mientras el proceso está abierto. La consola ofrece la importación solo en Excel (.xlsx), con plantilla en español e inglés; la API mantiene la importación CSV por compatibilidad. Además, al configurar un proceso (RF-06), el Administrador de organización puede crear un censo nuevo escribiendo una lista de personas (correo y nombre, hasta 500); se guarda entero o no se guarda, y modificarlo después sigue correspondiendo al Gestor de censo (D-68).} \\ \hline
 \end{longtable}
 
 \cuSubsection{RF-04: Autenticar usuario de gestión}
@@ -220,7 +220,7 @@ genera ese estado.
   \cuLabel{} & 2 & Si el enlace no es válido o ha caducado, el Sistema informa y no concede acceso \\* \cuKeepCline
   \cuLabel{} & 2 & Si el proceso no está abierto, el Sistema informa de su estado y calendario \\* \cuKeepCline
   \cuLabel{} & 3.3 & Si el código es incorrecto o ha caducado, el Sistema permite reintentar o reenviarlo. \\ \hline
-  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. La verificación adicional configurada (por ejemplo, OTP o autenticación federada) evita que un enlace reenviado permita votar a otra persona. La federación de identidad es una opción de diseño, no un requisito institucional.} \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. La verificación adicional configurada (por ejemplo, OTP o autenticación federada) evita que un enlace reenviado permita votar a otra persona. La federación de identidad es una opción de diseño, no un requisito institucional. El votante también puede entrar desde el enlace general del proceso, que se comparte por WhatsApp u otro medio: escribe su correo y, solo si está en el censo, recibe ahí un enlace personal nuevo antes de la apertura (D-70) o, con la votación abierta, directamente el código de acceso, que escribe en la misma pantalla sin pasar por el enlace personal (D-74); la respuesta es la misma en todos los casos para no revelar quién está en el censo.} \\ \hline
 \end{longtable}
 
 \cuSubsection{RF-09: Emitir voto}
@@ -270,7 +270,7 @@ genera ese estado.
   \cuLabel{Postcondición} & \multicolumn{2}{p{\cuWide}|}{Ninguna.} \\ \hline
   \cuLabel{Excepciones} & \textbf{Paso} & \textbf{Acción} \\* \cuKeepCline
   \cuLabel{} & 4 & Si el recibo no se encuentra, el Sistema informa de que el voto no consta \\ \hline
-  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. Amplía RF-09. Si en una versión futura se permite volver a votar (RF-11), el recibo anterior se marcará como sustituido.} \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. Amplía RF-09. Si en una versión futura se permite volver a votar (RF-11), el recibo anterior se marcará como sustituido. Tras votar, el votante puede descargar un comprobante en PDF con el código y un QR que abre la comprobación; se genera en su navegador y no se envía por correo, porque juntar correo y recibo debilitaría el secreto del voto (D-71).} \\ \hline
 \end{longtable}
 
 \cuSubsection{RF-11: Re-votar}
@@ -437,7 +437,7 @@ genera ese estado.
   \cuLabel{Excepciones} & \textbf{Paso} & \textbf{Acción} \\* \cuKeepCline
   \cuLabel{} & 4 & Si una entrega falla, el Sistema reintenta y la marca; el Administrador puede consultar los fallos \\* \cuKeepCline
   \cuLabel{} & 2 & Si un votante no tiene dato de contacto para el canal, el Sistema lo omite y lo lista. \\ \hline
-  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. Amplía RF-08.} \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\cuWide}|}{Prioridad M. Amplía RF-08. Además de la invitación, los recordatorios y el aviso de cierre, tras el escrutinio cada persona del censo recibe el aviso «Resultado publicado» con un enlace personal nuevo para ver el resultado y descargar el acta (D-72).} \\ \hline
 \end{longtable}
 
 \cuSubsection{RF-18: Gestionar privacidad de datos (RGPD)}
@@ -488,109 +488,248 @@ genera ese estado.
 \section{Requisitos de información}
 \label{sec:datos-detallados}
 
-\subsection{RI-1: Información sobre organizaciones}
+\cuSubsection{RI-1: Información sobre organizaciones}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-1: Información sobre organizaciones.}\label{tab:ri-1}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-1: Información sobre organizaciones}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-1: Información sobre organizaciones} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-1} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-01} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a las organizaciones (tenants) que utilizan la plataforma.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador de organización & 20 caracteres alfanuméricos (único) \\ \cline{2-3}
+  \cuLabel{} & Nombre visible & 100 caracteres \\ \cline{2-3}
+  \cuLabel{} & Estado & Activa o Suspendida \\ \cline{2-3}
+  \cuLabel{} & Fecha de alta & dd/mm/aaaa hh:mm \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{Los datos de cada organización están aislados lógicamente de los de las demás (arquitectura multi-tenant).} \\ \hline
+\end{longtable}
 
-\textbf{Objetivos asociados:} OBJ-1\par
-\textbf{Requisitos asociados:} RF-01\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a las organizaciones (tenants) que utilizan la plataforma.\par
-\textbf{Datos específicos:} Identificador de organización: 20 caracteres alfanuméricos (único) Nombre visible: 100 caracteres Estado: Activa o Suspendida Fecha de alta: dd/mm/aaaa hh:mm\par
-\textbf{Comentarios:} Los datos de cada organización están aislados lógicamente de los de las demás (arquitectura multi-tenant).\par
+\cuSubsection{RI-2: Información sobre usuarios y roles}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-2: Información sobre usuarios y roles.}\label{tab:ri-2}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-2: Información sobre usuarios y roles}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-2: Información sobre usuarios y roles} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-1} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-01, RF-02, RF-04, RF-05} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a los usuarios de gestión de la plataforma y a su rol.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador de usuario & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Organización & identificador de organización (RI-1) \\ \cline{2-3}
+  \cuLabel{} & Nombre y apellidos & 60 caracteres \\ \cline{2-3}
+  \cuLabel{} & Correo electrónico & 100 caracteres (único por organización) \\ \cline{2-3}
+  \cuLabel{} & Teléfono & 15 dígitos (opcional) \\ \cline{2-3}
+  \cuLabel{} & Rol & Superadministrador, Administrador, Gestor de censo o Auditor \\ \cline{2-3}
+  \cuLabel{} & Contraseña & se almacena solo su huella (hash) \\ \cline{2-3}
+  \cuLabel{} & Segundo factor activado & Sí o No \\ \cline{2-3}
+  \cuLabel{} & Estado de la cuenta & Activa, Bloqueada o Inactiva \\ \cline{2-3}
+  \cuLabel{} & Fecha del último acceso & dd/mm/aaaa hh:mm \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{Los votantes no son usuarios de gestión: se almacenan en el censo (RI-3). Se asume que un usuario pertenece a una única organización, salvo el Superadministrador, que pertenece a la plataforma.} \\ \hline
+\end{longtable}
 
-\subsection{RI-2: Información sobre usuarios y roles}
+\cuSubsection{RI-3: Información sobre censo}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-3: Información sobre censo.}\label{tab:ri-3}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-3: Información sobre censo}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-3: Información sobre censo} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-2} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-03, RF-05, RF-08, RF-14, RF-18} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a los votantes de cada organización.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador de votante & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Organización & identificador de organización (RI-1) \\ \cline{2-3}
+  \cuLabel{} & Nombre y apellidos & 60 caracteres \\ \cline{2-3}
+  \cuLabel{} & Correo electrónico & 100 caracteres \\ \cline{2-3}
+  \cuLabel{} & Teléfono & 15 dígitos (opcional) \\ \cline{2-3}
+  \cuLabel{} & Identificador externo & 50 caracteres (opcional, solo si el mecanismo de autenticación seleccionado lo requiere) \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El control de duplicados se hace mediante los datos definidos por la organización, como el correo electrónico; un identificador externo solo se conserva si resulta necesario para el mecanismo configurado.} \\ \hline
+\end{longtable}
 
-\textbf{Objetivos asociados:} OBJ-1\par
-\textbf{Requisitos asociados:} RF-01, RF-02, RF-04, RF-05\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a los usuarios de gestión de la plataforma y a su rol.\par
-\textbf{Datos específicos:} Identificador de usuario: entero positivo Organización: identificador de organización (RI-1) Nombre y apellidos: 60 caracteres Correo electrónico: 100 caracteres (único por organización) Teléfono: 15 dígitos (opcional) Rol: Superadministrador, Administrador o Auditor Contraseña: se almacena solo su huella (hash) Segundo factor activado: Sí o No Estado de la cuenta: Activa, Bloqueada o Inactiva Fecha del último acceso: dd/mm/aaaa hh:mm\par
-\textbf{Comentarios:} Los votantes no son usuarios de gestión: se almacenan en el censo (RI-3). Se asume que un usuario pertenece a una única organización, salvo el Superadministrador, que pertenece a la plataforma.\par
+\cuSubsection{RI-4: Información sobre procesos de votación}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-4: Información sobre procesos de votación.}\label{tab:ri-4}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-4: Información sobre procesos de votación}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-4: Información sobre procesos de votación} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-2} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-06, RF-07, RF-08, RF-09, RF-12, RF-13, RF-14} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a los procesos de votación y a su configuración.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador del proceso & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Organización & identificador de organización (RI-1) \\ \cline{2-3}
+  \cuLabel{} & Título & 150 caracteres \\ \cline{2-3}
+  \cuLabel{} & Descripción & 1000 caracteres \\ \cline{2-3}
+  \cuLabel{} & Fecha de apertura & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Fecha de cierre & dd/mm/aaaa hh:mm (posterior a la de apertura) \\ \cline{2-3}
+  \cuLabel{} & Estado & Borrador, Programado, Abierto, Cerrado, Escrutado o Archivado \\ \cline{2-3}
+  \cuLabel{} & Re-votación permitida & Sí o No \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El estado del proceso determina qué operaciones están permitidas (RF-08).} \\ \hline
+\end{longtable}
 
-\subsection{RI-3: Información sobre censo}
+\cuSubsection{RI-5: Información sobre papeletas}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-5: Información sobre papeletas.}\label{tab:ri-5}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-5: Información sobre papeletas}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-5: Información sobre papeletas} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-2} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-06, RF-09, RF-10, RF-11} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a la papeleta de cada proceso, incluidas sus traducciones.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Tipo de voto & Opción única o Sí/No/Abstención \\ \cline{2-3}
+  \cuLabel{} & Pregunta & 300 caracteres \\ \cline{2-3}
+  \cuLabel{} & Opciones (lista) & texto de la opción (200 caracteres) y orden (entero positivo) \\ \cline{2-3}
+  \cuLabel{} & Voto en blanco habilitado & Sí o No \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{Si falta una traducción, se muestra el texto en el idioma por defecto del proceso.} \\ \hline
+\end{longtable}
 
-\textbf{Objetivos asociados:} OBJ-2\par
-\textbf{Requisitos asociados:} RF-03, RF-05, RF-08, RF-14, RF-18\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a los votantes de cada organización.\par
-\textbf{Datos específicos:} Identificador de votante: entero positivo Organización: identificador de organización (RI-1) Nombre y apellidos: 60 caracteres Correo electrónico: 100 caracteres Teléfono: 15 dígitos (opcional) Identificador externo: 50 caracteres (opcional, solo si el mecanismo de autenticación seleccionado lo requiere)\par
-\textbf{Comentarios:} El control de duplicados se hace mediante los datos definidos por la organización, como el correo electrónico; un identificador externo solo se conserva si resulta necesario para el mecanismo configurado.\par
+\cuSubsection{RI-6: Información sobre votos (urna)}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-6: Información sobre votos (urna).}\label{tab:ri-6}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-6: Información sobre votos (urna)}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-6: Información sobre votos (urna)} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-3, OBJ-4} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-09, RF-10, RF-11, RF-13} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar los votos emitidos en cada proceso, sin ninguna relación con la identidad del votante.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador del voto & 36 caracteres (identificador aleatorio) \\ \cline{2-3}
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Contenido del voto & opción elegida \\ \cline{2-3}
+  \cuLabel{} & Fecha y hora de recepción & dd/mm/aaaa hh:mm:ss \\ \cline{2-3}
+  \cuLabel{} & Canal & En línea \\ \cline{2-3}
+  \cuLabel{} & Estado & Contabilizable o Sustituido \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El voto no contiene ningún identificador ni dato de contacto del votante. Cuando un votante vuelve a votar (RF-11), el voto anterior pasa a Sustituido, sin borrarse. Solo se escrutan los votos Contabilizables. En el MVP el estado Sustituido no se genera (D-03): se conserva como referencia de diseño para RF-11 (P9), y activarlo requiere implementar la sustitución y validarla con pruebas de concurrencia y unicidad.} \\ \hline
+\end{longtable}
 
-\subsection{RI-4: Información sobre procesos de votación}
+\cuSubsection{RI-7: Información sobre participación}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-7: Información sobre participación.}\label{tab:ri-7}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-7: Información sobre participación}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-7: Información sobre participación} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-3} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-08, RF-09, RF-11, RF-14} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar qué votantes han participado en cada proceso, sin indicar qué han votado.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Votante & identificador de votante (RI-3) \\ \cline{2-3}
+  \cuLabel{} & Ha votado & Sí o No \\ \cline{2-3}
+  \cuLabel{} & Fecha y hora del último voto & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Canal del voto & En línea \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{Este registro se guarda separado de la urna (RI-6) y no enlaza con ningún voto concreto. Permite calcular la participación y evitar votos duplicados (RF-08/09).} \\ \hline
+\end{longtable}
 
-\textbf{Objetivos asociados:} OBJ-2\par
-\textbf{Requisitos asociados:} RF-06, RF-07, RF-08, RF-09, RF-12, RF-13, RF-14.\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a los procesos de votación y a su configuración.\par
-\textbf{Datos específicos:} Identificador del proceso: entero positivo Organización: identificador de organización (RI-1) Título: 150 caracteres Descripción: 1000 caracteres Fecha de apertura: dd/mm/aaaa hh:mm Fecha de cierre: dd/mm/aaaa hh:mm (posterior a la de apertura) Estado: Borrador, Programado, Abierto, Cerrado, Escrutado o Archivado Re-votación permitida: Sí o No\par
-\textbf{Comentarios:} El estado del proceso determina qué operaciones están permitidas (RF-08).\par
+\cuSubsection{RI-8: Información sobre recibos de verificación}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-8: Información sobre recibos de verificación.}\label{tab:ri-8}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-8: Información sobre recibos de verificación}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-8: Información sobre recibos de verificación} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-3, OBJ-4} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-10, RF-11} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a los recibos que permiten al votante verificar su voto.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Código del recibo & 64 caracteres hexadecimales \\ \cline{2-3}
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Fecha y hora de emisión & dd/mm/aaaa hh:mm:ss \\ \cline{2-3}
+  \cuLabel{} & Estado & Vigente o Sustituido \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El recibo permite comprobar que el voto consta en la urna sin revelar su contenido. El recibo no se asocia a la identidad del votante.} \\ \hline
+\end{longtable}
 
-\subsection{RI-5: Información sobre papeletas}
+\cuSubsection{RI-9: Información sobre registro de auditoría de la urna}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-9: Información sobre registro de auditoría de la urna.}\label{tab:ri-9}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-9: Información sobre registro de auditoría de la urna}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-9: Información sobre registro de auditoría de la urna} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-4} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-07, RF-12} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar el registro encadenado de los eventos de la urna de cada proceso.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Número de secuencia & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Tipo de evento & Apertura, Voto recibido, Voto sustituido, Cierre o Publicación de huella \\ \cline{2-3}
+  \cuLabel{} & Fecha y hora & dd/mm/aaaa hh:mm:ss \\ \cline{2-3}
+  \cuLabel{} & Huella del evento & 64 caracteres hexadecimales \\ \cline{2-3}
+  \cuLabel{} & Huella del evento anterior & 64 caracteres hexadecimales \\ \cline{2-3}
+  \cuLabel{} & Huella final publicada & 64 caracteres hexadecimales (solo tras el cierre) \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{Cada evento incluye la huella del anterior, de modo que cualquier alteración rompe la cadena y se detecta al verificarla (RF-12). Los eventos de voto no incluyen datos del votante.} \\ \hline
+\end{longtable}
 
-\textbf{Objetivos asociados:} OBJ-2\par
-\textbf{Requisitos asociados:} RF-06, RF-09, RF-10, RF-11\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a la papeleta de cada proceso, incluidas sus traducciones.\par
-\textbf{Datos específicos:} Tipo de voto: Opción única o Sí/No/Abstención Pregunta: 300 caracteres Opciones (lista): texto de la opción (200 caracteres) y orden (entero positivo) Voto en blanco habilitado: Sí o No\par
-\textbf{Comentarios:} Si falta una traducción, se muestra el texto en el idioma por defecto del proceso.\par
+\cuSubsection{RI-10: Información sobre resultados y actas}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-10: Información sobre resultados y actas.}\label{tab:ri-10}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-10: Información sobre resultados y actas}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-10: Información sobre resultados y actas} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-4} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-13, RF-15, RF-16} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar el resultado del escrutinio de cada proceso y el acta generada.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Fecha del escrutinio & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Resultado por opción (lista) & opción, votos (entero positivo) y porcentaje (número real con 2 cifras decimales) \\ \cline{2-3}
+  \cuLabel{} & Votos en blanco & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Participación & número real (con 2 cifras decimales, en porcentaje) \\ \cline{2-3}
+  \cuLabel{} & Huella del resultado & 64 caracteres hexadecimales \\ \cline{2-3}
+  \cuLabel{} & Acta & fichero PDF \\ \cline{2-3}
+  \cuLabel{} & Fecha de generación del acta & dd/mm/aaaa hh:mm \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El resultado solo existe cuando el proceso está escrutado.} \\ \hline
+\end{longtable}
 
-\subsection{RI-6: Información sobre votos (urna)}
+\cuSubsection{RI-11: Información sobre notificaciones}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-11: Información sobre notificaciones.}\label{tab:ri-11}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-11: Información sobre notificaciones}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-11: Información sobre notificaciones} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-3} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-17} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información correspondiente a las notificaciones enviadas a los votantes y su estado de entrega.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador de notificación & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Votante & identificador de votante (RI-3) \\ \cline{2-3}
+  \cuLabel{} & Tipo & Invitación, Recordatorio, Cierre o Enlace pedido (desde el enlace general del proceso, D-70) \\ \cline{2-3}
+  \cuLabel{} & Canal & Correo electrónico \\ \cline{2-3}
+  \cuLabel{} & Plantilla & texto de hasta 1000 caracteres \\ \cline{2-3}
+  \cuLabel{} & Fecha y hora de envío & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Estado & Pendiente, Entregada o Fallida \\ \cline{2-3}
+  \cuLabel{} & Número de reintentos & entero de 1 cifra \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{Las plantillas y los canales los configura el Administrador de organización. Las notificaciones fallidas se pueden consultar (RF-17).} \\ \hline
+\end{longtable}
 
-\textbf{Objetivos asociados:} OBJ-3, OBJ-4\par
-\textbf{Requisitos asociados:} RF-09, RF-10, RF-11, RF-13\par
-\textbf{Descripción:} El sistema deberá almacenar los votos emitidos en cada proceso, sin ninguna relación con la identidad del votante.\par
-\textbf{Datos específicos:} Identificador del voto: 36 caracteres (identificador aleatorio) Proceso: identificador del proceso (RI-4) Contenido del voto: opción elegida Fecha y hora de recepción: dd/mm/aaaa hh:mm:ss Canal: En línea Estado: Contabilizable o Sustituido\par
-\textbf{Comentarios:} El voto no contiene ningún identificador ni dato de contacto del votante. Cuando un votante vuelve a votar (RF-11), el voto anterior pasa a Sustituido, sin borrarse. Solo se escrutan los votos Contabilizables. En el MVP el estado Sustituido no se genera (D-03): se conserva como referencia de diseño para RF-11 (P9), y activarlo requiere implementar la sustitución y validarla con pruebas de concurrencia y unicidad.\par
+\cuSubsection{RI-12: Información sobre acceso de votantes}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-12: Información sobre acceso de votantes.}\label{tab:ri-12}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-12: Información sobre acceso de votantes}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-12: Información sobre acceso de votantes} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-3} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-08, RF-17} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar la información necesaria para que cada votante acceda a la papeleta de un proceso abierto.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Proceso & identificador del proceso (RI-4) \\ \cline{2-3}
+  \cuLabel{} & Votante & identificador de votante (RI-3) \\ \cline{2-3}
+  \cuLabel{} & Enlace personal & 64 caracteres (identificador aleatorio) \\ \cline{2-3}
+  \cuLabel{} & Fecha de caducidad del enlace & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Código de verificación (OTP) & 6 dígitos, se almacena solo su huella \\ \cline{2-3}
+  \cuLabel{} & Fecha de caducidad del código & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Intentos fallidos & entero de 1 cifra \\ \cline{2-3}
+  \cuLabel{} & Bloqueado hasta & dd/mm/aaaa hh:mm \\ \cline{2-3}
+  \cuLabel{} & Enlace general del proceso & 22 caracteres (identificador aleatorio, uno por proceso; D-70) \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El enlace personal identifica a un único votante en un único proceso. Tras varios intentos fallidos, el acceso se bloquea temporalmente.} \\ \hline
+\end{longtable}
 
-\subsection{RI-7: Información sobre participación}
-
-\textbf{Objetivos asociados:} OBJ-3\par
-\textbf{Requisitos asociados:} RF-08, RF-09, RF-11, RF-14\par
-\textbf{Descripción:} El sistema deberá almacenar qué votantes han participado en cada proceso, sin indicar qué han votado.\par
-\textbf{Datos específicos:} Proceso: identificador del proceso (RI-4) Votante: identificador de votante (RI-3) Ha votado: Sí o No Fecha y hora del último voto: dd/mm/aaaa hh:mm Canal del voto: En línea\par
-\textbf{Comentarios:} Este registro se guarda separado de la urna (RI-6) y no enlaza con ningún voto concreto. Permite calcular la participación y evitar votos duplicados (RF-08/09).\par
-
-\subsection{RI-8: Información sobre recibos de verificación}
-
-\textbf{Objetivos asociados:} OBJ-3, OBJ-4\par
-\textbf{Requisitos asociados:} RF-10, RF-11\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a los recibos que permiten al votante verificar su voto.\par
-\textbf{Datos específicos:} Código del recibo: 64 caracteres hexadecimales Proceso: identificador del proceso (RI-4) Fecha y hora de emisión: dd/mm/aaaa hh:mm:ss Estado: Vigente o Sustituido\par
-\textbf{Comentarios:} El recibo permite comprobar que el voto consta en la urna sin revelar su contenido. El recibo no se asocia a la identidad del votante.\par
-
-\subsection{RI-9: Información sobre registro de auditoría de la urna}
-
-\textbf{Objetivos asociados:} OBJ-4\par
-\textbf{Requisitos asociados:} RF-07, RF-12\par
-\textbf{Descripción:} El sistema deberá almacenar el registro encadenado de los eventos de la urna de cada proceso.\par
-\textbf{Datos específicos:} Número de secuencia: entero positivo Proceso: identificador del proceso (RI-4) Tipo de evento: Apertura, Voto recibido, Voto sustituido, Cierre o Publicación de huella Fecha y hora: dd/mm/aaaa hh:mm:ss Huella del evento: 64 caracteres hexadecimales Huella del evento anterior: 64 caracteres hexadecimales Huella final publicada: 64 caracteres hexadecimales (solo tras el cierre)\par
-\textbf{Comentarios:} Cada evento incluye la huella del anterior, de modo que cualquier alteración rompe la cadena y se detecta al verificarla (RF-12). Los eventos de voto no incluyen datos del votante.\par
-
-\subsection{RI-10: Información sobre resultados y actas}
-
-\textbf{Objetivos asociados:} OBJ-4\par
-\textbf{Requisitos asociados:} RF-13, RF-15, RF-16\par
-\textbf{Descripción:} El sistema deberá almacenar el resultado del escrutinio de cada proceso y el acta generada.\par
-\textbf{Datos específicos:} Proceso: identificador del proceso (RI-4) Fecha del escrutinio: dd/mm/aaaa hh:mm Resultado por opción (lista): opción, votos (entero positivo) y porcentaje (número real con 2 cifras decimales) Votos en blanco: entero positivo Participación: número real (con 2 cifras decimales, en porcentaje) Huella del resultado: 64 caracteres hexadecimales Acta: fichero PDF Fecha de generación del acta: dd/mm/aaaa hh:mm\par
-\textbf{Comentarios:} El resultado solo existe cuando el proceso está escrutado.\par
-
-\subsection{RI-11: Información sobre notificaciones}
-
-\textbf{Objetivos asociados:} OBJ-3\par
-\textbf{Requisitos asociados:} RF-17\par
-\textbf{Descripción:} El sistema deberá almacenar la información correspondiente a las notificaciones enviadas a los votantes y su estado de entrega.\par
-\textbf{Datos específicos:} Identificador de notificación: entero positivo Proceso: identificador del proceso (RI-4) Votante: identificador de votante (RI-3) Tipo: Invitación, Recordatorio, Cierre Canal: Correo electrónico Plantilla: texto de hasta 1000 caracteres Fecha y hora de envío: dd/mm/aaaa hh:mm Estado: Pendiente, Entregada o Fallida Número de reintentos: entero de 1 cifra\par
-\textbf{Comentarios:} Las plantillas y los canales los configura el Administrador de organización. Las notificaciones fallidas se pueden consultar (RF-17).\par
-
-\subsection{RI-12: Información sobre acceso de votantes}
-
-\textbf{Objetivos asociados:} OBJ-3\par
-\textbf{Requisitos asociados:} RF-08, RF-17\par
-\textbf{Descripción:} El sistema deberá almacenar la información necesaria para que cada votante acceda a la papeleta de un proceso abierto.\par
-\textbf{Datos específicos:} Proceso: identificador del proceso (RI-4) Votante: identificador de votante (RI-3) Enlace personal: 64 caracteres (identificador aleatorio) Fecha de caducidad del enlace: dd/mm/aaaa hh:mm Código de verificación (OTP): 6 dígitos, se almacena solo su huella Fecha de caducidad del código: dd/mm/aaaa hh:mm Intentos fallidos: entero de 1 cifra Bloqueado hasta: dd/mm/aaaa hh:mm\par
-\textbf{Comentarios:} El enlace personal identifica a un único votante en un único proceso. Tras varios intentos fallidos, el acceso se bloquea temporalmente.\par
-
-\subsection{RI-13: Información sobre trazabilidad de acciones administrativas}
-
-\textbf{Objetivos asociados:} OBJ-4\par
-\textbf{Requisitos asociados:} RF-19\par
-\textbf{Descripción:} El sistema deberá almacenar el registro de las acciones administrativas realizadas en la plataforma.\par
-\textbf{Datos específicos:} Identificador de acción: entero positivo Fecha y hora: dd/mm/aaaa hh:mm:ss Usuario: identificador de usuario (RI-2) Organización: identificador de organización (RI-1) Tipo de acción: 50 caracteres Objeto afectado: 100 caracteres Detalle: 500 caracteres\par
-\textbf{Comentarios:} El registro lo crea el Sistema automáticamente y no se puede modificar ni borrar. Es distinto del registro de auditoría de la urna (RI-10), que solo recoge eventos de la votación.\par
+\cuSubsection{RI-13: Información sobre trazabilidad de acciones administrativas}
+\begin{longtable}{|p{\cuLab}|p{\riDato}|p{\riFmt}|}
+  \caption{RI-13: Información sobre trazabilidad de acciones administrativas.}\label{tab:ri-13}\\
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-13: Información sobre trazabilidad de acciones administrativas}} \\ \hline \endfirsthead
+  \hline \multicolumn{3}{|>{\columncolor{cuHead}}p{\cuAll}|}{\textbf{RI-13: Información sobre trazabilidad de acciones administrativas} (continuación)} \\ \hline \endhead
+  \cuLabel{Objetivos} & \multicolumn{2}{p{\riWide}|}{OBJ-4} \\* \cuKeepHline
+  \cuLabel{Requisitos} & \multicolumn{2}{p{\riWide}|}{RF-19} \\* \cuKeepHline
+  \cuLabel{Descripción} & \multicolumn{2}{p{\riWide}|}{El sistema deberá almacenar el registro de las acciones administrativas realizadas en la plataforma.} \\ \hline
+  \cuLabel{Datos específicos} & \textbf{Dato} & \textbf{Formato} \\* \cuKeepCline
+  \cuLabel{} & Identificador de acción & entero positivo \\ \cline{2-3}
+  \cuLabel{} & Fecha y hora & dd/mm/aaaa hh:mm:ss \\ \cline{2-3}
+  \cuLabel{} & Usuario & identificador de usuario (RI-2) \\ \cline{2-3}
+  \cuLabel{} & Organización & identificador de organización (RI-1) \\ \cline{2-3}
+  \cuLabel{} & Tipo de acción & 50 caracteres \\ \cline{2-3}
+  \cuLabel{} & Objeto afectado & 100 caracteres \\ \cline{2-3}
+  \cuLabel{} & Detalle & 500 caracteres \\ \hline
+  \cuLabel{Comentarios} & \multicolumn{2}{p{\riWide}|}{El registro lo crea el Sistema automáticamente y no se puede modificar ni borrar. Es distinto del registro de auditoría de la urna (RI-9), que solo recoge eventos de la votación.} \\ \hline
+\end{longtable}
 
 \section{Requisitos no funcionales}
 \label{sec:rnf-detallados}
@@ -702,7 +841,7 @@ asocian a un caso de uso concreto.
 \textbf{Objetivos asociados:} OBJ-1\par
 \textbf{Requisitos asociados:} RF-01\par
 \textbf{Descripción:} Ningún usuario accede a datos de otra organización, comprobado con pruebas.\par
-\textbf{Comentarios:} Verificación: pruebas de acceso cruzado entre tenants.\par
+\textbf{Comentarios:} Verificación: pruebas de acceso cruzado entre tenants. Resultado de la prueba del 02/12/2026 por el gateway con el entorno local completo: los 38 accesos directos de una segunda organización a recursos de la primera responden 403 o 404 sin datos, y nada cambia en la primera (RNF-15 aceptado).\par
 
 \subsection{RNF-16: Protección de datos (RGPD)}
 

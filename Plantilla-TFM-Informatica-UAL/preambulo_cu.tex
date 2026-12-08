@@ -8,6 +8,11 @@
 \newlength{\cuText}\setlength{\cuText}{\dimexpr\textwidth-\cuLab-\cuNum-6\tabcolsep-4\arrayrulewidth\relax}
 \newlength{\cuWide}\setlength{\cuWide}{\dimexpr\cuNum+\cuText+2\tabcolsep+\arrayrulewidth\relax}
 \newlength{\cuAll}\setlength{\cuAll}{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}
+% Requisitos de información en tabla (reunión con el tutor del 04/12/2026): columna «Dato» y columna «Formato».
+% Las genera scripts/memoria/ri-a-tabla.py.
+\newlength{\riDato}\setlength{\riDato}{4.2cm}
+\newlength{\riFmt}\setlength{\riFmt}{\dimexpr\textwidth-\cuLab-\riDato-6\tabcolsep-4\arrayrulewidth\relax}
+\newlength{\riWide}\setlength{\riWide}{\dimexpr\riDato+\riFmt+2\tabcolsep+\arrayrulewidth\relax}
 \newcommand{\cuLabel}[1]{\textbf{#1}}
 % Líneas que no dejan punto de corte de página detrás (revisión C4, 23/11/2026). En longtable,
 % \hline y \cline dejan un punto de corte después de la línea aunque la fila acabe en \\*; estas

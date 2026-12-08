@@ -44,14 +44,16 @@ describe('PublicResultsPage (resultado público)', () => {
     await page.ionViewWillEnter();
     expect(page.result()).toEqual(RESULT);
     expect(page.loading()).toBe(false);
-    await vi.waitFor(() => expect(page.verification()).toBe('mismatch'));
+    // The recomputation hashes in WebCrypto: slow when the whole suite runs (1 s by default was not enough, 08/12)
+    await vi.waitFor(() => expect(page.verification()).toBe('mismatch'), { timeout: 5_000 });
   });
 
   it('reports a recomputation that could not be done', async () => {
     api.countedVotes.mockRejectedValue(new Error('down'));
     const page = open();
     await page.ionViewWillEnter();
-    await vi.waitFor(() => expect(page.verification()).toBe('error'));
+    // The recomputation hashes in WebCrypto: slow when the whole suite runs (1 s by default was not enough, 08/12)
+    await vi.waitFor(() => expect(page.verification()).toBe('error'), { timeout: 5_000 });
   });
 
   it('tells an unknown link (404 or 400) from a service failure', async () => {

@@ -6,6 +6,7 @@
 // Usage, from the repository root, with the whole stack running (infra, five services, gateway):
 //   set DEMO_PASSWORD=<password for the demo management accounts>
 //   node scripts/demo/seed-ual.mjs
+// TRIBUNAL_EMAILS (optional): real addresses of the three board accounts «Tribunal 1–3» (ADMIN); see below.
 // DEMO_SUFFIX (optional, e.g. 2): creates a new set of censuses and processes whose names end in « · 2», with fresh
 // voters, instead of reusing the existing ones (once all the voters of a run have voted, a new run needs a suffix).
 // Reads infra/.env (Keycloak bootstrap admin). Writes the access summary to .local/demo-ual.md (git-ignored).
@@ -39,7 +40,14 @@ const DEMO_MANAGERS = {
   censo: { fullName: 'Gestión de censo UAL demo', email: 'censo@ual.test', role: 'CENSUS_MANAGER' },
   auditor: { fullName: 'Auditoría UAL demo', email: 'auditor@ual.test', role: 'AUDITOR' },
 };
-const MANAGERS = MODE === 'accounts' ? LOCAL_ACCOUNTS : DEMO_MANAGERS;
+// IMP-88 (tutor meeting 04/12/2026): three ADMIN accounts for the examining board, «Tribunal 1» to «Tribunal 3».
+// TRIBUNAL_EMAILS (optional, comma-separated, up to 3): their real addresses, needed in remote mode (the login code
+// goes to that mailbox); otherwise tribunal1@ual.test… (codes in Mailpit).
+const TRIBUNAL_EMAILS = (process.env.TRIBUNAL_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+if (TRIBUNAL_EMAILS.length > 3) throw new Error('TRIBUNAL_EMAILS: three addresses at most');
+const TRIBUNAL = Object.fromEntries([1, 2, 3].map((n) => [`tribunal${n}`,
+  { fullName: `Tribunal ${n}`, email: TRIBUNAL_EMAILS[n - 1] ?? `tribunal${n}@ual.test`, role: 'ADMIN' }]));
+const MANAGERS = MODE === 'accounts' ? LOCAL_ACCOUNTS : { ...DEMO_MANAGERS, ...TRIBUNAL };
 const voters = (key, label, n) => Array.from({ length: n }, (_, i) => ({
   fullName: `${label} · Votante ${i + 1}`, email: `${key}.votante${i + 1}@ual.test`,
   institutionalId: `UAL-${key.toUpperCase()}-${i + 1}`, preferredLanguage: i % 3 === 2 ? 'en' : 'es',

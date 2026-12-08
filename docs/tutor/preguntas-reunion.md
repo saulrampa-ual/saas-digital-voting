@@ -1,6 +1,6 @@
 # Preguntas para la reunión con el tutor (Javier Criado)
 
-Preparado el 20/11/2026 y actualizado el 27/11/2026 (reunión prevista el lunes 30/11/2026 por la tarde). Base: `docs/ai/PLAN.md` (preguntas Q-01 a Q-13 y sección 9), `docs/ai/PROGRESS.md`,
+Preparado el 20/11/2026 y actualizado el 27/11/2026 y el 02/12/2026 (reunión por videoconferencia el viernes 04/12/2026 a las 12:00, pendiente de que el tutor confirme). Base: `docs/ai/PLAN.md` (preguntas Q-01 a Q-13 y sección 9), `docs/ai/PROGRESS.md`,
 `docs/ai/IMPROVEMENTS.md`, la memoria y el correo enviado al tutor el 13/11/2026.
 
 ## Cómo usar este documento
@@ -15,6 +15,51 @@ Preparado el 20/11/2026 y actualizado el 27/11/2026 (reunión prevista el lunes 
   detalle.
 - Durante la reunión, anotar la respuesta en la columna «Respuesta» de la tabla de resumen y, después, pasarla a
   `PLAN.md` (y a `DECISIONS.md` si cierra una decisión).
+
+## Cambios desde el 30/11/2026 (reunión por videoconferencia, viernes 04/12/2026 a las 12:00)
+
+- **Correo enviado al tutor (30/11):** estado y preguntas 1–7 del correo (equivalen a las 1–4, 6–8 de este documento).
+  Respondió el 02/12 proponiendo videoconferencia el jueves 03/12 a las 11:00 o el viernes 04/12 a las 12:00.
+- **Evaluación de los Must de extremo a extremo** (plan `docs/evaluation/plan-must-parciales.md`): con el stack local
+  completo, protocolo con el criterio fijado antes de medir y comprobación de la versión que responde.
+  **Aceptados: RNF-7** (01/12, cuatro papeletas), **RNF-12** (01/12, 5 × 20 envíos simultáneos) y **RNF-13** (02/12).
+  **RNF-15** (02/12, ejecución 2; la 1 se repitió por validez). Quedan RNF-11, RNF-14 y RNF-16. Con esto, **7 de 10
+  Must aceptados** (RNF-1, 3, 6, 7, 12, 13 y 15).
+- **Dos fallos reales encontrados por las pruebas de RNF-13 y corregidos** (aprobados por el autor): IMP-85 (D-66,
+  los textos de la pregunta y de las opciones no entraban en la huella de la papeleta; cambiarlos en la base no se
+  detectaba) e IMP-86 (D-67, el rol de la base de datos de identity podía desactivar la protección del registro de
+  acciones). Se informa el resultado antes y después de cada corrección.
+- **Límites declarados antes de medir:** L1 (cambiar la opción de un voto antes del escrutinio no se detecta), L2
+  (reescritura completa de la cadena antes de publicar la huella final) y L3 (un superusuario de PostgreSQL puede editar
+  el registro de acciones).
+- **Preguntas nuevas: 14–16** (abajo).
+
+## 14. Evaluación de los Must y fallos corregidos
+
+**Contexto.** Siete Must aceptados con pruebas de extremo a extremo; dos fallos encontrados y corregidos (IMP-85,
+IMP-86), con la serie anterior a la corrección conservada.
+
+**Preguntas.** ¿Le parece bien presentar en la memoria el resultado «no se cumple en la versión X; con la corrección,
+se cumple», como se hizo con H1c? ¿Acepta los límites L1–L3 declarados?
+
+**Propuesta.** Sí a ambas: es lo que hace creíble la evaluación (OE5).
+
+## 15. RNF-14: HTTPS sin despliegue
+
+**Contexto.** RNF-14 pide HTTPS; el TFM solo se ejecuta en local. Opción A: TLS local en el gateway y Keycloak con un
+certificado propio y una prueba de que por HTTP no se sirven datos. Opción B: dejar HTTPS ligado al despliegue
+(IMP-32) y RNF-14 en «evidencia parcial».
+
+**Pregunta.** ¿Cuál prefiere?
+
+**Propuesta.** A, si hay tiempo (unas 4 horas); si no, B, declarado como limitación.
+
+## 16. Lo que queda hasta la entrega
+
+**Contexto.** Faltan RNF-11 (prueba de no correlación), RNF-14 y RNF-16 (inventario de datos
+personales y borrado de extremo a extremo), y después la revisión editorial de la memoria (C4) y la defensa.
+
+**Pregunta.** ¿Hay algo de esta lista que prefiera recortar o priorizar?
 
 ## Cambios desde el 22/11/2026
 
@@ -41,19 +86,22 @@ Preparado el 20/11/2026 y actualizado el 27/11/2026 (reunión prevista el lunes 
 
 | N.º | Tema | Qué se le pide | Bloquea | Respuesta |
 | --- | --- | --- | --- | --- |
-| 1 | Formato de los casos de uso en tabla | Aprobar el formato (RF-01 y RF-09 ya convertidos) | Convertir el resto de CU en la memoria | |
-| 2 | Diagramas de casos de uso simplificados | Aprobar los de gestión y votación | Incluirlos en la memoria | |
-| 3 | Prioridades MoSCoW de los RNF (Q-13) | Confirmar o cambiar la tabla 7.1 | Quitar los asteriscos de la tabla 7.1 | |
-| 4 | SSO con cuentas `@inlumine.ual.es` (M6/A9) | Aceptar que quede como trabajo futuro | Quitar el comentario del texto de limitaciones (ya escrito) y tabla de RF | |
-| 5 | Identificador institucional oculto (M6b) | Confirmar que es correcto no mostrarlo | Ninguno (aplicado, `e87aed8`) | |
-| 6 | H1c rechazada (prueba de carga) | Aceptar el resultado documentado; no bajar a 200 sin cambiar RNF-17 (opciones A, B, C) | Conclusiones y defensa | |
-| 7 | H1a (accesibilidad manual) | Confirmar la aceptación con el Narrador y la corrección previa | Tabla 13.1 y conclusiones | |
-| 8 | Alcance final del MVP | Confirmar lo que queda fuera | Tablas 1.1 y 4.3 | |
-| 9 | Limitaciones de las sesiones de usabilidad | Aceptar cómo están descritas | Capítulo 13 | |
-| 10 | Revisión heurística (M3), hecha | Confirmar que vale con un compañero como segundo evaluador y cómo se declara que el primero es el autor | Tabla 13.2 (ya actualizada) | |
-| 11 | Entrega al director y entrega oficial | Fechas y qué se entrega | Calendario final | |
-| 12 | Defensa | Plantilla, demo y formato | Presentación | |
-| 13 | Próximas revisiones (Q-10) | Cuándo y qué quiere ver | Calendario de C4 | |
+| 1 | Formato de los casos de uso en tabla | Aprobar el formato (RF-01 y RF-09 ya convertidos) | Convertir el resto de CU en la memoria || Aprobado; añadir también los requisitos de información en tabla (04/12). |
+| 2 | Diagramas de casos de uso simplificados | Aprobar los de gestión y votación | Incluirlos en la memoria || No tal cual: monigotes, casos específicos por rol y herencia; hacerlos en PlantUML (04/12). |
+| 3 | Prioridades MoSCoW de los RNF (Q-13) | Confirmar o cambiar la tabla 7.1 | Quitar los asteriscos de la tabla 7.1 || Decide el autor; se mantienen (04/12). |
+| 4 | SSO con cuentas `@inlumine.ual.es` (M6/A9) | Aceptar que quede como trabajo futuro | Quitar el comentario del texto de limitaciones (ya escrito) y tabla de RF || Trabajo futuro por ahora; Javi pregunta a Paco por un entorno de prueba (04/12). |
+| 5 | Identificador institucional oculto (M6b) | Confirmar que es correcto no mostrarlo | Ninguno (aplicado, `e87aed8`) || No se trató; se mantiene como está (04/12). |
+| 6 | H1c rechazada (prueba de carga) | Aceptar el resultado documentado; no bajar a 200 sin cambiar RNF-17 (opciones A, B, C) | Conclusiones y defensa || Intentar mejorarlo cuando esté lo prioritario y documentar toda la traza (04/12). |
+| 7 | H1a (accesibilidad manual) | Confirmar la aceptación con el Narrador y la corrección previa | Tabla 13.1 y conclusiones || No se trató; el autor mantiene la corrección previa y el Narrador (04/12). |
+| 8 | Alcance final del MVP | Confirmar lo que queda fuera | Tablas 1.1 y 4.3 || Sin objeciones; objetivos del anteproyecto cubiertos. Alcance cerrado (04/12). |
+| 9 | Limitaciones de las sesiones de usabilidad | Aceptar cómo están descritas | Capítulo 13 || No se trató; se mantienen (04/12). |
+| 10 | Revisión heurística (M3), hecha | Confirmar que vale con un compañero como segundo evaluador y cómo se declara que el primero es el autor | Tabla 13.2 (ya actualizada) || No se trató; se mantiene como está (04/12). |
+| 11 | Entrega al director y entrega oficial | Fechas y qué se entrega | Calendario final || Revisa del 14 al 18/12; sin contacto del 23/12 al 07/01 (04/12). |
+| 12 | Defensa | Plantilla, demo y formato | Presentación || Presencial; sin plantilla; demo en vivo con el tribunal votando + vídeo de respaldo; 25–30 min (04/12). |
+| 13 | Próximas revisiones (Q-10) | Cuándo y qué quiere ver | Calendario de C4 || Semana del 14 al 18/12; mandarle las diapositivas antes; ensayo online tras depositar la memoria (04/12). |
+| 14 | Must evaluados y fallos corregidos (nueva) | Presentar antes/después y aceptar L1–L3 | Capítulo 13 | No se trató; el autor lo presenta así (04/12). |
+| 15 | RNF-14: HTTPS sin despliegue (nueva) | Opción A (TLS local) o B (limitación) | Tabla 13.2 | No se trató; el autor elige B: limitación, ligado al despliegue (04/12). |
+| 16 | Lo que queda hasta la entrega (nueva) | Recortar o priorizar | Calendario | Se sigue con RNF-11, RNF-16 y RNF-14 (sin HTTPS) y la defensa (04/12). |
 
 ---
 

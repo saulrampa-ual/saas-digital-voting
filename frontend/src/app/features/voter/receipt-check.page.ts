@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonInput, IonSpinner, IonText, IonTitle,
@@ -13,7 +13,8 @@ type Result = 'present' | 'absent' | 'unknownProcess' | 'error' | null;
 
 /**
  * B5: anyone with a receipt code can check that it is in the ballot box (RF-10). It never shows the vote. The code
- * arrives through the navigation state from B4 (not in the URL) or is typed by the voter.
+ * arrives through the navigation state from B4 (not in the URL), from the QR of the PDF receipt (after «#», which no
+ * server receives; IMP-89) or is typed by the voter.
  */
 @Component({
   selector: 'app-receipt-check',
@@ -101,19 +102,27 @@ type Result = 'present' | 'absent' | 'unknownProcess' | 'error' | null;
     .secure { text-align: center; margin: 0; font-size: 0.875rem; }
   `,
 })
-export class ReceiptCheckPage {
+export class ReceiptCheckPage implements OnInit {
   readonly processId = input.required<string>();
 
   private readonly api = inject(VoterApiService);
   protected readonly code = signal<string>(
     (inject(Router).currentNavigation()?.extras.state?.['receiptCode'] as string | undefined)
-      ?? (history.state?.receiptCode as string | undefined) ?? '',
+      ?? (history.state?.receiptCode as string | undefined) ?? codeInFragment() ?? '',
   );
   /** The code arrived from the receipt screen (B4), not typed by the voter. */
   protected readonly prefilled = this.code() !== '';
   protected readonly busy = signal(false);
   protected readonly formatError = signal(false);
   protected readonly result = signal<Result>(null);
+
+  /**
+   * IMP-89: the QR of the PDF receipt opens this page with the code after «#»: it is checked straight away. In ngOnInit,
+   * not in the constructor: the required input `processId` is not set yet there (found by the E2E test, 06/12/2026).
+   */
+  ngOnInit(): void {
+    if (this.prefilled && codeInFragment() === this.code()) void this.check();
+  }
 
   protected async check(): Promise<void> {
     const code = this.code().trim().toLowerCase();
@@ -131,4 +140,14 @@ export class ReceiptCheckPage {
       this.busy.set(false);
     }
   }
+}
+
+/**
+ * IMP-89: code carried by the QR of the PDF receipt, after «#». Opening the page does not send the fragment to any
+ * server (tunnel, dev server, gateway); the check itself sends the code to the ballot box, as when it is typed. Only
+ * a well-formed code is taken.
+ */
+export function codeInFragment(): string | null {
+  const fragment = decodeURIComponent(globalThis.location?.hash?.slice(1) ?? '').trim().toLowerCase();
+  return /^[0-9a-f]{64}$/.test(fragment) ? fragment : null;
 }

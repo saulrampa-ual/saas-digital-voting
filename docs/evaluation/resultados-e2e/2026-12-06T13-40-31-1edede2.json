@@ -1,0 +1,39 @@
+{
+  "prueba": "E2E flujo completo (interfaz)",
+  "fecha": "2026-12-06T13:41:04.450Z",
+  "commit": "1edede2",
+  "versionValida": false,
+  "avisosVersion": [
+    "voter-access-service: service started before its jar was built (old process?)",
+    "ballot-box-service: service started before its jar was built (old process?)"
+  ],
+  "proceso": null,
+  "resultado": "FALLO en E04",
+  "pasos": [
+    {
+      "id": "E01",
+      "what": "Iniciar sesión en la consola (contraseña y código de Mailpit)",
+      "result": "OK",
+      "ms": 11236
+    },
+    {
+      "id": "E02",
+      "what": "Crear proceso, paso 1: título y visibilidad del resultado",
+      "result": "OK",
+      "ms": 1119
+    },
+    {
+      "id": "E03",
+      "what": "Paso 2: calendario (abre en 3 min, cierra 6 min después)",
+      "result": "OK",
+      "ms": 180
+    },
+    {
+      "id": "E04",
+      "what": "Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores",
+      "result": "FALLO",
+      "ms": 15592,
+      "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/Prueba E2E mxbw2rhn · lista/).first() to be visible\u001b[22m\n"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "prueba": "E2E flujo completo (interfaz)",
+  "fecha": "2026-12-06T14:53:42.420Z",
+  "commit": "1edede2",
+  "versionValida": true,
+  "avisosVersion": [],
+  "proceso": 7,
+  "resultado": "FALLO en E14",
+  "pasos": [
+    {
+      "id": "E01",
+      "what": "Iniciar sesión en la consola (contraseña y código de Mailpit)",
+      "result": "OK",
+      "ms": 4492
+    },
+    {
+      "id": "E02",
+      "what": "Crear proceso, paso 1: título y visibilidad del resultado",
+      "result": "OK",
+      "ms": 1066
+    },
+    {
+      "id": "E03",
+      "what": "Paso 2: calendario (abre en 3 min, cierra 6 min después)",
+      "result": "OK",
+      "ms": 117
+    },
+    {
+      "id": "E04",
+      "what": "Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores",
+      "result": "OK",
+      "ms": 746
+    },
+    {
+      "id": "E05",
+      "what": "Paso 4: papeleta de opción única con dos opciones y crear el proceso",
+      "result": "OK",
+      "ms": 6429,
+      "detail": {
+        "processId": 7
+      }
+    },
+    {
+      "id": "E06",
+      "what": "Programar el proceso (confirmación) y comprobar que llegan las invitaciones",
+      "result": "OK",
+      "ms": 7022
+    },
+    {
+      "id": "E07",
+      "what": "Compartir la votación: obtener el enlace general (IMP-91)",
+      "result": "OK",
+      "ms": 248
+    },
+    {
+      "id": "E08",
+      "what": "Enlace general: pedir el enlace con un correo del censo",
+      "result": "OK",
+      "ms": 9110
+    },
+    {
+      "id": "E09",
+      "what": "El enlace de la invitación anterior ya no vale",
+      "result": "OK",
+      "ms": 426
+    },
+    {
+      "id": "E10",
+      "what": "Enlace general con un correo fuera del censo: mismo mensaje y ningún correo",
+      "result": "OK",
+      "ms": 30442
+    },
+    {
+      "id": "E11",
+      "what": "Esperar la apertura y votar desde el móvil (código, papeleta, revisar, confirmar)",
+      "result": "OK",
+      "ms": 143273
+    },
+    {
+      "id": "E12",
+      "what": "Descargar el comprobante en PDF (IMP-89)",
+      "result": "OK",
+      "ms": 837,
+      "detail": {
+        "file": "comprobante-voto-7.pdf"
+      }
+    },
+    {
+      "id": "E13",
+      "what": "Volver a abrir el enlace: «Ya has votado» con salida «Comprobar mi recibo» (IMP-90)",
+      "result": "OK",
+      "ms": 66344
+    },
+    {
+      "id": "E14",
+      "what": "Comprobar el recibo con el enlace del QR (código tras «#»)",
+      "result": "FALLO",
+      "ms": 20145,
+      "error": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/Tu voto está en la urna/) to be visible\u001b[22m\n"
+    }
+  ]
+}

@@ -16,6 +16,8 @@ import { AuthService, PROCESS_DRAFT_PREFIX } from '../../../core/auth/auth.servi
 import { LanguageService } from '../../../core/i18n/language.service';
 import { LocalDatePipe } from '../../../shared/pipes/local-date.pipe';
 import { AdminPageComponent } from '../admin-page.component';
+import { Census } from '../../../core/admin/census-api.service';
+import { CensusListComponent } from './census-list.component';
 
 /** Editable copy of `ProcessData` with both languages always present as strings. */
 interface FormModel {
@@ -72,8 +74,7 @@ const STEP_OF_FIELD: Record<string, Step> = {
   selector: 'app-process-form',
   imports: [
     AdminPageComponent, RouterLink, IonButton, IonCheckbox, IonIcon, IonInput, IonItem, IonLabel, IonRadio,
-    IonRadioGroup, IonSegment, IonSegmentButton, IonSpinner, IonText, IonTextarea, NgTemplateOutlet, TranslatePipe, LocalDatePipe,
-  ],
+    IonRadioGroup, IonSegment, IonSegmentButton, IonSpinner, IonText, IonTextarea, NgTemplateOutlet, TranslatePipe, LocalDatePipe, CensusListComponent],
   templateUrl: './process-form.page.html',
   host: { '(window:beforeunload)': 'beforeUnload($event)' },
   styleUrl: './process-form.page.scss',
@@ -81,6 +82,11 @@ const STEP_OF_FIELD: Record<string, Step> = {
 export class ProcessFormPage implements OnInit {
   /** Present when editing (`/admin/procesos/:id/editar`). */
   readonly id = input<string>();
+  /**
+   * Query parameter `paso` (basics, calendar, census, ballot): the detail page links each problem found when
+   * scheduling to the step that fixes it, which opens with its errors already shown.
+   */
+  readonly paso = input<string>();
 
   private readonly api = inject(ProcessApiService);
   private readonly router = inject(Router);
@@ -167,11 +173,21 @@ export class ProcessFormPage implements OnInit {
       }
       if (!this.notEditable()) this.restoreDraft();
       this.preselectOnlyCensus();
+      this.openRequestedStep();
     } catch {
       this.serverDetail.set(this.translate.instant('common.loadError'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Opens the step named in `paso` when editing, with the errors of that step at their fields. */
+  private openRequestedStep(): void {
+    const requested = this.paso() as Step | undefined;
+    if (!this.id() || this.notEditable() || !requested || !STEPS.includes(requested)) return;
+    this.step.set(requested);
+    this.visited.update((visited) => new Set([...visited, requested]));
+    this.stepErrors.set(this.validate(requested));
   }
 
   protected update(change: Partial<FormModel>): void {
@@ -373,6 +389,14 @@ export class ProcessFormPage implements OnInit {
       this.stepErrors.set([]);
       this.focusHeading();
     }
+  }
+
+  /** IMP-87: the census written as a list is selected at once (it is new, so it goes first). */
+  protected onListCreated(census: Census): void {
+    this.censuses.update((list) => [{ id: census.id, name: census.name, voterCount: census.voterCount, frozen: census.frozen }, ...list]);
+    this.update({ censusId: census.id });
+    this.onlyCensus.set(false);
+    this.stepErrors.set([]);
   }
 
   protected next(): void {

@@ -17,7 +17,19 @@
     @if (actionError()) {
       <div class="server-error" role="alert">
         <p>{{ actionError() }}</p>
-        @if (issues().length) { <ul>@for (i of issues(); track i.field + i.message) { <li>{{ i.message }}</li> }</ul> }
+        @if (issues().length) {
+          <ul>
+            @for (i of issues(); track i.field + i.message) {
+              <li>
+                {{ i.message }}
+                @if (p.status === 'DRAFT' && fixStep(i.field); as step) {
+                  <a class="fix" [routerLink]="['/admin/procesos', p.id, 'editar']" [queryParams]="{ paso: step }">
+                    {{ 'admin.process.fixLinks.' + step | translate }}</a>
+                }
+              </li>
+            }
+          </ul>
+        }
       </div>
     }
 
@@ -66,6 +78,10 @@
         }
         <div class="info"><ion-icon name="time-outline" aria-hidden="true"></ion-icon>
           <p>{{ 'admin.process.automatic' | translate }}</p></div>
+        @if (canManage && (p.status === 'SCHEDULED' || p.status === 'OPEN')) {
+          <!-- IMP-91: general link to send by WhatsApp; the personal link still arrives only by email -->
+          <app-share-link-panel [processId]="p.id" [processTitle]="p.title | localized: language() : p.defaultLanguage" />
+        }
       </section>
 
       @if (showChecks()) {

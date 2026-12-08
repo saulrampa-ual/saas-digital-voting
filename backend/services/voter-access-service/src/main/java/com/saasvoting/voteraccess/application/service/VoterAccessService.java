@@ -25,6 +25,7 @@ import com.saasvoting.voteraccess.domain.model.ProcessSnapshot;
 import com.saasvoting.voteraccess.domain.model.ProcessStatus;
 import com.saasvoting.voteraccess.domain.model.ResultsToken;
 import com.saasvoting.voteraccess.domain.model.RollEntry;
+import com.saasvoting.voteraccess.domain.model.ShareCodeRejectedException;
 import com.saasvoting.voteraccess.domain.model.VotingToken;
 import com.saasvoting.voteraccess.domain.model.VotingTokenStatus;
 import com.saasvoting.voteraccess.domain.model.WrongCodeException;
@@ -33,7 +34,9 @@ import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
@@ -182,6 +185,78 @@ public final class VoterAccessService implements VoterAccessUseCase {
             case Granted granted -> granted.access();
             case Rejected rejected -> throw rejected.error();
         };
+    }
+
+    @Override
+    public void sendCodeByEmail(long processId, String email) {
+        String normalized = normalizedEmail(email);
+        if (normalized.isEmpty()) {
+            return;
+        }
+        unitOfWork.inTransaction(() -> {
+            Instant now = clock.instant();
+            Optional<ProcessSnapshot> process = snapshots.find(processId);
+            Optional<RollEntry> entry = roll.findEntryByEmail(processId, normalized);
+            if (process.isEmpty() || entry.isEmpty() || !process.get().isOpenAt(now)
+                    || process.get().authentication() != VoterAuthentication.EMAIL_CODE
+                    || roll.findParticipation(entry.get().id()).hasVoted()) {
+                return null;
+            }
+            AccessCredential credential = roll.lockCredential(entry.get().id());
+            if (credential.isLocked(now) || credential.nextCodeAllowedAt(policy, now).isAfter(now)) {
+                return null;
+            }
+            String code = secrets.newAccessCode();
+            roll.save(credential.withNewCode(codeHash(entry.get(), code), policy, now));
+            // Inside the transaction, as with the personal link: if the email fails, the code is not stored.
+            mailer.send(messages.accessCode(entry.get(), process.get(), code, policy.codeValidity().toMinutes(),
+                    false));
+            return null;
+        });
+    }
+
+    @Override
+    public AccessGranted verifyCodeByEmail(long processId, String email, String code) {
+        Verification result = unitOfWork.inTransaction(() -> {
+            Instant now = clock.instant();
+            String normalized = normalizedEmail(email);
+            Optional<ProcessSnapshot> process = snapshots.find(processId);
+            if (process.isEmpty()) {
+                return new Rejected(new ShareCodeRejectedException());
+            }
+            if (!process.get().isOpenAt(now)) {
+                // The status of the process is public (the general link shows it): not a roll leak.
+                ProcessStatus shown = process.get().status() == ProcessStatus.OPEN
+                        ? ProcessStatus.CLOSED
+                        : process.get().status();
+                return new Rejected(new ProcessNotOpenException(shown));
+            }
+            Optional<RollEntry> entry = normalized.isEmpty()
+                    ? Optional.empty()
+                    : roll.findEntryByEmail(processId, normalized);
+            if (entry.isEmpty() || process.get().authentication() != VoterAuthentication.EMAIL_CODE) {
+                return new Rejected(new ShareCodeRejectedException());
+            }
+            AccessCredential credential = roll.lockCredential(entry.get().id());
+            if (credential.isLocked(now) || !credential.hasValidCode(now)) {
+                return new Rejected(new ShareCodeRejectedException());
+            }
+            if (code == null || !CODE.matcher(code).matches()
+                    || !matches(credential.otpHash(), codeHash(entry.get(), code))) {
+                roll.save(credential.withFailedAttempt(policy, now));
+                return new Rejected(new ShareCodeRejectedException());
+            }
+            roll.save(credential.withCodeUsed());
+            return new Granted(grant(new LinkContext(credential, entry.get(), process.get()), now));
+        });
+        return switch (result) {
+            case Granted granted -> granted.access();
+            case Rejected rejected -> throw rejected.error();
+        };
+    }
+
+    private static String normalizedEmail(String email) {
+        return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
     }
 
     /** After a valid code or account: a voting token, «already voted», or after the tally a results token. */

@@ -89,7 +89,8 @@ describe('ResultsPage (resultados)', () => {
     await settle();
     expect(page.result()).toEqual(RESULT);
     expect(page.publicLink()).toContain('/resultados/pub-1');
-    await vi.waitFor(() => expect(page.verification()).toBe('mismatch'));
+    // The recomputation hashes in WebCrypto: slow when the whole suite runs (1 s by default was not enough, 08/12)
+    await vi.waitFor(() => expect(page.verification()).toBe('mismatch'), { timeout: 5_000 });
     expect(page.loading()).toBe(false);
   });
 

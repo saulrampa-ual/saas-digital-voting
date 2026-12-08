@@ -31,7 +31,9 @@ import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -116,6 +118,34 @@ public class JpaBallotBoxStore implements BallotRepository, BallotBoxStore, Resu
         return em.createQuery("select count(v) from VoteJpaEntity v where v.processId = :processId", Long.class)
                 .setParameter("processId", processId)
                 .getSingleResult();
+    }
+
+    @Override
+    public void rewriteVotesInRandomOrder(long processId) {
+        em.flush();
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = em.createNativeQuery(
+                        "select cast(id as varchar), option_id, status from votes where process_id = :processId")
+                .setParameter("processId", processId)
+                .getResultList();
+        Collections.shuffle(rows, new SecureRandom());
+        em.createNativeQuery("delete from votes where process_id = :processId")
+                .setParameter("processId", processId)
+                .executeUpdate();
+        // Deleted rows keep their space until VACUUM, so the new ones are appended in the shuffled order
+        for (Object[] row : rows) {
+            boolean blank = row[1] == null;
+            var insert = em.createNativeQuery(blank
+                            ? "insert into votes (id, process_id, option_id, status) values (cast(:id as uuid), :processId, null, :status)"
+                            : "insert into votes (id, process_id, option_id, status) values (cast(:id as uuid), :processId, :optionId, :status)")
+                    .setParameter("id", row[0])
+                    .setParameter("processId", processId)
+                    .setParameter("status", row[2]);
+            if (!blank) {
+                insert.setParameter("optionId", ((Number) row[1]).longValue());
+            }
+            insert.executeUpdate();
+        }
     }
 
     @Override

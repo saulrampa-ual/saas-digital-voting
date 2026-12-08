@@ -1,6 +1,7 @@
 # Preguntas previsibles del tribunal
 
-Respuestas orientativas basadas en la memoria (cifras a 17/11/2026). Son para preparar, no para recitar: di la idea
+Respuestas orientativas basadas en la memoria (cifras a 17/11/2026; añadidas las del 04/12/2026, tras la reunión con el
+director). Son para preparar, no para recitar: di la idea
 con tus palabras y, si no sabes algo, dilo y explica cómo lo averiguarías.
 
 Según el protocolo, pregunta primero el **secretario**, después el **vocal** y por último el **presidente**. La
@@ -85,6 +86,42 @@ STRIDE sobre las interfaces y almacenes (capítulo 12). Ejemplos ya cubiertos: a
 otro cliente no sirve), límite de peticiones por IP en el gateway, rutas internas solo para clientes de servicio
 concretos, suspensión de una organización que desactiva sus cuentas y claves, Actions e imágenes fijadas por SHA o
 *digest* y secretos fuera del repositorio (gitleaks en CI).
+
+**Si el enlace de WhatsApp lo puede abrir cualquiera, ¿no permite votar a cualquiera?** (añadida el 04/12)
+No: el enlace general no da acceso a votar. Quien lo abre escribe su correo y, con la votación abierta, el código de 6
+cifras solo llega a ese correo si está en el censo (antes de abrirse llega el enlace personal). Votar exige ese código:
+la prueba de identidad es tener acceso al buzón, igual que con el enlace personal. La página responde lo mismo esté o
+no en el censo, el correo se envía después, fuera de la petición, y un código erróneo recibe un único mensaje sin
+intentos restantes, para no revelar quién está. Tras 5 fallos el acceso se bloquea 15 minutos (D-74).
+
+**¿Por qué no poner en el enlace de WhatsApp algo que identifique a cada persona, para no pedir el correo?** (añadida el 08/12)
+Porque un enlace de grupo es el mismo para todos y no puede saber quién lo abre. Para que lo supiera, el administrador
+tendría que mandar un enlace distinto a cada persona por privado y tendría en sus manos los enlaces de todos, con los
+que podría votar por ellas. Pedir el correo y mandar ahí el código mantiene la separación de funciones.
+
+**¿Por qué el comprobante no se envía por correo?** (añadida el 04/12)
+Porque el servicio que conoce el correo (voter-access) nunca conoce el recibo, y la urna conoce el recibo pero no el
+correo. Juntarlos en un correo crearía justo el vínculo persona–voto que la arquitectura evita. Por eso el PDF se genera
+en el navegador del votante, con un QR que abre la comprobación, y el botón «Enviar a mi correo o compartir» se lo
+entrega al menú de compartir del móvil para que sea el propio votante quien se lo envíe (D-75).
+
+**¿Por qué no hay HTTPS?** (añadida el 04/12)
+Porque el trabajo se ejecuta y se evalúa en local, sin despliegue. HTTPS depende del despliegue y está declarado como
+limitación: por eso RNF-14 queda en evidencia parcial aunque el resto de sus controles se cumplan. Para la demo uso un
+túnel HTTPS, pero no lo presento como despliegue.
+
+**¿Cómo probaste que no se puede relacionar a una persona con su voto?** (añadida el 04/12; resultado del 07/12)
+Con 20 votantes sintéticos que votaron uno a uno, que es el peor caso, intenté emparejar persona y opción con todo lo que
+guardan las dos bases (orden de los votos, horas de los códigos, caducidad de los tokens) y los logs, y comparé los
+aciertos con 10 000 repartos al azar. La primera ejecución válida falló: juntando las dos bases acertaba los 20, porque
+la urna guardaba los votos en orden de llegada. Lo corregí sin tocar el criterio (la urna se baraja al escrutar y
+voter-access borra tokens y horas al publicar el resultado) y la repetición acierta 12 de 20, p = 0,48. Queda como límite
+quien copie las dos bases antes del escrutinio, igual que quien observa el tráfico en tiempo real.
+
+**¿Por qué Administrador y Auditor son actores distintos si comparten casos?** (añadida el 04/12)
+Porque sus permisos son distintos: el auditor solo consulta y verifica; exportar resultados, generar el acta o
+programar procesos son solo del administrador. Comparten tres consultas, pero heredar uno del otro daría al auditor
+permisos que no tiene. Lo pidió así el director.
 
 ## Evaluación
 

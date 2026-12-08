@@ -14,6 +14,12 @@ public interface NotificationRepository {
 
     void save(Notification notification);
 
+    /**
+     * IMP-91: whether the person already has an email with their link on the way (pending invitation, reminder or
+     * link request) or asked for one since {@code since}; then a new request sends nothing.
+     */
+    boolean linkEmailInProgress(java.util.UUID rollEntryId, Instant since);
+
     /** RF-17 (D-45): reminders or closing notices for many people at once. */
     void addAll(List<Notification> notifications);
 

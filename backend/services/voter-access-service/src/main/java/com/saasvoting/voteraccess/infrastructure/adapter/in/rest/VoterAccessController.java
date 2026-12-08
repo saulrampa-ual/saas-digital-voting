@@ -39,6 +39,12 @@ public class VoterAccessController {
 
     public record AccessGrantedResponse(boolean hasVoted, LocalDate votedOn, String votingToken,
             Instant votingTokenExpiresAt, String resultsToken, Instant resultsTokenExpiresAt) {
+
+        /** Also used by the code of the general link (IMP-93). */
+        static AccessGrantedResponse of(VoterAccessUseCase.AccessGranted granted) {
+            return new AccessGrantedResponse(granted.hasVoted(), granted.votedOn(), granted.votingToken(),
+                    granted.votingTokenExpiresAt(), granted.resultsToken(), granted.resultsTokenExpiresAt());
+        }
     }
 
     private final VoterAccessUseCase access;

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CensusApiService } from '../../../core/admin/census-api.service';
 import { AuthService, clearProcessDrafts } from '../../../core/auth/auth.service';
 import { ProcessApiService, ProcessData } from '../../../core/admin/process-api.service';
 import { TextTranslationService } from '../../../core/admin/text-translation.service';
@@ -65,6 +66,8 @@ describe('ProcessFormPage (A3)', () => {
         provideRouter([]),
         provideTranslateService(),
         { provide: ProcessApiService, useValue: api },
+        // IMP-87: the list of the step «Censo» is tested in census-list.component.spec.ts
+        { provide: CensusApiService, useValue: {} },
         { provide: AuthService, useValue: { userId: signal('user-1') } },
         { provide: LanguageService, useValue: { current: signal('es') } },
       ],

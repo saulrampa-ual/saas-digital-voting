@@ -286,6 +286,141 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/ReminderNotAllowed' }
+  /api/v1/voter-access/processes/{processId}/share-link:
+    parameters:
+      - $ref: '#/components/parameters/ProcessId'
+    get:
+      tags: [participation]
+      operationId: getShareLink
+      summary: General link of the process, to share by WhatsApp or similar
+      description: |
+        Role: ADMIN of the organization of the process. IMP-91 (D-70). Created the first time and the same from
+        then on. It carries nothing personal: whoever opens it writes their email and, only if it is in the roll,
+        receives their personal link by email.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: General link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareLink' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/voter-access/share/{shareId}:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    get:
+      tags: [voter]
+      operationId: getSharedProcess
+      summary: What the general link shows
+      description: IMP-91. Title, status and calendar of the process; nothing about the roll.
+      security: []
+      responses:
+        '200':
+          description: Process
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SharedProcess' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/voter-access/share/{shareId}/link-requests:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    post:
+      tags: [voter]
+      operationId: requestPersonalLink
+      summary: Ask for the personal link to be emailed
+      description: |
+        IMP-91 (D-70). Always 202 with no body, whether or not the email is in the roll, the person has voted or
+        voting is over, so the answer reveals nothing. Only for a person of the roll who has not voted, with the
+        process SCHEDULED or OPEN and no email with the link on the way (at most one every 2 minutes), an email
+        like the invitation is queued; it carries a new personal link and the previous one stops working (RI-12).
+        The email goes in the body, never in the URL. Limited per client address by the gateway (D-52).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, maxLength: 254 }
+      responses:
+        '202': { description: Request received }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /api/v1/voter-access/share/{shareId}/codes:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    post:
+      tags: [voter]
+      operationId: requestShareCode
+      summary: Ask for the access code by email from the general link (one email instead of two)
+      description: |
+        IMP-93 (D-74), RF-08. While the process is OPEN and uses the email code, the person writes their email on
+        the general link and the 6-digit code arrives in that mailbox; it is then typed on the same page
+        (`/codes/verify`), with no personal link in between. Always 202 with the same body, whether or not the email
+        is in the roll, the person has voted or a code was sent: the email is looked up and the code sent after the
+        response (no difference in time). The same limits as the code of the personal link apply (one code every
+        60 s, 5 per 15 min, lock after 5 failures); a request over a limit is silently ignored. The email goes in the
+        body, never in the URL. Limited per client address by the gateway (D-52). For a SCHEDULED process the
+        general link keeps `link-requests`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, maxLength: 254 }
+      responses:
+        '202':
+          description: Request received; the times are the same for any email
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareCodeRequested' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /api/v1/voter-access/share/{shareId}/codes/verify:
+    parameters:
+      - $ref: '#/components/parameters/ShareId'
+    post:
+      tags: [voter]
+      operationId: verifyShareCode
+      summary: Verify the code received from the general link and obtain a voting token
+      description: |
+        IMP-93 (D-74), RF-08 steps 3.2–4. Same answer as `/links/{linkToken}/otp/verify` (a voting token, or
+        `hasVoted` with the day). Any failure (email not in the roll, no code, wrong or expired code, access locked)
+        returns the same 400 with no remaining attempts, so the answer never says whether the email is in the
+        roll; a wrong code still counts as a failed attempt for a person of the roll and locks the access after 5.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: { type: string, maxLength: 254 }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Code accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessGranted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /internal/v1/privacy/records:
     post:
       tags: [internal]
@@ -543,6 +678,11 @@ components:
           tokenUrl: http://localhost:8080/realms/verivoto/protocol/openid-connect/token
           scopes: {}
   parameters:
+    ShareId:
+      name: shareId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 32 }
     LinkToken:
       name: linkToken
       in: path
@@ -608,6 +748,33 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    ShareLink:
+      type: object
+      required: [processId, shareId, url]
+      properties:
+        processId: { type: integer, format: int64 }
+        shareId: { type: string, description: 128 random bits, URL-safe (22 characters) }
+        url: { type: string, description: "Public base URL + /votar/p/{shareId}" }
+    SharedProcess:
+      type: object
+      required: [processId, title, status, opensAt, closesAt, defaultLanguage, authentication]
+      properties:
+        processId: { type: integer, format: int64, description: "IMP-93: needed by the voter page for the ballot and the receipt (public, as in /recibo/{processId})" }
+        authentication: { type: string, enum: [EMAIL_CODE, INSTITUTIONAL_SSO], description: "IMP-93: the code from the general link only for EMAIL_CODE" }
+        title:
+          type: object
+          additionalProperties: { type: string }
+        status: { $ref: '#/components/schemas/ProcessStatus' }
+        opensAt: { type: string, format: date-time }
+        closesAt: { type: string, format: date-time }
+        defaultLanguage: { type: string, enum: [es, en] }
+    ShareCodeRequested:
+      type: object
+      required: [expiresAt, resendAvailableAt]
+      description: IMP-93. Computed from the request time and the access policy, the same for any email.
+      properties:
+        expiresAt: { type: string, format: date-time }
+        resendAvailableAt: { type: string, format: date-time }
     Language:
       type: string
       enum: [es, en]
@@ -753,6 +920,12 @@ components:
             INVITATION: { $ref: '#/components/schemas/NotificationCounts' }
             REMINDER: { $ref: '#/components/schemas/NotificationCounts' }
             CLOSING: { $ref: '#/components/schemas/NotificationCounts' }
+            LINK_REQUEST:
+              $ref: '#/components/schemas/NotificationCounts'
+              description: Links asked for from the general link of the process (IMP-91); counted, never listed
+            RESULTS:
+              $ref: '#/components/schemas/NotificationCounts'
+              description: «The result is published», to everybody after the tally, with a new personal link (D-72)
         failed:
           type: array
           description: Failed invitations and closing notices; never reminders (D-45)
@@ -760,7 +933,7 @@ components:
             type: object
             required: [type, displayName, email, attempts, createdAt]
             properties:
-              type: { type: string, enum: [INVITATION, CLOSING] }
+              type: { type: string, enum: [INVITATION, CLOSING, RESULTS] }
               displayName: { type: string }
               email: { type: string, format: email }
               attempts: { type: integer }

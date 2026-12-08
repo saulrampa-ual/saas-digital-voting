@@ -16,5 +16,8 @@ public interface SecretGenerator {
     /** Results token after the tally (D-41): 256 random bits, URL-safe. */
     String newResultsToken();
 
+    /** IMP-91: identifier of the general link of a process, 128 random bits, URL-safe (22 characters). */
+    String newShareId();
+
     String hash(String value);
 }

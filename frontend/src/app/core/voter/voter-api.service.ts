@@ -19,6 +19,25 @@ export interface LinkStatus {
   authentication?: 'EMAIL_CODE' | 'INSTITUTIONAL_SSO';
 }
 
+/** IMP-91: what the general link of a process shows (`SharedProcess`); nothing about the roll. */
+export interface SharedProcess {
+  /** IMP-93: for the ballot and the receipt when voting from the general link. */
+  processId: number;
+  title: LocalizedText;
+  status: ProcessStatus;
+  opensAt: string;
+  closesAt: string;
+  defaultLanguage: 'es' | 'en';
+  /** IMP-93: the code from the general link only for EMAIL_CODE. */
+  authentication: 'EMAIL_CODE' | 'INSTITUTIONAL_SSO';
+}
+
+/** IMP-93 (D-74): the same for any email. */
+export interface ShareCodeRequested {
+  expiresAt: string;
+  resendAvailableAt: string;
+}
+
 export interface CodeSent {
   maskedEmail: string;
   expiresAt: string;
@@ -86,8 +105,33 @@ export class VoterApiError extends Error {
 export class VoterApiService {
   private readonly http = inject(HttpClient);
   private readonly access = `${APP_CONFIG.apiBaseUrl}/api/v1/voter-access/links`;
+  private readonly share = `${APP_CONFIG.apiBaseUrl}/api/v1/voter-access/share`;
   private readonly ballotBox = `${APP_CONFIG.apiBaseUrl}/api/v1/ballot-box/processes`;
   private readonly voterResults = `${APP_CONFIG.apiBaseUrl}/api/v1/ballot-box/voter/processes`;
+
+  /** IMP-91 (D-70): process of the general link. */
+  sharedProcess(shareId: string): Promise<SharedProcess> {
+    return this.call(this.http.get<SharedProcess>(`${this.share}/${encodeURIComponent(shareId)}`));
+  }
+
+  /** IMP-91: the personal link goes to that email only if it is in the roll; the answer is always the same. */
+  requestLink(shareId: string, email: string): Promise<void> {
+    return this.call(this.http.post<void>(`${this.share}/${encodeURIComponent(shareId)}/link-requests`, { email }));
+  }
+
+  /** IMP-93 (D-74): the 6-digit code to that email only if it is in the roll; the answer is always the same. */
+  requestShareCode(shareId: string, email: string): Promise<ShareCodeRequested> {
+    return this.call(
+      this.http.post<ShareCodeRequested>(`${this.share}/${encodeURIComponent(shareId)}/codes`, { email }),
+    );
+  }
+
+  /** IMP-93: same answer as {@link verifyCode}; any failure is one 400 without remaining attempts. */
+  verifyShareCode(shareId: string, email: string, code: string): Promise<AccessGranted> {
+    return this.call(
+      this.http.post<AccessGranted>(`${this.share}/${encodeURIComponent(shareId)}/codes/verify`, { email, code }),
+    );
+  }
 
   linkStatus(linkToken: string): Promise<LinkStatus> {
     return this.call(this.http.get<LinkStatus>(`${this.access}/${encodeURIComponent(linkToken)}`));
@@ -135,6 +179,13 @@ export class VoterApiService {
   result(processId: number, resultsToken: string): Promise<Result> {
     return this.call(this.http.get<Result>(`${this.voterResults}/${processId}/results`, {
       headers: new HttpHeaders({ 'X-Results-Token': resultsToken }),
+    }));
+  }
+
+  /** IMP-89: the minutes in PDF (same file as the console), with the results token in a header (D-41). */
+  minutes(processId: number, resultsToken: string, lang: string): Promise<Blob> {
+    return this.call(this.http.get(`${this.voterResults}/${processId}/results/minutes`, {
+      headers: new HttpHeaders({ 'X-Results-Token': resultsToken }), params: { lang }, responseType: 'blob',
     }));
   }
 

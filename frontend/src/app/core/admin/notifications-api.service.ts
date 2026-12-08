@@ -44,11 +44,23 @@ export interface NotificationSummary {
   maxReminders: number;
 }
 
+/** IMP-91: general link of a process (`ShareLink`). */
+export interface ShareLink {
+  processId: number;
+  shareId: string;
+  url: string;
+}
+
 /** RF-17 (voter-access, D-45): emails of a process for its ADMIN. The interceptor adds the Keycloak token. */
 @Injectable({ providedIn: 'root' })
 export class NotificationsApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${APP_CONFIG.apiBaseUrl}/api/v1/voter-access/processes`;
+
+  /** IMP-91 (D-70): created the first time, the same afterwards. ADMIN only. */
+  shareLink(processId: number): Promise<ShareLink> {
+    return callApi(this.http.get<ShareLink>(`${this.base}/${processId}/share-link`));
+  }
 
   summary(processId: number): Promise<NotificationSummary> {
     return callApi(this.http.get<NotificationSummary>(`${this.base}/${processId}/notifications`));

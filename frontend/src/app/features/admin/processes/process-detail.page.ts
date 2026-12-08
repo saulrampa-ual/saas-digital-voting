@@ -8,6 +8,7 @@ import {
   ApiError, CensusSummary, FieldError, Lang, PROCESS_STATUSES, Process, ProcessApiService, ProcessStatus, StatusChange,
 } from '../../../core/admin/process-api.service';
 import { LocalizedPipe } from '../../../shared/pipes/localized.pipe';
+import { ShareLinkPanelComponent } from './share-link-panel.component';
 import { LocalDatePipe } from '../../../shared/pipes/local-date.pipe';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { AdminPageComponent } from '../admin-page.component';
@@ -27,7 +28,7 @@ interface Check {
   selector: 'app-process-detail',
   imports: [
     AdminPageComponent, RouterLink, IonAlert, IonButton, IonIcon, IonSpinner, IonText, TranslatePipe, LocalizedPipe, LocalDatePipe,
-    StatusBadgeComponent,
+    StatusBadgeComponent, ShareLinkPanelComponent,
   ],
   templateUrl: './process-detail.page.html',
   styleUrl: './process-detail.page.scss',
@@ -62,6 +63,15 @@ export class ProcessDetailPage {
   protected readonly busy = signal(false);
   protected readonly actionError = signal<string | null>(null);
   protected readonly issues = signal<FieldError[]>([]);
+
+  /** Step of the wizard that fixes a problem found when scheduling (field names of election-service). */
+  protected fixStep(field: string): 'basics' | 'calendar' | 'census' | 'ballot' | null {
+    if (field.startsWith('ballot')) return 'ballot';
+    if (field.startsWith('title') || field.startsWith('description')) return 'basics';
+    if (field === 'opensAt' || field === 'closesAt') return 'calendar';
+    if (field === 'censusId') return 'census';
+    return null;
+  }
   protected readonly notice = signal<string | null>(null);
 
   /** The pre-scheduling checklist only makes sense for a DRAFT that this user can schedule. */
@@ -71,15 +81,19 @@ export class ProcessDetailPage {
 
   protected readonly currentIndex = computed(() => PROCESS_STATUSES.indexOf(this.process()?.status ?? 'DRAFT'));
 
+  /** Time the checks are made against; renewed after each action, so «Calendario coherente» does not stay stale. */
+  private readonly now = signal(Date.now());
+
   /** Client-side view of RF-07 step 2 (opening in the future, census with voters, every text in es and en). */
   protected readonly checks = computed<Check[]>(() => {
     const p = this.process();
+    const now = this.now();
     if (!p) return [];
     const both = (text: Partial<Record<Lang, string>>) => !!text.es && !!text.en;
     const hasDescription = !!p.description.es || !!p.description.en;
     return [
       { key: 'texts', ok: both(p.title) && (!hasDescription || both(p.description)) },
-      { key: 'calendar', ok: new Date(p.opensAt) > new Date() && new Date(p.closesAt) > new Date(p.opensAt) },
+      { key: 'calendar', ok: Date.parse(p.opensAt) > now && Date.parse(p.closesAt) > Date.parse(p.opensAt) },
       { key: 'census', ok: (this.census()?.voterCount ?? 0) > 0, params: { name: this.census()?.name ?? '—', count: this.census()?.voterCount ?? 0 } },
       { key: 'ballot', ok: both(p.ballot.question) && p.ballot.options.every((o) => both(o.text)) },
     ];
@@ -148,6 +162,7 @@ export class ProcessDetailPage {
       if (error instanceof ApiError) {
         this.actionError.set(error.detail);
         this.issues.set(error.errors);
+        this.now.set(Date.now());
       } else {
         this.actionError.set(this.translate.instant('common.loadError'));
       }

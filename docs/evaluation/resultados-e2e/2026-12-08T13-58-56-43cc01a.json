@@ -1,0 +1,83 @@
+{
+  "prueba": "E2E flujo completo (interfaz)",
+  "fecha": "2026-12-08T14:02:52.305Z",
+  "commit": "43cc01a",
+  "versionValida": false,
+  "avisosVersion": [
+    "29 uncommitted files in backend, frontend/src: the commit does not identify the version"
+  ],
+  "proceso": 20,
+  "resultado": "FALLO en E11",
+  "pasos": [
+    {
+      "id": "E01",
+      "what": "Iniciar sesión en la consola (contraseña y código de Mailpit)",
+      "result": "OK",
+      "ms": 7395
+    },
+    {
+      "id": "E02",
+      "what": "Crear proceso, paso 1: título y visibilidad del resultado",
+      "result": "OK",
+      "ms": 2049
+    },
+    {
+      "id": "E03",
+      "what": "Paso 2: calendario (abre en 3 min, cierra 6 min después)",
+      "result": "OK",
+      "ms": 128
+    },
+    {
+      "id": "E04",
+      "what": "Paso 3: censo nuevo escrito como lista «correo, nombre» (IMP-87); primero con errores",
+      "result": "OK",
+      "ms": 1654
+    },
+    {
+      "id": "E05",
+      "what": "Paso 4: papeleta de opción única con dos opciones y crear el proceso",
+      "result": "OK",
+      "ms": 9874,
+      "detail": {
+        "processId": 20
+      }
+    },
+    {
+      "id": "E06",
+      "what": "Programar el proceso (confirmación) y comprobar que llegan las invitaciones",
+      "result": "OK",
+      "ms": 15018
+    },
+    {
+      "id": "E07",
+      "what": "Compartir la votación: obtener el enlace general (IMP-91)",
+      "result": "OK",
+      "ms": 363
+    },
+    {
+      "id": "E08",
+      "what": "Enlace general: pedir el enlace con un correo del censo",
+      "result": "OK",
+      "ms": 9112
+    },
+    {
+      "id": "E09",
+      "what": "El enlace de la invitación anterior ya no vale",
+      "result": "OK",
+      "ms": 485
+    },
+    {
+      "id": "E10",
+      "what": "Enlace general con un correo fuera del censo: mismo mensaje y ningún correo",
+      "result": "OK",
+      "ms": 30422
+    },
+    {
+      "id": "E11",
+      "what": "Esperar la apertura y votar desde el móvil (código, papeleta, revisar, confirmar)",
+      "result": "FALLO",
+      "ms": 155270,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /^Empezar/ })\u001b[22m\n"
+    }
+  ]
+}

@@ -24,7 +24,8 @@ import java.util.Objects;
  * Sends the emails to voters (RF-17): invitations and reminders with the personal link, and the closing notice. The
  * link token exists only in memory and in the email: a new one is generated on every attempt and only its hash is
  * stored (RI-12), so a retried email always carries a valid link (and the previous link stops working). A reminder for
- * someone who has voted in the meantime, or once voting is over, is not sent and is not a failure either (D-45).
+ * someone who has voted in the meantime, or once voting is over, is not sent and is not a failure either (D-45). A
+ * link requested from the general link of the process (IMP-91) is the same email as the invitation.
  */
 public final class InvitationService implements SendInvitationsUseCase {
 
@@ -94,6 +95,13 @@ public final class InvitationService implements SendInvitationsUseCase {
             case REMINDER -> !process.isOpenAt(now) ? "Votación cerrada: recordatorio no enviado"
                     : roll.findParticipation(entry.id()).hasVoted() ? "Ya ha votado: recordatorio no enviado" : null;
             case CLOSING -> null;
+            // IMP-91: checked again when sending, as for a reminder (the person may have voted in between)
+            case LINK_REQUEST -> !(process.status() == ProcessStatus.SCHEDULED
+                    || (process.status() == ProcessStatus.OPEN && now.isBefore(process.closesAt())))
+                    ? "Votación terminada: enlace no enviado"
+                    : roll.findParticipation(entry.id()).hasVoted() ? "Ya ha votado: enlace no enviado" : null;
+            case RESULTS -> process.status() == ProcessStatus.TALLIED || process.status() == ProcessStatus.ARCHIVED
+                    ? null : "Resultado no publicado: aviso no enviado";
         };
         if (notSent != null) {
             Notification cancelled = notification.notNeeded(notSent);
@@ -107,9 +115,11 @@ public final class InvitationService implements SendInvitationsUseCase {
             AccessCredential credential = roll.lockCredential(entry.id());
             roll.save(credential.withLink(secrets.hash(linkToken),
                     process.closesAt().plus(policy.linkValidityAfterClose())));
-            mailer.send(notification.type() == NotificationType.REMINDER
-                    ? messages.reminder(entry, process, linkToken)
-                    : messages.invitation(entry, process, linkToken));
+            mailer.send(switch (notification.type()) {
+                case REMINDER -> messages.reminder(entry, process, linkToken);
+                case RESULTS -> messages.results(entry, process, linkToken);
+                default -> messages.invitation(entry, process, linkToken);
+            });
         }
         Notification delivered = notification.delivered(now);
         notifications.save(delivered);

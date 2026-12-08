@@ -56,6 +56,14 @@
               "node_modules/@fontsource-variable/inter/wght.css",
               "src/styles.scss",
               "src/theme/variables.scss"
+            ],
+            "allowedCommonJsDependencies": [
+              "qrcode",
+              "dijkstrajs",
+              "html2canvas",
+              "raf",
+              "rgbcolor",
+              "core-js"
             ]
           },
           "configurations": {

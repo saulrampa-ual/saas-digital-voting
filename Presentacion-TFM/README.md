@@ -2,7 +2,7 @@
 
 | Fichero | Contenido |
 | --- | --- |
-| `presentacion.tex` | Diapositivas en LaTeX (beamer, 16:9). 14 diapositivas para 15 minutos y 6 de reserva |
+| `presentacion.tex` | Diapositivas en LaTeX (beamer, 16:9), para 25–30 minutos con demo en vivo (reunión del 04/12/2026); el resto, de reserva |
 | `estilo-ual.sty` | Colores, cabecera, pie y logotipos. Lo único que hay que cambiar si la universidad da otra plantilla |
 | `guion.md` | Qué decir en cada diapositiva y tiempos (≈ 13 min de los 15) |
 | `preguntas.md` | Preguntas previsibles del tribunal con respuestas orientativas |
@@ -30,6 +30,6 @@ un diagrama o una captura de la memoria, basta con recompilar. Los ficheros auxi
 
 ## Antes de la defensa
 
-- Ensaya con la tabla de tiempos de `guion.md` (15 minutos confirmados).
+- Ensaya con la tabla de tiempos de `guion.md` (25–30 minutos, defensa presencial con demo en vivo).
 - Revisa que las cifras de las diapositivas 10 y 11 siguen coincidiendo con la memoria.
 - Lleva el PDF en un USB además del portátil.

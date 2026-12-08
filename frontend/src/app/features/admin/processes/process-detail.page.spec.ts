@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminProviders } from '../../../../testing/admin-test-doubles';
 import { ApiError } from '../../../core/admin/api-error';
+import { NotificationsApiService } from '../../../core/admin/notifications-api.service';
 import { Process, ProcessApiService } from '../../../core/admin/process-api.service';
 import { ManagementRole } from '../../../core/auth/auth.service';
 import { ProcessDetailPage } from './process-detail.page';
@@ -25,6 +26,7 @@ type Page = {
   actionError(): string | null;
   issues(): unknown[];
   busy(): boolean;
+  fixStep(field: string): string | null;
 };
 
 const DAY = 86_400_000;
@@ -42,7 +44,9 @@ describe('ProcessDetailPage (detalle del proceso)', () => {
   let api: Record<'get' | 'history' | 'censuses' | 'schedule' | 'archive', ReturnType<typeof vi.fn>>;
 
   function open(roles: ManagementRole[] = ['ADMIN']): Page {
-    TestBed.configureTestingModule({ providers: [...adminProviders(roles), { provide: ProcessApiService, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [...adminProviders(roles), { provide: ProcessApiService, useValue: api },
+      // IMP-91: the share panel is tested in share-link-panel.component.spec.ts
+      { provide: NotificationsApiService, useValue: { shareLink: () => Promise.reject(new Error('not used')) } }] });
     const fixture = TestBed.createComponent(ProcessDetailPage);
     fixture.componentRef.setInput('id', '3');
     return fixture.componentInstance as unknown as Page;
@@ -118,6 +122,15 @@ describe('ProcessDetailPage (detalle del proceso)', () => {
     api.archive.mockRejectedValueOnce(new Error('down'));
     await page.archive();
     expect(page.actionError()).toBe('common.loadError');
+  });
+
+  it('links each refused-schedule problem to the wizard step that fixes it', () => {
+    const page = open();
+    expect(page.fixStep('opensAt')).toBe('calendar');
+    expect(page.fixStep('censusId')).toBe('census');
+    expect(page.fixStep('title.en')).toBe('basics');
+    expect(page.fixStep('ballot.options[0].text.en')).toBe('ballot');
+    expect(page.fixStep('other')).toBeNull();
   });
 
   it('archives a tallied process', async () => {

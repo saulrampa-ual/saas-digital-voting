@@ -12,6 +12,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/voter/voter-sso-callback.page').then((m) => m.VoterSsoCallbackPage),
   },
   {
+    // IMP-93 (D-74): code typed after the general link (shown with skipLocationChange, the URL stays the general link)
+    path: 'votar/p/:shareId/acceso',
+    loadComponent: () => import('./features/voter/voter-flow.page').then((m) => m.VoterFlowPage),
+  },
+  {
+    // IMP-91 (D-70): general link of a process, to share by WhatsApp; the personal link then arrives by email
+    path: 'votar/p/:shareId',
+    loadComponent: () => import('./features/voter/share-link.page').then((m) => m.ShareLinkPage),
+  },
+  {
     path: 'votar/:linkToken',
     loadComponent: () => import('./features/voter/voter-flow.page').then((m) => m.VoterFlowPage),
   },

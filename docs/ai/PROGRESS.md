@@ -1,6 +1,6 @@
 # PROGRESS · VeriVoto
 
-Última actualización: 2026-11-30 · Rama: `fix/attempts-singular-text` (HEAD `1918e18`, IMP-73, sobre `deae5c0` de `dev`; sin commit: correcciones de la memoria, prueba manual de IMP-73 e IMP-84)
+Última actualización: 2026-12-08 (tarde) · Rama: `feat/tutor-feedback-2026-12-04` (HEAD `43cc01a`; **lo del 08/12 está sin commit y sin compilar en el equipo del autor**)
 
 ## Hitos
 
@@ -19,6 +19,67 @@
 
 ## Hecho
 
+- 08/12 (commit `e4c237d`; `mvnw verify` correcto, frontend 281/281, E2E 16/16, RNF-14 ejecución 2 «evidencia parcial»):
+  **prueba en modo remoto y mejoras aprobadas tras ella.**
+  - Modo remoto: M1–M13 y F1–F2 en OK desde el móvil (anotado en `docs/evaluation/plan-pruebas-domingo-2026-12-06.md`;
+    commit `43cc01a`). Antes, dos fallos de ngrok por el authtoken (`ERR_NGROK_105`), resueltos por el autor.
+  - IMP-93 (D-74): código directo desde el enlace general con la votación abierta. Contrato (`/share/{id}/codes` y
+    `/codes/verify`), `ShareLinkService.requestCode/verifyCode`, `VoterAccessService.sendCodeByEmail/verifyCodeByEmail`,
+    `ShareCodeRejectedException`, ejecutor de hilos virtuales en `VoterAccessConfiguration`; frontend: `share-link.page`,
+    `voter-flow.page` (modo enlace general), `VoterShareEntryService`, ruta `votar/p/:shareId/acceso`. Pruebas:
+    `VoterAccessServiceShareCodeTest` (nueva), `ShareLinkServiceTest`, `share-link.page.spec.ts`, `voter-flow.page.spec.ts`;
+    paso E12b nuevo en la E2E.
+  - IMP-95 (D-75): «Enviar a mi correo o compartir» con el PDF (`navigator.share`) y escudo en el comprobante.
+  - IMP-92 (D-76): censo del asistente en filas con «Añadir persona»; «Pegar una lista» conserva el texto (E2E E04
+    adaptado).
+  - IMP-96 (1): cada problema de «Programar» enlaza al paso del asistente (`editar?paso=…`), que se abre con sus errores;
+    «Calendario coherente» se recalcula tras cada acción.
+  - Memoria: modo remoto en evaluación, código desde el enlace general, censo en filas y por qué el comprobante no va por
+    correo (implementación, especificación, diagrama de casos de uso). Sin recompilar.
+  - Tarde (sin commit): cifras de la memoria, el resumen y la presentación con el `mvnw verify` y `test:ci` del 08/12
+    (207 backend, 281 frontend, 488 en total; JaCoCo 61,9 % en conjunto, ballot-box 50,1 %); diapositiva del enlace
+    para WhatsApp y de la demostración, guion (esperar a la apertura para que llegue el código), `preguntas.md` (token
+    en el enlace de grupo; compartir el comprobante) y `casos_uso_votacion.puml`. Sin recompilar.
+  - Revisión `voting-secrecy-guard` de IMP-93 e IMP-95: todo «cumple» o «no aplica» (solo participación; el comprobante
+    no sale del dispositivo salvo elección del votante).
+
+- 06–07/12 (commits `cde436a`, `4d139b1`, `2bf2c29` en `feat/tutor-feedback-2026-12-04`): **pruebas locales del plan
+  del domingo.**
+  - E2E de la interfaz: 15/15 en las ejecuciones válidas (`cde436a` y `2bf2c29`). Encontró un fallo real: el enlace del QR no comprobaba
+    el recibo (la comprobación iba en el constructor, antes del `input` del proceso); corregido en `receipt-check.page.ts`
+    con prueba unitaria. El resto de fallos fueron del script (localizadores, espera de E15).
+  - RNF-14: evidencia parcial (todo menos HTTPS), ejecución 1 (`4d139b1`).
+  - RNF-16: ejecución 2 no cumple solo por el inventario (`admin_action_outbox.payload`); corregido el inventario,
+    ejecución 3 **se cumple** (`2bf2c29`).
+  - RNF-11: ejecución 2 **no cumple** (20/20 con A + B por el orden de llegada); corrección D-73 (urna barajada al
+    escrutar y rastro de voter-access borrado en `TALLIED`, con pruebas de integración); ejecución 3 **se cumple**
+    (12/20, p = 0,4768). Checklist `voting-secrecy-guard`: cumple, con el punto 6 como límite durante la votación.
+  - `mvnw verify` del autor en verde tras D-73 (07/12, 18:14).
+  - Resultados en `docs/evaluation/acceso-rnf14.md`, `datos-personales-rnf16.md` y `secreto-rnf11.md`; memoria
+    (tabla 13.2, resumen: 9 de 10 Must aceptados, párrafos del E2E y de RNF-11) y presentación, guion y preguntas
+    actualizados. Noche del 07/12: conclusiones y resumen/abstract alineados (9 de 10 Must, tres fallos), correo a Javi con resultados (faltan enlace, franja y fecha), memoria (111 págs.) y presentación (27) compiladas en el entorno de la IA; diapositiva de extremo a extremo ajustada para que quepa. Pendiente: el Abstract sigue pasando a una segunda página y los recuentos de pruebas del resumen (175/262) son anteriores al 04/12.
+
+- 04/12 (sin commit): **reunión con el tutor** (acta `docs/tutor/acta-reunion-2026-12-04.md`; respuestas 1–16 en
+  `docs/tutor/preguntas-reunion.md`) y cambios que salen de ella. Probado por el autor: `mvnw verify` de election-service
+  (61 pruebas) y voter-access (45, con el recuento de migraciones corregido) y `npm run test:ci` (266, con la prueba del
+  panel corregida); **lo hecho después de esas ejecuciones no está probado** (V6, acta del votante, PDFs, prueba de la
+  página del enlace general, scripts de evaluación). Contenido:
+  - Interfaz: «Primeros pasos» alineados, textos del resultado público, detalle del proceso (etiquetas y nota),
+    «Ya has votado» con salida (IMP-90).
+  - Censo como lista en el asistente (IMP-87, D-68), enlace general para WhatsApp (IMP-91, D-70, migración V5),
+    comprobante PDF con QR y acta para el votante (IMP-89, D-71; dependencias `jspdf` y `qrcode` **sin instalar**),
+    aviso «Resultado publicado» (D-72, migración V6).
+  - Modo remoto con ngrok y Gmail (D-69, `scripts/dev/remote-demo.ps1`, `docs/evaluation/demo-remota.md`) y reinicio de
+    la demo con cuentas «Tribunal 1–3» (IMP-88, `scripts/dev/reset-demo.ps1`). Sin ejecutar.
+  - Memoria: DCU UML por perfil (`\dcunuevotrue`, `scripts/memoria/dcu.py`, compilados aparte), RI en tabla
+    (`scripts/memoria/ri-a-tabla.py`, compilados aparte), SSO y HTTPS como limitaciones, prioridades RNF del autor,
+    sección «Cambios tras la revisión del 04/12/2026», apéndice A corregido. **Memoria completa sin recompilar.**
+  - Defensa: presentación para 25–30 min con demo (`Presentacion-TFM/`, compilada aparte, 27 páginas) y guion.
+  - Evaluación: prueba E2E de la interfaz (`scripts/evaluation/e2e-flujo-completo.mjs`) y RNF-11, RNF-14 y RNF-16
+    (protocolos con criterio fijado y scripts); plan del domingo `docs/evaluation/plan-pruebas-domingo-2026-12-06.md`.
+
+- 04/12 (sin commit): memoria recompilada completa con XeLaTeX en dos pasadas, 103 páginas. Los diagramas que muestra la configuración actual (`\dcunuevofalse`) están en las páginas impresas 53–54 (páginas 65–66 del PDF); revisión visual correcta. PDF completo y extracto de dos páginas en `output/pdf/`. Los cambios locales de los `.puml` no se incorporaron a las figuras: falta renderizarlos con PlantUML y aprobar su sustitución.
+- 02/12 (sin commit): **RNF-15 aceptado** (`scripts/evaluation/rnf15-aislamiento.mjs`, protocolo `docs/evaluation/aislamiento-rnf15.md`, ejecución 2 sobre `459131b`; la 1 cumplió todo pero quedó no válida porque la fusión en `dev` reescribió fuentes de identity y ballot-box con la hora de la fusión). Inventario de 43 endpoints de gestión; organización B `SECB2` con ADMIN, CENSUS_MANAGER, AUDITOR e INTEGRATION: 38/38 accesos directos con 403/404 sin datos de A, listados y búsqueda sin datos de A, 9/9 comprobaciones de que nada cambió en A, 14/14 controles. Siete Must aceptados (RNF-1, 3, 6, 7, 12, 13 y 15); quedan RNF-11, 14 y 16. Reunión con el tutor: viernes 04/12 a las 12:00 por videoconferencia (propuesta del tutor; guía `docs/tutor/guia-estudio-reunion-2026-12-04.md`).
 - 02/12 (`15edefc` en `fix/identity-app-role`): **RNF-13 aceptado.** IMP-86 aprobada e implementada (D-67): identity-service se conecta como `identity_app` (sin propiedad; solo INSERT/SELECT en `admin_actions`), Flyway migra como `identity`; migración V6, rol en `01-create-service-databases.sh` y `scripts/dev/create-identity-app-role.ps1`; `IdentityPostgresIntegrationTest` comprueba los permisos. `mvnw verify` del autor sin fallos. Parte 2, ejecución 4: A1–A4 rechazados, 23 tipos y 25 acciones registradas. L3 declarado por el autor. Tabla 13.2 y resumen: seis Must aceptados (RNF-1, 3, 6, 7, 12 y 13) y cuatro con evidencia parcial (RNF-11, 14, 15, 16). Siguiente del plan: RNF-15.
 - 02/12 (sin commit): **RNF-13 parte 2 no se cumple en `5f40ebd`** (`scripts/evaluation/rnf13-registro.mjs`, protocolo `docs/evaluation/integridad-rnf13-registro.md`, ejecución 3; la 1 se interrumpió por un fallo del script y la 2 por un error de suma del protocolo, 24 en vez de 23 tipos). A1–A3 rechazados por el disparador; B: 23 de 23 tipos y 25 de 25 acciones registradas, sin entradas de más ni datos de personas, visibles por RF-19. **A4 no**: el rol `identity` es propietario de `admin_actions` y puede desactivar el disparador. Propuesta IMP-86 (rol de aplicación sin propiedad) y límite L3 (superusuario), pendientes del autor.
 - 02/12 (`5f40ebd` en `fix/ballot-fingerprint-texts`): **RNF-13 parte 1 se cumple.** Ejecución 1 (01/12, `1918e18`, #38–#49): 10 de 12 alteraciones de la urna detectadas; los textos de pregunta y opciones (C11, C12) no. **IMP-85** aprobada e implementada (D-66, `BallotFingerprint`: versión 2 de la huella de `OPENED` con textos, por fecha de corte); `mvnw verify` del autor con ballot-box 41/41. Serie 2 (02/12, #50–#61): las 12 detectadas; C13 confirma el límite L1 declarado. RNF-13 sigue en evidencia parcial hasta la parte 2 (registro de acciones administrativas, RF-19). Siguiente: preparar la parte 2.
@@ -366,40 +427,29 @@
 
 ## Pendiente
 
-- **Reunión con el tutor (30/11/2026, tarde):** preguntas 1–13 de `docs/tutor/preguntas-reunion.md`. Tras la reunión,
-  anotar las respuestas y aplicar el texto que corresponda de `docs/tutor/preparacion-respuestas.md`.
-- Q-13: prioridades MoSCoW de los RNF (tabla 7.1 con asteriscos), a la espera del tutor.
-- M1: confirmar con el tutor el Narrador en lugar de NVDA (pregunta 7).
-- M6/A9 (SSO @inlumine.ual.es): bloqueado y trabajo futuro (P9); el párrafo de limitaciones está comentado en
-  `conclusiones.tex` (pregunta 4). Opción oculta en la consola (`features.institutionalSso = false`).
-- H1c: si el tutor elige la opción B, ejecutar el protocolo complementario de `preparacion-respuestas.md`; si elige A,
-  no se mide nada más.
-- IMP-73: con commit `1918e18` en `fix/attempts-singular-text`; falta la prueba manual en la aplicación (`docs/evaluation/prueba-imp73.md`) y fusionar en `dev`. Después, `npm run test:coverage` para actualizar las
-  cifras del frontend de la memoria y la presentación (ahora 262 pruebas y 87,9 %; con IMP-73 son 263).
-- Vídeo de la demostración para la defensa: **aplazado** por decisión del autor (30/11/2026).
-- C4 final: después de los cambios del tutor. Visto en el PDF del 28/11: el párrafo inicial del apéndice A dice «con
-  resultados pendientes cuando no existe medición» y que la memoria solo incluye el catálogo resumido, cuando ya hay
-  mediciones de todas las hipótesis y los casos de uso completos en tabla.
-- E2 y E3: etiqueta de la versión entregada y entrega (procedimiento en `preparacion-respuestas.md`, pregunta 11).
-
-> P7 se cerró el 15/11/2026. Los puntos P7.x que no se completaron quedan como limitaciones declaradas
-> (`docs/evaluation/resultados-p7/cierre.md`), no como trabajo en curso. M1, M2, M3 y M4 están hechas (sección 8.4 de
-> `PLAN.md`); M5 cerrada con H1c rechazada; M6b con commit `e87aed8`.
+- Autor: probar en el móvil (modo remoto) el enlace general con código, «Enviar a mi correo o compartir» y el censo en
+  filas. Compilación, pruebas (281/281), E2E 16/16 y RNF-14 ejecución 2 ya hechas sobre `e4c237d` (08/12).
+- Autor: M14–M15 y F3 tras el cierre de «Prueba remoto 08/12» (09/12, 12:03); después `remote-demo.ps1 -Off` y
+  `reset-demo.ps1` para quitar los censos de prueba (IMP-96 (2)).
+- Enlace para Javi, con el flujo corto ya probado.
+- Recompilar memoria y presentación; correo a Javi (`docs/tutor/correo-tutor-borrador-2026-12.md`) antes del 14/12.
+- H1c: plan de mejora y traza en `docs/evaluation/h1c-mejora-plan.md` (08/12). H1c sigue rechazada; la serie M es
+  exploratoria. Pendiente: aprobación de IMP-97 (métricas) e IMP-98 (cliente HTTP), y medir M0–M3 en el equipo del autor.
+- Vídeo de respaldo de la defensa con el modo remoto.
+- IMP-73: prueba manual y fusión de `fix/attempts-singular-text` (sigue pendiente).
+- C4 final y E2/E3 (etiqueta y entrega): sin cambios.
 
 ## Bloqueos / preguntas abiertas
 
-- Respuestas del tutor a las preguntas 1–13 (reunión del 30/11/2026).
-- M6/A9: sin acceso a cuentas `@inlumine.ual.es` ni a la configuración institucional del proveedor de identidad.
+- M6/A9 (SSO): trabajo futuro; Javi pregunta a Paco si hay entorno de prueba.
+- Repositorio: pasarlo a privado (lo hace el autor en GitHub).
 
 ## Cómo continuar (siguiente paso exacto)
 
-1. Autor: hacer la prueba manual de IMP-73 (`docs/evaluation/prueba-imp73.md`) y, si cumple, fusionar
-   `fix/attempts-singular-text` en `dev`. Recompilar la memoria (correcciones del 30/11 en `evaluacion_resultados.tex` y
-   `contenido1.tex`).
-2. Autor: en la reunión, anotar las respuestas en la tabla de `docs/tutor/preguntas-reunion.md`.
-3. IA, con las respuestas: pasarlas a `PLAN.md` y `DECISIONS.md`, aplicar en la memoria los textos de
-   `preparacion-respuestas.md` que correspondan y recompilar.
-4. Pasada final de C4 y ensayo de la defensa con cronómetro (15 minutos).
+1. Autor: compilar y probar lo del 08/12 (comandos en «Pendiente») y pasar a la IA la salida de lo que falle.
+2. Autor: commit en `feat/tutor-feedback-2026-12-04` cuando pase todo; repetir E2E y RNF-14 con ese commit.
+3. Autor: M14–M15 y F3 el 09/12; `reset-demo.ps1`; enlace a Javi.
+4. IA: recompilar con el autor la memoria y la presentación, y cerrar el correo a Javi.
 
 ## Sesiones RNF-4 online, C2 y observaciones de participantes (13/11/2026)
 

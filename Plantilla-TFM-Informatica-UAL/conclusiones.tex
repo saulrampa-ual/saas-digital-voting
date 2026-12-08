@@ -24,9 +24,15 @@ obtuvieron el recibo sin ayuda en menos de tres minutos, e interpretaron
 correctamente la verificación. La prueba de carga rechazó H1c en la
 configuración local evaluada: con 500 usuarios simultáneos, el p95 de la
 emisión superó los dos segundos en las tres ejecuciones y una parte de las
-conexiones fue rechazada, aunque la cadena de auditoría quedó íntegra. La
-integración del resto de repositorios, las pruebas funcionales de extremo a
-extremo siguen pendientes, lo que impide una valoración completa de calidad. La revisión manual de accesibilidad
+conexiones fue rechazada, aunque la cadena de auditoría quedó íntegra. Las
+pruebas de extremo a extremo con el sistema completo (01--07/12/2026) aceptaron
+nueve de los diez requisitos imprescindibles; RNF-14 queda con evidencia
+parcial porque HTTPS no se evalúa en local. Esas pruebas encontraron tres
+fallos reales (los textos de la papeleta no entraban en la huella, el usuario
+de la aplicación podía desproteger el registro de acciones y, juntando las dos
+bases, el orden de la urna permitía emparejar cada voto con su votante), que se
+corrigieron y se volvieron a probar sin cambiar el criterio. La integración del
+resto de repositorios con PostgreSQL sigue pendiente. La revisión manual de accesibilidad
 con el Narrador de Windows (22/11/2026) no encontró bloqueos y aceptó H1a tras corregir el contraste con foco
 de los botones de acción.
 
@@ -34,7 +40,8 @@ de los botones de acción.
 OBJ-1 y OE1 cuentan con arquitectura multi-tenant, organizaciones, roles y
 aislamiento por organización implementados. OBJ-2 y OE2 cuentan con censos,
 procesos, ciclo de vida y API documentada. OBJ-3 y OE3 cuentan con flujo de
-participación, secreto por separación de datos y recibo; la facilidad de uso del flujo
+participación, secreto por separación de datos y recibo (el secreto se comprobó
+con una prueba de no correlación, RNF-11); la facilidad de uso del flujo
 y la comprensión del recibo se comprobaron con cinco votantes (H1b aceptada,
 evidencia descriptiva), y la accesibilidad del flujo del votante cumple el criterio de H1a
 (auditoría automática y revisión manual con el Narrador de Windows). OBJ-4 y OE4 cuentan con auditoría,
@@ -50,8 +57,12 @@ pendientes.
 
 \section{Limitaciones y trabajo futuro}
 \label{sec:limitaciones-trabajo-futuro}
-Quedan por ejecutar la integración del resto de repositorios y flujos con PostgreSQL,
-y las pruebas E2E del stack completo. H1a se aceptó el 22/11/2026 con un solo lector de
+Queda por ejecutar la integración del resto de repositorios con PostgreSQL. Las
+pruebas de extremo a extremo se hicieron en un único equipo, con datos sintéticos
+y, en el secreto del voto, con 20 votantes y una ejecución válida tras la
+corrección. RNF-11 no cubre a quien copie las dos bases antes del escrutinio
+(mientras la votación está abierta la urna conserva el orden de llegada) ni a
+quien lea los ficheros de PostgreSQL antes de que se limpien las filas borradas. H1a se aceptó el 22/11/2026 con un solo lector de
 pantalla (el Narrador de Windows) y un navegador, en una revisión hecha por el autor; queda
 por repetirla con NVDA o JAWS y con personas usuarias de lectores de pantalla. Las dos
 incidencias registradas (el nombre en inglés de las casillas del código y la cuenta atrás
@@ -82,7 +93,7 @@ configuraron y programaron un proceso sin ayuda en 4 minutos o menos (mediana
 3 minutos), frente a los 10 del criterio; la sesión del 03/11/2026, con solo
 dos participantes sin formación previa y tiempos estimados, no fue
 concluyente. También se debe ampliar la cobertura del backend, que sigue
-siendo baja (59,7\% de las líneas en conjunto y 44,9\% en ballot-box); la del
+siendo baja (61,9\% de las líneas en conjunto y 50,1\% en ballot-box); la del
 frontend alcanza el 87,9\%.
 Las propuestas registradas en \texttt{docs/ai/IMPROVEMENTS.md} orientan
 mejoras posteriores. P9 contempla RF-11, RF-22 y RF-23 fuera del MVP actual.
@@ -92,13 +103,19 @@ de diseño para RF-11, pero no es operativo en esta versión: la urna registra u
 único voto aceptado por token de emisión y nunca genera ese estado. Activarlo
 requiere implementar la lógica de sustitución y validarla con pruebas de
 concurrencia y unicidad.
-% [PENDIENTE DEL TUTOR] Pregunta 4 de docs/tutor/preguntas-reunion.md (M6/A9). Quitar los
-% comentarios del párrafo siguiente si el tutor acepta dejar el SSO como trabajo futuro.
-% El inicio de sesión con cuenta institucional (RF-05a y RF-05b) está implementado,
-% pero no se ha podido probar con un proveedor real: requiere cuentas
-% \texttt{@inlumine.ual.es} y una configuración institucional no disponibles en
-% este trabajo. Por ello la opción no se ofrece en la consola de esta versión y su
-% prueba queda como trabajo futuro.
+% Pregunta 4 de docs/tutor/preguntas-reunion.md (M6/A9): aceptado como trabajo futuro en la reunión del 04/12/2026.
+El inicio de sesión con cuenta institucional (RF-05a y RF-05b) está implementado,
+pero no se ha podido probar con un proveedor real: requiere cuentas
+\texttt{@inlumine.ual.es} y una configuración institucional no disponibles en
+este trabajo. Por ello la opción no se ofrece en la consola de esta versión y su
+prueba queda como trabajo futuro, como se acordó con el tutor el 04/12/2026; si
+la universidad facilita un entorno de prueba, basta con configurar el proveedor
+en Keycloak y volver a mostrar la opción.
+Del mismo modo, el cifrado en tránsito que pide RNF-14 (HTTPS) no se ha
+configurado ni evaluado, porque el sistema se ejecuta y se evalúa en local sin
+despliegue público (D-53): queda ligado al despliegue y RNF-14 se informa con
+el resto de sus controles (contraseñas, bloqueo tras intentos fallidos,
+segundo factor y caducidad de la sesión).
 D-03 y D-05 fueron confirmadas por el tutor el 30/10/2026 mediante correo
 electrónico.
 

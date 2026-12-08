@@ -242,10 +242,48 @@
       "titleLabel": "Title",
       "descriptionLabel": "Description",
       "visibility": "When the vote ends, who will see the result?",
-      "censusOnly": "Only the people in the census",
-      "censusOnlyHelp": "They sign in with their personal link and code.",
-      "publicLink": "Anyone with the public link",
-      "publicLinkHelp": "Useful for open votes. The final hash is always public.",
+      "censusOnly": "Result only for the people in the census",
+      "censusOnlyHelp": "They see it when they sign in with their personal link and code.",
+      "publicLink": "Public result with a link",
+      "publicLinkHelp": "Anyone with the link sees the result once it closes. The final hash is always public.",
+      "visibilityNote": "This only decides who sees the result. Who can vote is chosen in step 3 (Census): only the people in the census vote.",
+      "list": {
+        "open": "Or write the list of people here",
+        "title": "List of people",
+        "help": "One person per line: email, name. For example: ana.garcia@example.com, Ana García. Up to {{max}} people; for more, use the Censuses screen.",
+        "label": "People (email, name)",
+        "create": "Create the census with this list",
+        "cancel": "Cancel",
+        "fix": "Fix these lines; nothing has been saved:",
+        "suffix": "list",
+        "untitled": "Untitled process",
+        "saveError": "The list could not be saved. Please try again.",
+        "rowsHelp": "Write the email and the name of each person. Press «Add person» for another row. Up to {{max}} people; for more, use the Censuses screen.",
+        "person": "Person {{n}}",
+        "email": "Email",
+        "name": "Name",
+        "remove": "Remove person {{n}}",
+        "add": "Add person",
+        "paste": "Paste a list (email, name per line)",
+        "byRows": "Write person by person",
+        "fixRows": "Fix the rows marked in red; nothing has been saved.",
+        "rowErrors": {
+          "format": "The email or the name is missing.",
+          "email": "The email is not valid.",
+          "name": "The name is missing or longer than 60 characters.",
+          "repeated": "This email is already in another row.",
+          "invalid": "Check the email and the name.",
+          "tooMany": "The list has more than 500 people."
+        },
+        "errors": {
+          "format": "Line {{line}}: the comma between the email and the name is missing.",
+          "email": "Line {{line}}: the email is not valid.",
+          "name": "Line {{line}}: the name is missing or longer than 60 characters.",
+          "repeated": "Line {{line}}: this email is already in the list.",
+          "invalid": "Line {{line}}: check the email and the name.",
+          "tooMany": "Line {{line}}: the list has more than 500 people."
+        }
+      },
       "opensAt": "Opening",
       "closesAt": "Closing",
       "calendarHelp": "Opening and closing happen automatically at these times (your browser time): they cannot be done by hand.",
@@ -332,10 +370,22 @@
       "pending": "Pending",
       "actions": "Available actions",
       "edit": "Edit process",
+      "fixLinks": { "basics": "Fix the basic data", "calendar": "Change the dates", "census": "Change the census", "ballot": "Fix the ballot" },
       "schedule": "Schedule",
       "archive": "Archive process",
       "readOnly": "Your role can view the process but not change it.",
       "automatic": "Opening and closing are automatic at the set times: they cannot be done early by hand.",
+      "share": {
+        "title": "Share the vote",
+        "help": "A general link to send by WhatsApp or anywhere. It carries nothing personal: each person writes their email and, only if it is on the voter list, receives their voting link there.",
+        "get": "Get the link to share",
+        "whatsapp": "Send by WhatsApp",
+        "copy": "Copy message",
+        "other": "Other apps",
+        "copied": "Message copied.",
+        "error": "The link could not be obtained. Please try again.",
+        "message": "Vote \"{{title}}\". Open this link and write your email on the voter list to receive your personal voting link:"
+      },
       "checksTitle": "Checks before scheduling",
       "checksHelp": "Scheduling freezes the census and sends the invitations. Every status change is recorded.",
       "checkOk": "OK",
@@ -851,6 +901,25 @@
     }
   },
   "voter": {
+    "share": {
+      "eyebrow": "Vote",
+      "dates": "Opens on {{opens}} and closes on {{closes}}.",
+      "intro": "Write the email you are on the voter list with. We will send your personal voting link there.",
+      "emailLabel": "Your email",
+      "send": "Send me my link",
+      "invalidEmail": "Write a valid email, for example name@example.com.",
+      "tooMany": "Too many requests in a row. Wait a minute and try again.",
+      "privacy": "For security, this page does not say whether an email is on the voter list. Your vote is secret.",
+      "sentTitle": "Check your email",
+      "sentText": "If {{email}} is on the voter list and you have not voted yet, you will receive an email with your personal link in a few minutes.",
+      "sentHelp": "Check your spam folder too. If it does not arrive, make sure it is the email your organization has.",
+      "again": "Use another email",
+      "closed": "Voting has ended. If you were on the voter list, you can see the result with the personal link in your email.",
+      "notFoundTitle": "Invalid link",
+      "notFoundText": "Ask your organization for the voting link.",
+      "introCode": "Write the email you are registered with in the roll. We will send a 6-digit code there; type it on the next screen to vote.",
+      "sendCode": "Send me the code"
+    },
     "tooMany": {
       "title": "Too many requests",
       "wait": "Too many requests are coming from your network right now. Wait {{seconds}} seconds and try again.",
@@ -907,7 +976,8 @@
       "wrongOne": "The code is not correct. You have 1 attempt left.",
       "expired": "The code has expired or was already used. Ask for a new one.",
       "tooSoon": "Please wait a little before asking for another code.",
-      "mailFailed": "We could not send the email. Please try again in a few minutes."
+      "mailFailed": "We could not send the email. Please try again in a few minutes.",
+      "rejected": "The code is not correct or has expired. Check that the email is spelled right or ask for a new code."
     },
     "ballot": {
       "help": "Choose one option. You can review it before voting.",
@@ -932,7 +1002,20 @@
       "copy": "Copy the code",
       "copied": "Copied",
       "keep": "Keep this code: it is shown only now. It lets you check that your vote is in the ballot box; it does not show what you voted.",
-      "verify": "Check my receipt"
+      "verify": "Check my receipt",
+      "pdf": "Download receipt (PDF)",
+      "pdfError": "The PDF could not be created. Copy the code and keep it.",
+      "share": "Send to my email or share",
+      "shareHelp": "Your phone's share menu opens: pick your email, WhatsApp or Drive to keep the receipt. VeriVoto does not email it, so nobody can link your email to your receipt.",
+      "pdfFile": "vote-receipt",
+      "pdfTexts": {
+        "heading": "Vote receipt",
+        "recorded": "Your vote has been recorded in the ballot box.",
+        "codeLabel": "Receipt code",
+        "qrLabel": "Scan the QR code to check that your vote is in the ballot box.",
+        "proves": "This receipt proves that your vote is in the ballot box. It does not say who you are or what you voted: your vote is secret.",
+        "keep": "Keep it. If you lose it, it cannot be generated again."
+      }
     },
     "states": {
       "notOpen": {
@@ -958,7 +1041,9 @@
       "alreadyVoted": {
         "title": "You have already voted",
         "messageOn": "Your vote was recorded on {{day}}. You can vote only once.",
-        "message": "Your vote is already recorded. You can vote only once."
+        "message": "Your vote is already recorded. You can vote only once.",
+        "next": "Your receipt is in the email you received when you voted. You can check it or close this page.",
+        "checkReceipt": "Check my receipt"
       },
       "sessionExpired": {
         "title": "Your session has expired",
@@ -1034,6 +1119,9 @@
     }
   },
   "publicResults": {
+    "pdf": "Download result (PDF)",
+    "pdfError": "The PDF could not be downloaded. Try again; if it keeps failing, enter again with your link.",
+    "pdfFile": "result",
     "notFoundTitle": "Results not available",
     "notFoundText": "This link does not exist or the result has not been published yet. Results appear after the tally.",
     "errorTitle": "The results could not be loaded",

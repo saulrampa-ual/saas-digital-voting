@@ -40,7 +40,14 @@ spring:
     # Mailpit in local development (infra/compose.yaml); real SMTP with TLS and credentials in production
     host: ${VOTER_ACCESS_SMTP_HOST:localhost}
     port: ${VOTER_ACCESS_SMTP_PORT:1025}
+    # Empty in local development (Mailpit); remote demo mode (scripts/dev/remote-demo.ps1) sets a real SMTP account.
+    # An empty username is treated by JavaMailSenderImpl as «no username».
+    username: ${VOTER_ACCESS_SMTP_USERNAME:}
+    password: ${VOTER_ACCESS_SMTP_PASSWORD:}
     properties:
+      "[mail.smtp.auth]": ${VOTER_ACCESS_SMTP_AUTH:false}
+      "[mail.smtp.starttls.enable]": ${VOTER_ACCESS_SMTP_STARTTLS:false}
+      "[mail.smtp.starttls.required]": ${VOTER_ACCESS_SMTP_STARTTLS:false}
       "[mail.smtp.connectiontimeout]": 5000
       "[mail.smtp.timeout]": 10000
       "[mail.smtp.writetimeout]": 10000

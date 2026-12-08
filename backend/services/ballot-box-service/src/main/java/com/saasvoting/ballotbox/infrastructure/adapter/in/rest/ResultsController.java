@@ -150,6 +150,39 @@ public class ResultsController {
         return response(results.voterCountedVotes(resultsToken, processId));
     }
 
+    /**
+     * IMP-89 (tutor meeting 04/12/2026): the same minutes for whoever may already see the result, so the voter can
+     * download the result in PDF. Public link: only a {@code PUBLIC_LINK} process once tallied (D-16); the minutes
+     * carry no personal data or receipts (D-40). Not recorded as an administrative action: there is no account.
+     */
+    @GetMapping("/public/results/{publicId}/minutes")
+    public ResponseEntity<byte[]> publicMinutes(@PathVariable UUID publicId,
+            @RequestParam(defaultValue = "es") String lang) {
+        return pdf(results.publicResult(publicId), lang);
+    }
+
+    /** IMP-89: a person of the roll, with the results token of voter-access in a header (D-41). */
+    @GetMapping("/voter/processes/{processId}/results/minutes")
+    public ResponseEntity<byte[]> voterMinutes(@PathVariable long processId,
+            @RequestHeader(name = RESULTS_TOKEN, required = false) String resultsToken,
+            @RequestParam(defaultValue = "es") String lang) {
+        return pdf(results.voterResult(resultsToken, processId), lang);
+    }
+
+    /** The result has already been authorized by the call that returned {@code view}; same file as the ADMIN gets. */
+    private ResponseEntity<byte[]> pdf(ResultView view, String lang) {
+        Language language = "en".equalsIgnoreCase(lang) ? Language.EN : Language.ES;
+        long processId = view.result().processId();
+        Minutes file = minutes.minutes(new Viewer(view.ballot().organizationId()), processId, language);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename((language == Language.EN ? "result-" : "resultado-") + processId + ".pdf")
+                        .build().toString())
+                .header("X-Content-SHA256", file.sha256())
+                .body(file.pdf());
+    }
+
     /** A management user without organization (the super-administrator) sees no process (RNF-15). */
     private static Viewer viewer(Jwt jwt, long processId) {
         String organizationId = jwt == null ? null : jwt.getClaimAsString("organization_id");

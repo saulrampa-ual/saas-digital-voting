@@ -65,6 +65,7 @@
               <p class="took-part">{{ 'voter.results.tookPart' | translate: { day: (votedOn() | localDate: language() : false) } }}</p>
             }
             <app-result-summary [result]="r" [language]="language()" [verification]="verification()" />
+            <app-result-pdf-button [load]="minutesLoader" [fileName]="('publicResults.pdfFile' | translate) + '-' + r.processId + '.pdf'" />
             <p class="receipt"><a [routerLink]="['/recibo', r.processId]">{{ 'publicResults.checkReceipt' | translate }}</a></p>
           </section>
         }
@@ -84,6 +85,9 @@
       @case ('code') {
         <app-access-code-step [sent]="codeSent()" [busy]="busy()" [error]="codeError()"
                               (resend)="sendCode()" (verify)="verifyCode($event)" />
+        @if (fromShare()) {
+          <ion-button fill="clear" class="other-email" (click)="otherEmail()">{{ 'voter.share.again' | translate }}</ion-button>
+        }
       }
 
       @case ('ballot') {
@@ -99,7 +103,8 @@
       }
 
       @case ('receipt') {
-        <app-receipt-step [receiptCode]="receiptCode()!" [processId]="link()!.processId" />
+        <app-receipt-step [receiptCode]="receiptCode()!" [processId]="link()!.processId"
+                          [processTitle]="link()!.title | localized: language() : link()!.defaultLanguage" />
       }
 
       @case ('notOpen') {
@@ -128,7 +133,13 @@
         <app-error-state titleKey="voter.states.alreadyVoted.title"
                          [messageKey]="votedOn() ? 'voter.states.alreadyVoted.messageOn' : 'voter.states.alreadyVoted.message'"
                          [messageParams]="{ day: (votedOn() | localDate: language() : false) }"
-                         icon="checkmark-circle-outline" />
+                         icon="checkmark-circle-outline">
+          <!-- A way out of this screen (tutor, 04/12/2026): check the receipt received by email, or simply close -->
+          <p class="help">{{ 'voter.states.alreadyVoted.next' | translate }}</p>
+          @if (link(); as l) {
+            <ion-button expand="block" color="secondary" [routerLink]="['/recibo', l.processId]">{{ 'voter.states.alreadyVoted.checkReceipt' | translate }}</ion-button>
+          }
+        </app-error-state>
       }
       @case ('sessionExpired') {
         <app-error-state titleKey="voter.states.sessionExpired.title" messageKey="voter.states.sessionExpired.message"

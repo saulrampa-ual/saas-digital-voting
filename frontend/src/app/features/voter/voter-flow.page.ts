@@ -15,9 +15,11 @@ import { LocalizedPipe } from '../../shared/pipes/localized.pipe';
 import { LocalDatePipe } from '../../shared/pipes/local-date.pipe';
 import { verifyResult } from '../../core/results/result-verifier';
 import { Result } from '../../core/results/results.model';
+import { ResultPdfButtonComponent } from '../../shared/result-pdf/result-pdf-button.component';
 import { ResultSummaryComponent } from '../../shared/result-summary/result-summary.component';
 import { VerificationState } from '../../shared/result-verification/result-verification.component';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { ShareEntry, VoterShareEntryService, maskEmail } from '../../core/voter/voter-share-entry.service';
 import { StepIndicatorComponent } from './steps/step-indicator.component';
 import { AccessCodeStepComponent } from './steps/access-code-step.component';
 import { BallotChoice, BallotStepComponent } from './steps/ballot-step.component';
@@ -45,18 +47,25 @@ type Purpose = 'vote' | 'results';
     IonHeader, IonToolbar, IonTitle, BrandLogoComponent, IonButtons, IonContent, IonFooter, IonText, IonButton, IonSpinner,
     TranslatePipe, LanguageSwitcherComponent, ErrorStateComponent, LocalizedPipe, LocalDatePipe,
     StepIndicatorComponent, AccessCodeStepComponent, BallotStepComponent, ReviewStepComponent, ReceiptStepComponent,
-    ResultSummaryComponent, RouterLink,
+    ResultSummaryComponent, RouterLink, ResultPdfButtonComponent,
   ],
   templateUrl: './voter-flow.page.html',
   styleUrl: './voter-flow.page.scss',
 })
 export class VoterFlowPage implements OnInit {
   /** Bound from the route (withComponentInputBinding). Never logged or shown. */
-  readonly linkToken = input.required<string>();
+  readonly linkToken = input<string>('');
+  /** IMP-93 (D-74): route `votar/p/:shareId/acceso`, after asking for the code on the general link. */
+  readonly shareId = input<string>('');
 
   private readonly api = inject(VoterApiService);
   private readonly sso = inject(VoterSsoService);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly shareEntries = inject(VoterShareEntryService);
+  /** IMP-93: email typed on the general link, in memory only; null with a personal link. */
+  private shareEntry: ShareEntry | null = null;
+  protected readonly fromShare = signal(false);
   protected readonly language = inject(LanguageService).current;
   private readonly main = viewChild<ElementRef<HTMLElement>>('main');
   private readonly codeStep = viewChild(AccessCodeStepComponent);
@@ -120,6 +129,10 @@ export class VoterFlowPage implements OnInit {
 
   /** Reads the personal link and shows its first screen; also «Reintentar» after a 429 of the gateway (IMP-50). */
   protected async load(): Promise<void> {
+    if (!this.linkToken()) {
+      this.loadFromShare();
+      return;
+    }
     this.screen.set('loading');
     try {
       const link = await this.api.linkStatus(this.linkToken());
@@ -135,6 +148,29 @@ export class VoterFlowPage implements OnInit {
     } catch (error) {
       this.handleLinkError(error);
     }
+  }
+
+  /**
+   * IMP-93: the code was already asked for on the general link; without that email (a reload) it goes back there,
+   * since nothing is stored.
+   */
+  private loadFromShare(): void {
+    this.shareEntry ??= this.shareEntries.take(this.shareId());
+    const entry = this.shareEntry;
+    if (!entry) {
+      void this.router.navigate(['/votar/p', this.shareId()]);
+      return;
+    }
+    this.fromShare.set(true);
+    this.link.set(entry.process);
+    this.codeSent.set(entry.sent);
+    this.screen.set('code');
+  }
+
+  /** IMP-93: «Usar otro correo» on the code step of the general link. */
+  protected otherEmail(): void {
+    this.shareEntry = null;
+    void this.router.navigate(['/votar/p', this.shareId()]);
   }
 
   /** V1 «Empezar»: goes to B1 and sends the first code right away, or to the institutional account (RF-05b). */
@@ -209,7 +245,10 @@ export class VoterFlowPage implements OnInit {
     this.busy.set(true);
     this.codeError.set(null);
     try {
-      this.codeSent.set(await this.api.sendCode(this.linkToken()));
+      const entry = this.shareEntry;
+      this.codeSent.set(entry
+        ? { maskedEmail: maskEmail(entry.email), ...(await this.api.requestShareCode(entry.shareId, entry.email)) }
+        : await this.api.sendCode(this.linkToken()));
       this.codeStep()?.clear();
     } catch (error) {
       if (!(error instanceof VoterApiError)) {
@@ -233,7 +272,10 @@ export class VoterFlowPage implements OnInit {
     this.busy.set(true);
     this.codeError.set(null);
     try {
-      await this.granted(await this.api.verifyCode(this.linkToken(), code));
+      const entry = this.shareEntry;
+      await this.granted(entry
+        ? await this.api.verifyShareCode(entry.shareId, entry.email, code)
+        : await this.api.verifyCode(this.linkToken(), code));
     } catch (error) {
       if (!(error instanceof VoterApiError)) {
         throw error;
@@ -244,7 +286,10 @@ export class VoterFlowPage implements OnInit {
         return;
       }
       this.codeStep()?.clear();
-      if (error.status === 400) {
+      if (error.status === 400 && this.shareEntry) {
+        // IMP-93: one answer for every cause, so it never says whether the email is in the roll.
+        this.codeError.set(this.translate.instant('voter.code.rejected'));
+      } else if (error.status === 400) {
         const remaining = error.problem['remainingAttempts'];
         // IMP-73: one attempt left takes the singular text («Te queda 1 intento»).
         const key = remaining === 1 ? 'voter.code.wrongOne' : 'voter.code.wrong';
@@ -282,8 +327,16 @@ export class VoterFlowPage implements OnInit {
   }
 
   /** The result and, in the background, its verification in the browser with the counted votes (D-37). */
+  /** D-41: kept only in memory while the result is on screen; also used for the PDF (IMP-89). */
+  private resultsToken: string | null = null;
+
+  /** IMP-89: minutes of the ballot box in PDF, with the same results token. */
+  protected readonly minutesLoader = () =>
+    this.api.minutes(this.link()!.processId, this.resultsToken ?? '', this.language());
+
   private async showResult(resultsToken: string): Promise<void> {
     const processId = this.link()!.processId;
+    this.resultsToken = resultsToken;
     let result: Result;
     try {
       result = await this.api.result(processId, resultsToken);
