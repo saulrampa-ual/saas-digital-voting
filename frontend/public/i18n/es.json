@@ -965,6 +965,7 @@
       "send": "Enviarme el código",
       "sending": "Enviando…",
       "sentTo": "Hemos enviado un código de 6 cifras a {{email}}. Caduca en {{minutes}} minutos.",
+      "sentRecently": "Ya te enviamos un código hace menos de un minuto. Búscalo en tu correo (también en no deseado) y escríbelo aquí.",
       "label": "Código de acceso",
       "verify": "Continuar",
       "checking": "Verificando…",

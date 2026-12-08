@@ -94,8 +94,9 @@ app-admin-page {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* SR6/SR7 (approved prototype): fields of the process wizard with the label above the box (15 px, semibold) and a 48 px
-   bordered box. ion-input and ion-textarea are scoped (not shadow) components, so their inner parts can be styled here; the class is doubled to outweigh the scoped Ionic rules. */
-app-process-form {
+   bordered box. ion-input and ion-textarea are scoped (not shadow) components, so their inner parts can be styled here; the class is doubled to outweigh the scoped Ionic rules.
+   08/12/2026: also the email field of the general link (it had no visible box) and its red border when invalid. */
+app-process-form, app-share-link {
   ion-input.vv-field.vv-field, ion-textarea.vv-field.vv-field { --highlight-height: 0; --padding-start: 0; --padding-end: 0; --background: transparent; min-height: 0; }
   .vv-field.vv-field .input-wrapper, .vv-field.vv-field .textarea-wrapper { padding: 0; }
   .vv-field.vv-field .label-text-wrapper { transform: none !important; max-width: 100% !important; margin-bottom: 6px; }

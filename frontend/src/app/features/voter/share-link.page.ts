@@ -58,7 +58,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 <ion-input class="vv-field" type="email" inputmode="email" autocomplete="email" labelPlacement="stacked"
                            [label]="'voter.share.emailLabel' | translate" [value]="email()" [maxlength]="254"
                            (ionInput)="email.set($event.detail.value ?? ''); invalid.set(false)" [class.invalid]="invalid()"
-                           [attr.aria-describedby]="invalid() ? 'email-error' : null"></ion-input>
+                           [attr.aria-describedby]="invalid() ? 'email-error' : null"
+                           [attr.aria-invalid]="invalid() ? 'true' : null"></ion-input>
                 @if (invalid()) { <p class="field-error" id="email-error" role="alert">{{ 'voter.share.invalidEmail' | translate }}</p> }
                 @if (tooMany()) { <p class="field-error" role="alert">{{ 'voter.share.tooMany' | translate }}</p> }
                 <ion-button type="submit" expand="block" color="secondary" [disabled]="busy()">
