@@ -22,6 +22,13 @@ Estado revisado el 06/12 a las 14:10: rama `dev` sin commit (123 cambios); `NGRO
 `REMOTE_SMTP_PASSWORD` **vacío** (el modo remoto se negará a arrancar hasta rellenarlo o vaciar `REMOTE_SMTP_HOST`);
 `jspdf` y `qrcode` instalados; ninguna prueba ejecutada todavía.
 
+Estado revisado el 08/12 a las 10:55 (el bloque del lunes pasa al martes 08/12): apartados 1–3c hechos el 06–07/12
+(E2E 15/15 sobre `2bf2c29`; RNF-11, RNF-14 y RNF-16 con resultados en `docs/evaluation/`). Rama
+`feat/tutor-feedback-2026-12-04`, 9 commits por delante de `dev`, sin cambios pendientes. Falta: P1–P4
+(`REMOTE_SMTP_PASSWORD` sigue **vacío**; ngrok no se ha arrancado nunca, no hay `.local/logs/ngrok.log`), 4, 5 y 6.
+F1–F2 se hacen en modo remoto, al votar desde el móvil en M10: el QR apunta al dominio desde el que se vota, y uno
+generado en `localhost` no abre en el móvil.
+
 ## 0. Preparación (antes de empezar, ~30 min)
 
 | N.º | Paso | Hecho |
@@ -111,19 +118,19 @@ votos en orden de llegada y voter-access guarda la hora del último código y la
 
 | N.º | Qué | Esperado | Resultado |
 | --- | --- | --- | --- |
-| M1 | Salida del script | `REMOTE ON: console https://<dominio>/admin` y `Emails: real (smtp.gmail.com)` | |
-| M2 | Desde el móvil con datos: `https://<dominio>/admin` | Aviso de ngrok («Visit Site») una vez; después, inicio de sesión de Keycloak | |
-| M3 | Entrar como «Tribunal 1» (`saulrampa.06@gmail.com`) | El código de 6 cifras llega a Gmail (mirar también spam) y se entra en la consola | |
+| M1 | Salida del script | `REMOTE ON: console https://<dominio>/admin` y `Emails: real (smtp.gmail.com)` | OK (08/12 11:50). Antes, dos intentos con `ERR_NGROK_105` (authtoken mal guardado); el «·» sale como «Â·» en PowerShell 5.1, solo estético |
+| M2 | Desde el móvil con datos: `https://<dominio>/admin` | Aviso de ngrok («Visit Site») una vez; después, inicio de sesión de Keycloak | OK (08/12, desde el móvil; el wifi aparece encendido en la captura) |
+| M3 | Entrar como «Tribunal 1» (`saulrampa.06@gmail.com`) | El código de 6 cifras llega a Gmail (mirar también spam) y se entra en la consola | OK (08/12 11:53, código en la bandeja de entrada de Gmail, no en spam) |
 | M4 | Crear un proceso «Prueba remota 06/12» con apertura en 15 min y cierre en 45 min, censo con la lista `saulrampa.06@gmail.com, Saúl` (y otro correo propio si lo hay), y programarlo | Proceso programado; llega a Gmail la invitación con un enlace `https://<dominio>/votar/…` | |
-| M5 | Ficha del proceso → «Compartir la votación» → «Obtener el enlace» → «Enviar por WhatsApp» | Se abre WhatsApp con el mensaje y el enlace `https://<dominio>/votar/p/…` | |
-| M6 | Abrir ese enlace en el móvil y escribir `saulrampa.06@gmail.com` | Mensaje «Revisa tu correo»; en unos minutos, un correo nuevo con un enlace personal **distinto** al de M4 | |
-| M7 | El enlace personal de M4 (el antiguo) | Ya no vale («El enlace no es válido…»): el nuevo lo sustituye | |
-| M8 | En el enlace general, un correo que **no** está en el censo | El mismo mensaje «Revisa tu correo»; no llega nada a ningún sitio | |
-| M9 | Pedir el enlace tres veces seguidas con el mismo correo | Solo un correo en esos 2 minutos | |
-| M10 | Cuando abra: votar desde el móvil con el enlace de M6 (código por correo, papeleta, revisar, confirmar) | «Voto registrado» y recibo | |
-| M11 | Abrir otra vez el enlace personal | «Ya has votado» y «Comprobar mi recibo» | |
-| M12 | Enlace general con el correo que ya votó | Mismo mensaje y ningún correo | |
-| M13 | Comprobar el recibo desde el móvil | «Tu voto está en la urna» | |
+| M5 | Ficha del proceso → «Compartir la votación» → «Obtener el enlace» → «Enviar por WhatsApp» | Se abre WhatsApp con el mensaje y el enlace `https://<dominio>/votar/p/…` | OK (08/12 12:12, proceso «Prueba remoto 08/12»; «Otras apps» sin probar) |
+| M6 | Abrir ese enlace en el móvil y escribir `saulrampa.06@gmail.com` | Mensaje «Revisa tu correo»; en unos minutos, un correo nuevo con un enlace personal **distinto** al de M4 | OK (08/12 12:16, con datos móviles 5G). Observación del autor: demasiados pasos con el enlace general → IMP-93 |
+| M7 | El enlace personal de M4 (el antiguo) | Ya no vale («El enlace no es válido…»): el nuevo lo sustituye || OK (08/12 13:37, «Este enlace no es válido») |
+| M8 | En el enlace general, un correo que **no** está en el censo | El mismo mensaje «Revisa tu correo»; no llega nada a ningún sitio || OK (08/12 13:25, `prueba@gmail.com`: mismo mensaje, ningún correo) |
+| M9 | Pedir el enlace tres veces seguidas con el mismo correo | Solo un correo en esos 2 minutos || OK (08/12) |
+| M10 | Cuando abra: votar desde el móvil con el enlace de M6 (código por correo, papeleta, revisar, confirmar) | «Voto registrado» y recibo || OK (08/12, datos móviles 5G) |
+| M11 | Abrir otra vez el enlace personal | «Ya has votado» y «Comprobar mi recibo» || OK (08/12) |
+| M12 | Enlace general con el correo que ya votó | Mismo mensaje y ningún correo || OK (08/12) |
+| M13 | Comprobar el recibo desde el móvil | «Tu voto está en la urna» || OK (08/12) |
 | M14 | Tras el cierre y el escrutinio: resultado en la consola y con el enlace personal | Resultado y huella; la verificación en el navegador coincide | |
 | M15 | Participación y correos del proceso en la consola | Recuentos correctos; los correos pedidos desde el enlace general se cuentan pero no aparecen con nombre si fallan | |
 | M16 | `.\scripts\dev\remote-demo.ps1 -Off` | `REMOTE OFF`; `http://localhost:4200/admin` funciona y los códigos vuelven a Mailpit | |
@@ -136,8 +143,8 @@ o `535` (contraseña de aplicación incorrecta).
 
 | N.º | Qué | Esperado | Resultado |
 | --- | --- | --- | --- |
-| F1 | Tras votar, «Descargar comprobante (PDF)» | PDF con el título del proceso, el código de recibo y un QR; sin nombre ni correo | |
-| F2 | Leer el QR con la cámara del móvil | Abre la comprobación del recibo con el código ya puesto, y dice que el voto está en la urna | |
+| F1 | Tras votar, «Descargar comprobante (PDF)» | PDF con el título del proceso, el código de recibo y un QR; sin nombre ni correo || OK (08/12, `comprobante-voto-18.pdf`: título, código y QR; sin nombre ni correo). Observación: la cabecera solo lleva el texto «VeriVoto», sin el escudo |
+| F2 | Leer el QR con la cámara del móvil | Abre la comprobación del recibo con el código ya puesto, y dice que el voto está en la urna || OK (08/12) |
 | F3 | Resultado con el enlace personal o el público → «Descargar resultado (PDF)» | El acta del proceso, la misma que genera la consola | |
 
 ## 6. Cierre (~15 min)
