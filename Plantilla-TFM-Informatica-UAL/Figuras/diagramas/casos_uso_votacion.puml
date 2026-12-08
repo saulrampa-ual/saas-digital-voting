@@ -20,11 +20,11 @@ actor "Temporizador\ndel sistema" as Reloj
 actor "Servicio de\ncorreo" as Correo
 
 rectangle "VeriVoto - votación" {
-  usecase "Pedir mi enlace desde\nel enlace general" as ASK
+  usecase "Entrar desde\nel enlace general" as ASK
   usecase "RF-08\nAcceder con el enlace\npersonal y el código" as RF08
   usecase "RF-09\nEmitir el voto" as RF09
   usecase "RF-10\nComprobar el recibo" as RF10
-  usecase "Descargar comprobante\n(PDF con QR)" as RPDF
+  usecase "Descargar o compartir\nel comprobante (PDF con QR)" as RPDF
   usecase "RF-15\nConsultar el resultado" as RF15
   usecase "Descargar resultado\n(acta en PDF)" as APDF
   usecase "RF-13\nComprobar la huella\ndel resultado" as RF13b
@@ -47,8 +47,8 @@ RF09 .> RF08 : <<include>>
 RPDF .> RF09 : <<extend>>
 APDF .> RF15 : <<extend>>
 RF15 .> RF13b : <<include>>
-note bottom of ASK : El correo solo llega si\nla dirección está en el censo (D-70)
-note bottom of RPDF : Se genera en el navegador;\nno se envía por correo (D-71)
+note bottom of ASK : Antes de abrir llega el enlace personal (D-70);\ncon la votación abierta, el código (D-74).\nSolo si la dirección está en el censo
+note bottom of RPDF : Se genera en el navegador; el votante\nlo comparte, VeriVoto no lo envía (D-71, D-75)
 
 Reloj -- RF17
 Reloj -- RF13

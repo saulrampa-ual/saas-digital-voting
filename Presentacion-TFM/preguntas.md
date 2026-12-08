@@ -88,14 +88,22 @@ concretos, suspensión de una organización que desactiva sus cuentas y claves, 
 *digest* y secretos fuera del repositorio (gitleaks en CI).
 
 **Si el enlace de WhatsApp lo puede abrir cualquiera, ¿no permite votar a cualquiera?** (añadida el 04/12)
-No: el enlace general no da acceso a votar. Quien lo abre escribe su correo y el enlace personal solo llega a ese
-correo si está en el censo; después aún hace falta el código de 6 cifras que llega al mismo correo. La página responde
-lo mismo esté o no en el censo, y el correo se envía después, fuera de la petición, para no revelar quién está.
+No: el enlace general no da acceso a votar. Quien lo abre escribe su correo y, con la votación abierta, el código de 6
+cifras solo llega a ese correo si está en el censo (antes de abrirse llega el enlace personal). Votar exige ese código:
+la prueba de identidad es tener acceso al buzón, igual que con el enlace personal. La página responde lo mismo esté o
+no en el censo, el correo se envía después, fuera de la petición, y un código erróneo recibe un único mensaje sin
+intentos restantes, para no revelar quién está. Tras 5 fallos el acceso se bloquea 15 minutos (D-74).
+
+**¿Por qué no poner en el enlace de WhatsApp algo que identifique a cada persona, para no pedir el correo?** (añadida el 08/12)
+Porque un enlace de grupo es el mismo para todos y no puede saber quién lo abre. Para que lo supiera, el administrador
+tendría que mandar un enlace distinto a cada persona por privado y tendría en sus manos los enlaces de todos, con los
+que podría votar por ellas. Pedir el correo y mandar ahí el código mantiene la separación de funciones.
 
 **¿Por qué el comprobante no se envía por correo?** (añadida el 04/12)
 Porque el servicio que conoce el correo (voter-access) nunca conoce el recibo, y la urna conoce el recibo pero no el
 correo. Juntarlos en un correo crearía justo el vínculo persona–voto que la arquitectura evita. Por eso el PDF se genera
-en el navegador del votante, con un QR que abre la comprobación.
+en el navegador del votante, con un QR que abre la comprobación, y el botón «Enviar a mi correo o compartir» se lo
+entrega al menú de compartir del móvil para que sea el propio votante quien se lo envíe (D-75).
 
 **¿Por qué no hay HTTPS?** (añadida el 04/12)
 Porque el trabajo se ejecuta y se evalúa en local, sin despliegue. HTTPS depende del despliegue y está declarado como

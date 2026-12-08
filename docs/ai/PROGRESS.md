@@ -36,6 +36,10 @@
     «Calendario coherente» se recalcula tras cada acción.
   - Memoria: modo remoto en evaluación, código desde el enlace general, censo en filas y por qué el comprobante no va por
     correo (implementación, especificación, diagrama de casos de uso). Sin recompilar.
+  - Tarde (sin commit): cifras de la memoria, el resumen y la presentación con el `mvnw verify` y `test:ci` del 08/12
+    (207 backend, 281 frontend, 488 en total; JaCoCo 61,9 % en conjunto, ballot-box 50,1 %); diapositiva del enlace
+    para WhatsApp y de la demostración, guion (esperar a la apertura para que llegue el código), `preguntas.md` (token
+    en el enlace de grupo; compartir el comprobante) y `casos_uso_votacion.puml`. Sin recompilar.
   - Revisión `voting-secrecy-guard` de IMP-93 e IMP-95: todo «cumple» o «no aplica» (solo participación; el comprobante
     no sale del dispositivo salvo elección del votante).
 

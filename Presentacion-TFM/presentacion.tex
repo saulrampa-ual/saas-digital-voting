@@ -248,7 +248,7 @@
     \textbf{Enlace para WhatsApp}
     \begin{itemize}\footnotesize
       \item Enlace general sin nada personal
-      \item El enlace personal solo llega al correo del censo
+      \item Con la votación abierta, el código llega al correo del censo y se vota con un solo correo
       \item Misma respuesta esté o no en el censo
     \end{itemize}
   \end{columns}
@@ -280,7 +280,7 @@
 \section{Evaluación}
 \begin{frame}{Calidad del código y seguridad}
   \begin{columns}[T]
-    \column{0.24\textwidth}\cifra{469}{pruebas automáticas, 0 fallos\\(195 backend, 274 frontend)}
+    \column{0.24\textwidth}\cifra{488}{pruebas automáticas, 0 fallos\\(207 backend, 281 frontend)}
     \column{0.24\textwidth}\cifra{26}{de integración sobre PostgreSQL real}
     \column{0.24\textwidth}\cifra{212}{comprobaciones axe sin incumplimientos críticos ni serios}
     \column{0.24\textwidth}\cifra{>85\,\%}{cobertura del código nuevo (SonarQube)}
@@ -289,7 +289,7 @@
   \begin{itemize}\small
     \item CI en GitHub Actions: pruebas, accesibilidad, Semgrep, Trivy, gitleaks, \texttt{npm audit}
     \item Modelo de amenazas STRIDE; límite de peticiones por IP y audiencia JWT exigida
-    \item Cobertura de líneas: 59,7\,\% backend (limitación declarada) y 87,9\,\% frontend
+    \item Cobertura de líneas: 61,9\,\% backend (limitación declarada) y 87,9\,\% frontend
     \item RNF-8: 16 acciones cronometradas; primera señal en \(\le\) 35\,ms y todas terminadas en menos de 1\,s
   \end{itemize}
 \end{frame}
@@ -370,8 +370,8 @@
     \begin{enumerate}\small
       \item Creo una votación con vuestros correos
       \item La comparto por WhatsApp
-      \item Votáis desde el móvil: código, papeleta, recibo
-      \item Comprobamos un recibo con el QR del comprobante
+      \item Votáis desde el móvil: vuestro correo, código, papeleta, recibo
+      \item Os enviáis el comprobante y comprobamos el recibo con su QR
       \item Al cerrar: escrutinio, resultado y acta
     \end{enumerate}
     \column{0.42\textwidth}

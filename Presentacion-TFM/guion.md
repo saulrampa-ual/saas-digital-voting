@@ -93,8 +93,9 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 > Tres ejemplos de cómo está hecho. Un voto por persona: el token de un solo uso se guarda solo como huella y se
 > bloquea al consumirlo; con veinte envíos a la vez entra uno. La urna encadenada: cada evento lleva la huella del
 > anterior y la de apertura incluye la papeleta con sus textos, así que cambiar una opción en la base rompe la cadena y
-> bloquea el escrutinio. Y el enlace para WhatsApp: no lleva nada personal; quien lo abre escribe su correo y el enlace
-> personal solo llega si está en el censo, con la misma respuesta en los dos casos para no revelar quién vota.
+> bloquea el escrutinio. Y el enlace para WhatsApp: no lleva nada personal; quien lo abre escribe su correo y, con la
+> votación abierta, el código solo llega si está en el censo; se vota con un solo correo, y la respuesta es la misma en
+> los dos casos para no revelar quién vota.
 
 ## 9. El prototipo (1 min)
 
@@ -144,9 +145,11 @@ Las diapositivas de **reserva** (después de «Gracias») no se presentan: sirve
 
 ## 11d. Demostración en vivo (6 min)
 
-> Ahora lo vais a probar vosotros. [Crear una votación con los correos del tribunal en el paso «Censo» → lista;
-> programarla con apertura en 2 minutos; «Compartir la votación» → WhatsApp o copiar el enlace; cada miembro escribe su
-> correo, recibe su enlace, vota y descarga el comprobante; comprobar un recibo con el QR; al cerrar, resultado y acta.]
+> Ahora lo vais a probar vosotros. [Crear una votación con los correos del tribunal en el paso «Censo» → «Añadir
+> persona» por cada uno; programarla con apertura en 2 minutos; «Compartir la votación» → WhatsApp o copiar el enlace;
+> **esperar a que se abra** (antes de abrirse el enlace manda el enlace personal, no el código); cada miembro escribe su
+> correo, recibe el código, lo escribe en la misma pantalla, vota y se envía el comprobante con «Enviar a mi correo o
+> compartir»; comprobar un recibo con el QR; al cerrar, resultado y acta.]
 > Si algo falla: «Lo tengo grabado», y se pone el vídeo de respaldo.
 
 Preparación: modo remoto (`scripts/dev/remote-demo.ps1`) con Gmail, datos limpios (`reset-demo.ps1`) y el plan de

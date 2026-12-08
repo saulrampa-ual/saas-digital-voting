@@ -2,12 +2,12 @@
 \label{cap:evaluacion-resultados}
 
 \section{Pruebas disponibles}
-En las últimas ejecuciones registradas terminaron correctamente 195 pruebas
-de backend (\texttt{mvnw verify} completo del 07/12/2026: gateway 16,
-identity 30, election 61, voter-access 46 y ballot-box 42) y 274 de frontend,
-en 36 ficheros (\texttt{npm run test:ci} del 07/12/2026; la cobertura de
+En las últimas ejecuciones registradas terminaron correctamente 207 pruebas
+de backend (\texttt{mvnw verify} completo del 08/12/2026: gateway 16,
+identity 30, election 61, voter-access 58 y ballot-box 42) y 281 de frontend,
+en 36 ficheros (\texttt{npm run test:ci} del 08/12/2026; la cobertura de
 líneas que se cita es la de \texttt{npm run test:coverage} del 26/11/2026, con 262 pruebas); \texttt{npm run build} terminó
-correctamente en la ejecución completa del 13/11/2026. Las pruebas unitarias y de arquitectura cubren reglas
+correctamente el 08/12/2026. Las pruebas unitarias y de arquitectura cubren reglas
 seleccionadas de permisos, ciclo de vida, importación del censo, acceso del
 votante, consumo del token, cadena de auditoría, escrutinio y separación
 arquitectónica; las añadidas el 15/11/2026 cubren el límite de peticiones por
@@ -59,10 +59,10 @@ estados del aviso de demasiadas peticiones (al abrir el enlace, al pedir el
 código y al comprobarlo): sus 12 comprobaciones nuevas, y las 88 anteriores
 repetidas con ellas, no dan incumplimientos críticos ni serios.
 
-La cobertura de líneas JaCoCo del \texttt{mvnw verify} del 22/11/2026 es:
-gateway 90,3\% (65/72), identity 75,2\% (625/831), election 73,6\%
-(1328/1804), voter-access 50,4\% (793/1573) y ballot-box 44,9\% (771/1716);
-en conjunto, 59,7\% (3582/5996). En el frontend, medida con Vitest sobre el
+La cobertura de líneas JaCoCo del \texttt{mvnw verify} del 08/12/2026 es:
+gateway 90,3\% (65/72), identity 75,2\% (625/831), election 73,8\%
+(1346/1824), voter-access 53,8\% (928/1724) y ballot-box 50,1\% (886/1770);
+en conjunto, 61,9\% (3850/6221). En el frontend, medida con Vitest sobre el
 código de \texttt{src/app} el 26/11/2026, es del 87,9\% de las líneas
 (2566/2919). El total de líneas medidas del frontend pasó de 2287 a 2896
 porque desde esa fecha una prueba carga todas las rutas, de modo que se miden
@@ -246,8 +246,8 @@ En resumen, de los diez requisitos Must, nueve están aceptados con su criterio
 RNF-2, RNF-4, RNF-8, RNF-9 y RNF-10 están aceptados y RNF-17 no se cumple; RNF-18 (Could) está aceptado.
 
 \section{Validez}
-La cobertura del backend es baja y desigual (del 44,9\% de ballot-box al
-90,3\% del \emph{gateway}; 59,7\% en conjunto) y limita la confianza que
+La cobertura del backend es baja y desigual (del 50,1\% de ballot-box al
+90,3\% del \emph{gateway}; 61,9\% en conjunto) y limita la confianza que
 puede atribuirse a la suite. En el frontend alcanza el 87,9\% de las líneas,
 aunque una línea cubierta no garantiza que su comportamiento esté comprobado en
 todos los casos. Las pruebas de
