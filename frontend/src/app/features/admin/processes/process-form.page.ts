@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   IonButton, IonCheckbox, IonIcon, IonInput, IonItem, IonLabel, IonRadio, IonRadioGroup, IonSegment,
@@ -104,6 +104,12 @@ export class ProcessFormPage implements OnInit {
   /** A9/M6: the institutional account option is hidden while SSO cannot be tested; a draft that already uses it keeps it. */
   protected readonly showInstitutionalSso = computed(
     () => APP_CONFIG.features.institutionalSso || this.model().voterAuthentication === 'INSTITUTIONAL_SSO');
+  /** IMP-99: the people written in the census step, created as a census on «Siguiente» if not done yet. */
+  private readonly censusList = viewChild(CensusListComponent);
+  protected readonly listKey = computed(() => {
+    const key = this.draftKey();
+    return key ? `${key}:census-list` : null;
+  });
   protected readonly step = signal<Step>('basics');
   protected readonly visited = signal<Set<Step>>(new Set(['basics']));
   protected readonly model = signal<FormModel>(emptyModel());
@@ -399,7 +405,13 @@ export class ProcessFormPage implements OnInit {
     this.stepErrors.set([]);
   }
 
-  protected next(): void {
+  protected async next(): Promise<void> {
+    // IMP-99: people written but not created yet: «Siguiente» creates the census and selects it, instead of asking
+    // to choose one. If the list has errors, they are shown in it and the step stays.
+    const list = this.censusList();
+    if (this.step() === 'census' && list?.pending()) {
+      if (!(await list.create())) return;
+    }
     const errors = this.validate(this.step());
     this.stepErrors.set(errors);
     if (errors.length > 0) {

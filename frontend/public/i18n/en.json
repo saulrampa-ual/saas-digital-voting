@@ -965,6 +965,7 @@
       "send": "Send me the code",
       "sending": "Sending…",
       "sentTo": "We have sent a 6-digit code to {{email}}. It expires in {{minutes}} minutes.",
+      "sentRecently": "We sent you a code less than a minute ago. Look for it in your email (also in spam) and type it here.",
       "label": "Access code",
       "verify": "Continue",
       "checking": "Checking…",

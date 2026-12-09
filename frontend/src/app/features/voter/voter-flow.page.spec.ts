@@ -210,7 +210,6 @@ describe('VoterFlowPage (flujo del votante)', () => {
     });
 
     it.each([
-      [failure(429, { resendAvailableAt: '2026-11-16T10:01:00Z' }), 'voter.code.tooSoon'],
       [failure(429, {}, 20), 'voter.tooMany.wait'],
       [failure(429), 'voter.tooMany.soon'],
       [failure(503), 'voter.code.mailFailed'],
@@ -221,6 +220,24 @@ describe('VoterFlowPage (flujo del votante)', () => {
       await page.sendCode();
       expect(page.codeError()).toBe(message);
       expect(page.busy()).toBe(false);
+    });
+
+    it('a code sent less than a minute ago shows the boxes to type it, not only «wait»', async () => {
+      api.sendCode.mockRejectedValue(failure(429, { resendAvailableAt: '2026-11-16T10:01:00Z' }));
+      const page = await open();
+      await page.sendCode();
+      expect(page.codeSent()).toEqual({ maskedEmail: '', expiresAt: '2026-11-16T10:01:00Z', resendAvailableAt: '2026-11-16T10:01:00Z' });
+      expect(page.codeError()).toBeNull();
+    });
+
+    it('asking again too soon with the boxes already shown says to wait', async () => {
+      const page = await open();
+      page.start();
+      await Promise.resolve();
+      await Promise.resolve();
+      api.sendCode.mockRejectedValue(failure(429, { resendAvailableAt: '2026-11-16T10:01:00Z' }));
+      await page.sendCode();
+      expect(page.codeError()).toBe('voter.code.tooSoon');
     });
 
     it('shows the ballot after a valid code', async () => {

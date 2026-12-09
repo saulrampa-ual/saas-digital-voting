@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, effect, inject, input, output, signal } from '@angular/core';
 import { IonButton, IonIcon, IonInput, IonSpinner, IonTextarea } from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Census, CensusApiService, ListEntry } from '../../../core/admin/census-api.service';
@@ -36,6 +36,14 @@ export function parseList(text: string): { entries: ListEntry[]; lines: number[]
     lines.push(line);
   });
   return { entries, lines, errors };
+}
+
+/** IMP-99: what is kept of an unsaved list while the wizard is open (this tab only). */
+interface StoredList {
+  open: boolean;
+  mode: 'rows' | 'paste';
+  rows: { email: string; name: string }[];
+  text: string;
 }
 
 /** IMP-92: one person of the census written in its own row. */
@@ -125,7 +133,7 @@ export function rowsToText(rows: readonly { email: string; name: string }[]): st
             @if (busy()) { <ion-spinner name="crescent" aria-hidden="true"></ion-spinner> }
             {{ 'admin.processForm.list.create' | translate }}
           </ion-button>
-          <ion-button fill="clear" [disabled]="busy()" (click)="open.set(false)">{{ 'admin.processForm.list.cancel' | translate }}</ion-button>
+          <ion-button fill="clear" [disabled]="busy()" (click)="cancel()">{{ 'admin.processForm.list.cancel' | translate }}</ion-button>
         </div>
       </section>
     }
@@ -153,12 +161,18 @@ export function rowsToText(rows: readonly { email: string; name: string }[]): st
     ion-button { margin: 0; min-height: 44px; }
   `,
 })
-export class CensusListComponent {
+export class CensusListComponent implements OnInit {
   private readonly api = inject(CensusApiService);
   private readonly translate = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Title of the process, to name the new census. */
   readonly processTitle = input('');
+  /**
+   * IMP-99: key under which the unsaved list is kept in `sessionStorage`, so changing step, an error that sends the
+   * wizard back to another step or a reload do not lose it. Only for this tab; removed when the census is created, on
+   * «Cancelar» and on logout. Null: nothing is kept.
+   */
+  readonly storageKey = input<string | null>(null);
   readonly created = output<Census>();
   protected readonly max = LIST_MAX;
   protected readonly open = signal(false);
@@ -172,6 +186,56 @@ export class CensusListComponent {
   protected readonly failed = signal(false);
   protected readonly hasContent = computed(() =>
     this.mode() === 'rows' ? this.rows().some((r) => this.filled(r)) : this.text().trim().length > 0);
+
+  constructor() {
+    effect(() => {
+      const key = this.storageKey();
+      const state: StoredList = { open: this.open(), mode: this.mode(), text: this.text(),
+        rows: this.rows().map(({ email, name }) => ({ email, name })) };
+      if (!key || !this.restored) return;
+      try {
+        if (this.hasContent()) sessionStorage.setItem(key, JSON.stringify(state));
+        else sessionStorage.removeItem(key);
+      } catch {
+        // Storage unavailable: the list is only kept while the step is on screen.
+      }
+    });
+  }
+
+  /** Set once the stored list (if any) has been read, so the effect never overwrites it with the empty start. */
+  private restored = false;
+
+  ngOnInit(): void {
+    const key = this.storageKey();
+    try {
+      const raw = key ? sessionStorage.getItem(key) : null;
+      if (raw) {
+        const stored = JSON.parse(raw) as StoredList;
+        const rows = (stored.rows ?? []).slice(0, LIST_MAX).map((r) => ({ ...this.emptyRow(), email: String(r.email ?? ''),
+          name: String(r.name ?? '') }));
+        this.rows.set(rows.length ? rows : [this.emptyRow()]);
+        this.text.set(String(stored.text ?? ''));
+        this.mode.set(stored.mode === 'paste' ? 'paste' : 'rows');
+        this.open.set(!!stored.open || rows.some((r) => this.filled(r)) || !!stored.text);
+      }
+    } catch {
+      // Unreadable: start empty.
+    }
+    this.restored = true;
+  }
+
+  /** IMP-99: there are people written that are not a census yet («Siguiente» creates it first). */
+  pending(): boolean {
+    return this.open() && this.hasContent();
+  }
+
+  /** «Cancelar»: closes the list and forgets what was written. */
+  protected cancel(): void {
+    this.open.set(false);
+    this.rows.set([this.emptyRow()]);
+    this.text.set('');
+    this.errors.set([]);
+  }
 
   protected filled(row: Row): boolean {
     return !!(row.email.trim() || row.name.trim());
@@ -225,13 +289,14 @@ export class CensusListComponent {
     this.mode.set('rows');
   }
 
-  protected async create(): Promise<void> {
+  /** Creates the census (all or nothing); true when it was created and handed to the wizard. */
+  async create(): Promise<boolean> {
     this.failed.set(false);
     const source = this.mode() === 'rows' ? rowsToText(this.rows()) : this.text();
     const { entries, lines, errors } = parseList(source);
     if (errors.length === 0 && entries.length > LIST_MAX) errors.push({ line: lines[LIST_MAX], key: 'tooMany' });
     this.errors.set(errors);
-    if (errors.length || entries.length === 0) return;
+    if (errors.length || entries.length === 0) return false;
     this.busy.set(true);
     try {
       const title = this.processTitle().trim() || this.translate.instant('admin.processForm.list.untitled');
@@ -242,7 +307,7 @@ export class CensusListComponent {
         this.rows.set([this.emptyRow()]);
         this.open.set(false);
         this.created.emit(result.census);
-        return;
+        return true;
       }
       // The service checks again; its line is the position in the list, mapped back to the line of the text (or row)
       const at = (n: number) => lines[n - 1] ?? n;
@@ -250,8 +315,10 @@ export class CensusListComponent {
         ...result.summary.invalidLines.map((i) => ({ line: at(i.line), key: 'invalid' as const })),
         ...result.summary.duplicates.map((d) => ({ line: at(d.line), key: 'repeated' as const })),
       ]);
+      return false;
     } catch {
       this.failed.set(true);
+      return false;
     } finally {
       this.busy.set(false);
     }

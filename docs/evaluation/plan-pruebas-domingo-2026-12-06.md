@@ -35,6 +35,14 @@ fallo por tiempo en `public-results.page.spec.ts`, corregido dando 5 s a la comp
 falló en E11 porque el script abrió el enlace 3 s antes de que la apertura llegara a voter-access, corregido); RNF-14
 ejecución 2: «EVIDENCIA PARCIAL», igual que la 1.
 
+Prueba en el móvil de los cambios D-74 a D-76 y IMP-99/100 (08/12, noche, modo remoto, «Prueba remota 2» y «Prueba
+remota 3», proceso n.º 23): censo en filas con error junto a la fila (OK); voto desde el enlace general con la votación
+abierta y comprobante compartido a Gmail con el escudo (OK, 22:50); correos «Votación cerrada» y «Resultado publicado»
+(OK); M14: resultado con el enlace personal tras el código y «Resultado verificado» en el navegador (OK); F3: acta en PDF
+(OK). Fallos encontrados y corregidos esa noche: IMP-99 (lista del censo que se perdía y «elige un censo»; enlace para
+compartir justo tras programar) e IMP-100 (campo del correo sin recuadro en el enlace general; «Espera un poco» sin
+casillas). Observación: con 2 personas y 1 voto, el resultado revela el voto de quien votó (IMP-30).
+
 ## 0. Preparación (antes de empezar, ~30 min)
 
 | N.º | Paso | Hecho |

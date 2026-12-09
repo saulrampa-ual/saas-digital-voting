@@ -256,6 +256,11 @@ export class VoterFlowPage implements OnInit {
       }
       if (error.rateLimited) {
         this.codeError.set(this.tooManyText(error.retryAfterSeconds));
+      } else if (error.status === 429 && !this.codeSent() && typeof error.problem['resendAvailableAt'] === 'string') {
+        // A code went out less than a minute ago (another tab, a double tap): show the boxes to type it instead of
+        // only «wait», and the countdown to ask for another one (08/12/2026).
+        const at = error.problem['resendAvailableAt'] as string;
+        this.codeSent.set({ maskedEmail: '', expiresAt: at, resendAvailableAt: at });
       } else if (error.status === 429) {
         this.codeError.set(this.translate.instant('voter.code.tooSoon'));
       } else if (error.status === 503 || error.status === 0) {

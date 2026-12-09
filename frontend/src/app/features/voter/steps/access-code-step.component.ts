@@ -20,7 +20,11 @@ import { CodeSent } from '../../../core/voter/voter-api.service';
   template: `
     <h1 tabindex="-1">{{ 'voter.code.title' | translate }}</h1>
     @if (sent(); as info) {
-      <p>{{ 'voter.code.sentTo' | translate: { email: info.maskedEmail, minutes: minutesLeft() } }}</p>
+      @if (info.maskedEmail) {
+        <p>{{ 'voter.code.sentTo' | translate: { email: info.maskedEmail, minutes: minutesLeft() } }}</p>
+      } @else {
+        <p>{{ 'voter.code.sentRecently' | translate }}</p>
+      }
       <form (submit)="$event.preventDefault(); submit()">
         <label id="code-label" class="label">{{ 'voter.code.label' | translate }}</label>
         <ion-input-otp
